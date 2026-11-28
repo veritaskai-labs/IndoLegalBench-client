@@ -1,5 +1,6 @@
 import type { Language } from "../language";
-import type { MessageVars } from "../translate";
+import { getLanguage } from "../languageStore";
+import { translate, type MessageVars } from "../translate";
 import { en } from "./en";
 import { id } from "./id";
 
@@ -15,6 +16,7 @@ export type MessageKey = Leaves<Messages>;
 
 export const MESSAGES: Readonly<Record<Language, Messages>> = { en, id };
 
-export function t(_key: MessageKey, _vars?: MessageVars): string {
-  return "";
+/** Teks dalam bahasa yang sedang dipakai, untuk kode di luar React (formatter). Komponen memakai useI18n. */
+export function t(key: MessageKey, vars?: MessageVars): string {
+  return translate(MESSAGES[getLanguage()], key, vars);
 }

@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/language";
 import { getLanguage } from "@/i18n/languageStore";
+import { t, type MessageKey } from "@/i18n/messages";
 
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
@@ -79,20 +80,25 @@ const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
-/** Waktu relatif dalam Bahasa Indonesia untuk &lt; 7 hari; lebih dari itu pakai tanggal WIB. */
+/** Waktu relatif dalam bahasa yang dipakai untuk < 7 hari; lebih dari itu, atau waktu di masa depan, pakai tanggal WIB. */
 export function formatRelativeTime(iso: string): string {
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return iso;
 
   const diffMs = Date.now() - time;
   if (diffMs < 0) return formatWibDate(iso);
-  if (diffMs < MINUTE_MS) return "Baru saja";
-  if (diffMs < HOUR_MS) return `${Math.floor(diffMs / MINUTE_MS)} menit yang lalu`;
-  if (diffMs < DAY_MS) return `${Math.floor(diffMs / HOUR_MS)} jam yang lalu`;
+  if (diffMs < MINUTE_MS) return t("time.justNow");
+  if (diffMs < HOUR_MS) return countAgo(Math.floor(diffMs / MINUTE_MS), "time.minuteAgo", "time.minutesAgo");
+  if (diffMs < DAY_MS) return countAgo(Math.floor(diffMs / HOUR_MS), "time.hourAgo", "time.hoursAgo");
 
   const days = Math.floor(diffMs / DAY_MS);
-  if (days === 1) return "Kemarin";
-  if (days < 7) return `${days} hari yang lalu`;
+  if (days === 1) return t("time.yesterday");
+  if (days < 7) return t("time.daysAgo", { n: days });
 
   return formatWibDate(iso);
+}
+
+/** Bentuk tunggal untuk tepat 1 ("1 minute ago", bukan "1 minutes ago"). */
+function countAgo(n: number, one: MessageKey, many: MessageKey): string {
+  return n === 1 ? t(one) : t(many, { n });
 }
