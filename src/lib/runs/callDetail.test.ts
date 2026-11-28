@@ -49,6 +49,7 @@ describe("durationText", () => {
 
   it("shows seconds for longer calls", () => {
     expect(durationText(1840)).toBe("1,8 detik");
+    expect(durationText(1840, "en")).toBe("1.8 seconds");
   });
 
   it("handles invalid durations", () => {

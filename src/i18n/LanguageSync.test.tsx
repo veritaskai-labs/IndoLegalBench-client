@@ -1,9 +1,11 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
+import { SecretInput } from "@/components/ui/SecretInput";
 import { ToastProvider } from "@/components/ui/Toast";
 import type { Me } from "@/types";
-import { I18nProvider, useI18n } from "./I18nProvider";
+import { I18nProvider, LANGUAGE_STORAGE_KEY, useI18n } from "./I18nProvider";
 import { getLanguage, setLanguage } from "./languageStore";
 import { AccountLanguageSync, LanguageSaveFailureToast } from "./LanguageSync";
 
@@ -41,6 +43,31 @@ describe("AccountLanguageSync (PBI-26 AC7)", () => {
     // Assert
     await waitFor(() => expect(getLanguage()).toBe("id"));
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it("restores a saved choice on another browser even when its cache is stale", async () => {
+    useAuthMock.mockReturnValue({ status: "authenticated", user: USER });
+    const save = vi.fn().mockResolvedValue(undefined);
+    const app = (
+      <I18nProvider save={save}>
+        <AccountLanguageSync />
+        <LanguageSwitch />
+        <SecretInput label="API key" value="" onChange={vi.fn()} />
+      </I18nProvider>
+    );
+    const first = render(app);
+    await userEvent.click(screen.getByRole("button", { name: "English" }));
+    expect(save).toHaveBeenCalledWith("en");
+    first.unmount();
+
+    setLanguage("en");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "id");
+    useAuthMock.mockReturnValue({ status: "authenticated", user: { ...USER, language: "en" } });
+    render(app);
+
+    expect(await screen.findByRole("button", { name: "Show api key" })).toBeInTheDocument();
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("en");
+    expect(save).toHaveBeenCalledTimes(1);
   });
 
   // Negative: while /me is loading or without a session there is no account language to apply.
