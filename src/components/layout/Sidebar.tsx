@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -8,8 +7,8 @@ import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { MOBILE_NAV_ID, SIDEBAR_ID, useMobileNav } from "@/components/layout/MobileNav";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { both, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { both, messages, text } from "@/lib/i18n/locale";
 import { isNavItemActive, navForRole, type NavGroup } from "@/lib/nav";
 import { ROLE_LABEL } from "@/types";
 
@@ -49,10 +48,9 @@ export function replaySidebarIntro() {
 }
 
 export function Sidebar() {
-  useLanguage();
   const auth = useAuth();
   const locale = useLocale();
-  const copy = useText(COPY);
+  const copy = text(COPY, locale);
   const pathname = usePathname();
   const menu = useMobileNav();
   const [onIcon, setOnIcon] = useState(false);

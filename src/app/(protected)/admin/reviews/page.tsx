@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { InReviewTable } from "@/components/reviews/InReviewTable";
@@ -12,7 +11,7 @@ import { useNeedsReassignment } from "@/hooks/useNeedsReassignment";
 import { useReplaceReviewer } from "@/hooks/useReplaceReviewer";
 import { listCaseVersions } from "@/lib/cases/versionApi";
 import { isCaseCreator } from "@/lib/cases/versionCreator";
-import { both, fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages, text } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { activeAssignments, reviewerName } from "@/lib/reviews/reviewQueue";
 import { candidatesExcept } from "@/lib/reviews/reviewerCandidates";
@@ -146,9 +145,8 @@ function InReviewPanel({
 }
 
 export default function AdminReviewsPage() {
-  useLanguage();
-  const copy = useText(COPY);
   const locale = useLocale();
+  const copy = text(COPY, locale);
   const [tab, setTab] = useState<Tab>("queue");
   const [target, setTarget] = useState<Target | null>(null);
   const [users, setUsers] = useState<User[] | null>(null);

@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { CaseEditorForm } from "@/components/cases/CaseEditorForm";
@@ -29,7 +28,6 @@ const COPY = messages(both({
 }));
 
 export default function NewCasePage() {
-  useLanguage();
   const copy = useText(COPY);
   const suiteId = decodeRouteParam(useParams<{ id: string }>().id);
   const router = useRouter();

@@ -6,15 +6,29 @@
  * A server page cannot call hooks, so the client component it renders subscribes instead.
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const ROOT = resolve(__dirname, "..");
 const PROTECTED = join(ROOT, "app", "(protected)");
-const SUBSCRIBES = /\buseLanguage\(\)/;
+// useLocale and useText subscribe through useLanguage as well.
+const SUBSCRIBES = /\b(?:useLanguage|useLocale|useText)\(/;
 const CLIENT = /^\s*["']use client["']/m;
 
 const read = (path: string) => readFileSync(path, "utf8");
+
+// Inspect the entry component itself so a subscription in a sibling cannot satisfy the guard.
+function componentBody(path: string): string | undefined {
+  const file = ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
+  const name = basename(path, ".tsx");
+  const component = file.statements.filter(ts.isFunctionDeclaration).find((declaration) =>
+    name === "page"
+      ? declaration.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword)
+      : declaration.name?.text === name,
+  );
+  return component?.body?.getText(file);
+}
 
 const pages = (readdirSync(PROTECTED, { recursive: true }) as string[])
   .filter((path) => path.replaceAll("\\", "/").endsWith("page.tsx"))
@@ -40,12 +54,12 @@ describe("every protected page re-renders on a language switch", () => {
 
       // Assert
       expect(subscriber, "a server page must render a client component that subscribes").not.toBeNull();
-      expect(read(subscriber as string)).toMatch(SUBSCRIBES);
+      expect(componentBody(subscriber as string)).toMatch(SUBSCRIBES);
     },
   );
 
   // The chrome is outside the pages, so it subscribes itself.
   it.each(["components/layout/TopBar.tsx", "components/layout/Sidebar.tsx"])("%s subscribes to the language", (file) => {
-    expect(read(join(ROOT, file))).toMatch(SUBSCRIBES);
+    expect(componentBody(join(ROOT, file))).toMatch(SUBSCRIBES);
   });
 });

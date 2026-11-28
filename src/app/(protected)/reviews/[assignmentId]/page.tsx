@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -14,7 +13,7 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { useAssignedReview } from "@/hooks/useAssignedReview";
 import { useAuth } from "@/hooks/useAuth";
 import { useCaseReview } from "@/hooks/useCaseReview";
-import { both, messages } from "@/lib/i18n/locale";
+import { both, messages, text } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { blockerMessage } from "@/lib/reviews/reviewLabels";
 import { isReviewerRole, reviewBlocker, submittedVerdict } from "@/lib/reviews/verdictRules";
@@ -110,9 +109,8 @@ function AssignmentReview({ assignment }: Readonly<{ assignment: AssignedReview 
 
 /** Halaman penilaian satu penugasan. Hanya reviewer yang ditugaskan; selain itu tidak ada permintaan ke server. */
 export default function ReviewAssignmentPage() {
-  useLanguage();
-  const copy = useText(COPY);
   const locale = useLocale();
+  const copy = text(COPY, locale);
   const assignmentId = decodeRouteParam(useParams<{ assignmentId: string }>().assignmentId);
   const auth = useAuth();
   const user = auth.status === "authenticated" ? auth.user : null;

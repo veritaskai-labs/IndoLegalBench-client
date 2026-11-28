@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -84,7 +83,6 @@ type CaseListRequest = CaseDirectoryQuery & { sort: CaseDirectorySort };
 const FIRST_PAGE: CaseListRequest = { q: "", status: "", suiteId: "", page: 1, sort: DEFAULT_CASE_SORT };
 
 export default function CasesPage() {
-  useLanguage();
   const auth = useAuth();
   const copy = useText(COPY);
   if (auth.status !== "authenticated") return <LoadingState />;

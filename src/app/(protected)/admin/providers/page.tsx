@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useCallback, useEffect, useState } from "react";
 import { DeleteProductDialog } from "@/components/providers/DeleteProductDialog";
 import { ProviderFormDialog } from "@/components/providers/ProviderFormDialog";
@@ -9,7 +8,7 @@ import { CredentialHint } from "@/components/ui/CredentialHint";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { both, fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages, text } from "@/lib/i18n/locale";
 import { describeConnectionFailure } from "@/lib/providers/connectionMessage";
 import { listProducts, testConnection } from "@/lib/providers/providerApi";
 import { formatDate, formatDateTime, formatRupiah, formatRupiahDown, measurementTypeLabel, PROVIDER_TYPE_LABEL } from "@/lib/providers/format";
@@ -112,9 +111,8 @@ function emptyTitle(active: boolean, type: TypeFilter, copy: (typeof COPY)["id"]
  * dan tautan sidebar; tiket menulis /admin/ai-products.
  */
 export default function ProvidersPage() {
-  useLanguage();
   const locale = useLocale();
-  const copy = useText(COPY);
+  const copy = text(COPY, locale);
   const { showToast } = useToast();
   const [active, setActive] = useState(true);
   const [type, setType] = useState<TypeFilter>("all");

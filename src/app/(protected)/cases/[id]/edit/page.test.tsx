@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
+import { renderWithLanguageSwitch } from "@/test/renderWithLanguageSwitch";
 import { ToastProvider } from "@/components/ui/Toast";
 import { useRegulationTypes } from "@/hooks/useRegulationTypes";
 import { ApiError, apiFetch } from "@/lib/apiClient";
@@ -205,17 +205,20 @@ describe("EditCasePage loading", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("names save draft in English and keeps the case title", async () => {
+  it("preserves unsaved edits to an existing case when the language changes", async () => {
+    const user = userEvent.setup();
     getCaseMock.mockResolvedValue(savedCase());
-    render(
-      <LocaleProvider locale="en">
-        <ToastProvider>
-          <EditCasePage />
-        </ToastProvider>
-      </LocaleProvider>,
-    );
-    expect(await screen.findByRole("button", { name: "Save draft" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Title")).toHaveValue("Pemberitahuan PHK");
+    renderWithLanguageSwitch(<ToastProvider><EditCasePage /></ToastProvider>);
+
+    const title = await screen.findByLabelText("Judul");
+    expect(title).toHaveValue("Pemberitahuan PHK");
+    await user.type(title, " direvisi");
+    await user.click(screen.getByRole("button", { name: "English" }));
+
+    expect(screen.getByRole("button", { name: "Save draft" })).toBeVisible();
+    expect(screen.getByLabelText("Title")).toHaveValue("Pemberitahuan PHK direvisi");
+    expect(getCaseMock).toHaveBeenCalledTimes(1);
+    expect(updateCaseMock).not.toHaveBeenCalled();
   });
 
   it("shows the case code, the Draft badge, and the prefilled editor once loaded", async () => {
