@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { renderWithLanguageSwitch } from "@/test/renderWithLanguageSwitch";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { listAuditLogs } from "@/lib/audit/auditApi";
 import { makeAuditEntry, makeAuditPage } from "@/test/auditFixtures";
@@ -48,9 +49,9 @@ describe("CaseAuditHistory", () => {
         entity_type: "review", reason: "Periksa amar putusan", before: null,
       });
       list.mockResolvedValue(makeAuditPage([entry]));
-      const view = render(<LocaleProvider locale="id"><CaseAuditHistory caseId="case-1" /></LocaleProvider>);
+      renderWithLanguageSwitch(<CaseAuditHistory caseId="case-1" />);
       expect(await screen.findByRole("columnheader", { name: "Waktu" })).toBeVisible();
-      view.rerender(<LocaleProvider locale="en"><CaseAuditHistory caseId="case-1" /></LocaleProvider>);
+      await userEvent.click(screen.getByRole("button", { name: "English" }));
       expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual([
         "Time", "Actor", "Action", "Object",
       ]);

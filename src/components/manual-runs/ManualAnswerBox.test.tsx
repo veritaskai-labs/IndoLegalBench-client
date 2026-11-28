@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { renderWithLanguageSwitch } from "@/test/renderWithLanguageSwitch";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -320,12 +321,12 @@ describe("ManualAnswerBox English", () => {
     const box = <ManualAnswerBox sessionId="sesi-1" snapshotItemId="snap-1" slot={slot()}
       gateway={{ saveAnswer } as unknown as ManualAnswerGateway} canEdit
       currentUserId="u-2" onSaved={vi.fn()} onDirtyChange={vi.fn()} />;
-    const { rerender } = render(<LocaleProvider locale="id">{box}</LocaleProvider>);
+    renderWithLanguageSwitch(box);
     type("Jawaban saya");
     await userEvent.click(screen.getByRole("button", { name: "Simpan jawaban" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Gagal menyimpan jawaban");
 
-    rerender(<LocaleProvider locale="en">{box}</LocaleProvider>);
+    await userEvent.click(screen.getByRole("button", { name: "English" }));
     expect(screen.getByRole("textbox", { name: "Answer for attempt 1" })).toHaveValue("Jawaban saya");
     expect(screen.getByRole("alert")).toHaveTextContent("Could not save the answer. Try again.");
     expect(saveAnswer).toHaveBeenCalledTimes(1);

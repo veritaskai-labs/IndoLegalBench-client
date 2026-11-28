@@ -344,6 +344,7 @@ describe("formatLastModified (SCRUM-381, kolom Terakhir Kali Diubah)", () => {
     ["2026-11-28T07:00:00Z", "5 hours ago"],
     ["2026-11-27T16:59:00Z", "Yesterday"],
     ["2026-11-26T12:01:00Z", "2 days ago"],
+      ["2026-11-20T04:00:00Z", "Nov 20, 2026, 11:00 WIB"],
   ])("shows the English last-modified label for %s", (iso, expected) => {
     expect(formatLastModified(iso, "en")).toBe(expected);
   });

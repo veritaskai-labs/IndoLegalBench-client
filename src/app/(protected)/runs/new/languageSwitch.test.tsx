@@ -96,7 +96,9 @@ describe("/runs/new across a language switch (PBI-26 AC5, Adra on #142)", () => 
     await waitFor(() => expect(screen.getByText("IDR 250,000")).toBeInTheDocument());
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
     // ...and what the user entered is still there.
-    expect(screen.getByLabelText(/Nama \/ Label Sesi/)).toHaveValue("Evaluasi Perdata v1.2");
+    expect(getMeasurementSummary).toHaveBeenCalledTimes(1);
+    expect(listProductOptions).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText("Session name")).toHaveValue("Evaluasi Perdata v1.2");
     expect(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" })).toBeChecked();
   });
 });
