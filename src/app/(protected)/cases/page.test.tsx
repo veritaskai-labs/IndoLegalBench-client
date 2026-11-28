@@ -220,6 +220,61 @@ describe("Daftar kasus", () => {
     expect(list).toHaveBeenLastCalledWith({ ...firstPage, sort: { key: "title", direction: "asc" } });
   });
 
+  // Positive: the old rows stay while the new order loads, so the header button is never unmounted and keeps focus.
+  it("keeps the rows and the keyboard focus on the header while a new sort loads", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<CasesPage />);
+    await screen.findByText(source.title);
+    let finish: (value: ReturnType<typeof casePage>) => void = () => undefined;
+    list.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const sortButton = within(screen.getByRole("columnheader", { name: /^Judul/ })).getByRole("button");
+    sortButton.focus();
+
+    // Act
+    await user.keyboard("{Enter}");
+
+    // Assert
+    expect(screen.queryByText("Memuat kasus…")).not.toBeInTheDocument();
+    expect(screen.getByText(source.title)).toBeInTheDocument();
+    expect(sortButton).toBeInTheDocument();
+    expect(sortButton).toHaveFocus();
+    expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
+
+    await act(async () => finish(casePage([old, source])));
+    expect(screen.getByRole("table")).not.toHaveAttribute("aria-busy", "true");
+    expect(sortButton).toHaveFocus();
+  });
+
+  // Edge: with nothing loaded yet there are no rows to keep, so the first load still shows the loading state.
+  it("shows the loading state on the first load, before there are any rows", async () => {
+    // Arrange
+    list.mockImplementation(() => new Promise(() => undefined));
+
+    // Act
+    render(<CasesPage />);
+
+    // Assert
+    expect(screen.getByText("Memuat kasus…")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  // Negative: if the new order fails to load, the user sees the error, not the rows of the old order.
+  it("replaces the old rows with the error when the new sort fails to load", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<CasesPage />);
+    await screen.findByText(source.title);
+    list.mockRejectedValueOnce(new ApiError(500, "boom"));
+
+    // Act
+    await user.click(within(screen.getByRole("columnheader", { name: /^Judul/ })).getByRole("button"));
+
+    // Assert
+    expect(await screen.findByText("Gagal memuat daftar kasus.")).toBeInTheDocument();
+    expect(screen.queryByText(source.title)).not.toBeInTheDocument();
+  });
+
   // Negative: the Aksi column has nothing meaningful to sort by.
   it("offers sorting on the data columns but not on Aksi", async () => {
     // Arrange / Act
