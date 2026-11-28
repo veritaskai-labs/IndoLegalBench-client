@@ -262,3 +262,42 @@ describe("WIB formats follow a switch", () => {
     expect([english, indonesian]).toEqual(["Oct 3, 2026", "03 Okt 2026"]);
   });
 });
+
+describe("formatRelativeTime in English (PBI-26 AC5)", () => {
+  beforeEach(() => {
+    setLanguage("en");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-28T12:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  // Positive: every step of the ladder in English.
+  it.each([
+    ["2026-11-28T11:59:40Z", "Just now"],
+    ["2026-11-28T11:45:00Z", "15 minutes ago"],
+    ["2026-11-28T09:00:00Z", "3 hours ago"],
+    ["2026-11-27T12:00:00Z", "Yesterday"],
+    ["2026-11-25T12:00:00Z", "3 days ago"],
+    ["2026-11-20T00:00:00Z", "Nov 20, 2026"],
+  ])("shows %s as %j", (iso, expected) => {
+    // Act / Assert
+    expect(formatRelativeTime(iso)).toBe(expected);
+  });
+
+  // Edge: English needs the singular at exactly 1 ("1 minutes ago" reads as a bug); Indonesian has no plural,
+  // so only English shows the difference.
+  it.each([
+    ["2026-11-28T11:59:00Z", "1 minute ago"],
+    ["2026-11-28T11:00:00Z", "1 hour ago"],
+    ["2026-11-28T11:58:59Z", "1 minute ago"],
+  ])("uses the singular for %s", (iso, expected) => {
+    // Act / Assert
+    expect(formatRelativeTime(iso)).toBe(expected);
+  });
+
+  // Edge: a time in the future (clock skew between browser and server) shows the date, never "-3 minutes ago".
+  it("shows the WIB date for a time in the future", () => {
+    // Act / Assert
+    expect(formatRelativeTime("2026-11-28T12:05:00Z")).toBe("Nov 28, 2026");
+  });
+});
