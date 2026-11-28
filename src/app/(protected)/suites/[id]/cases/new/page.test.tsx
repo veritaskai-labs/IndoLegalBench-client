@@ -286,6 +286,24 @@ describe("NewCasePage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("keeps the unsaved case and translates a visible save failure without retrying", async () => {
+    const user = userEvent.setup();
+    createCaseMock.mockRejectedValue(new ApiError(500, "UNKNOWN_ERROR"));
+    const page = (locale: "id" | "en") => (
+      <LocaleProvider locale={locale}><ToastProvider><NewCasePage /></ToastProvider></LocaleProvider>
+    );
+    const { rerender } = render(page("id"));
+    await fillRequired(user);
+    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Gagal menyimpan kasus");
+
+    rerender(page("en"));
+
+    expect(screen.getByLabelText("Title")).toHaveValue("Pemberitahuan PHK");
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not save the case. Try again.");
+    expect(createCaseMock).toHaveBeenCalledTimes(1);
+  });
+
   it("decodes the suite id from the URL once, so it is not encoded twice", async () => {
     const user = userEvent.setup();
     params.id = "%7Bid%7D";

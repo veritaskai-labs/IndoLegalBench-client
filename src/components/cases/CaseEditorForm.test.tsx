@@ -72,6 +72,20 @@ function refRow(n: number) {
 }
 
 describe("CaseEditorForm", () => {
+  it("translates existing client validation without clearing the draft or flagging untouched fields", async () => {
+    const form = <CaseEditorForm onSubmit={vi.fn()} />;
+    const { rerender } = render(<LocaleProvider locale="id">{form}</LocaleProvider>);
+    const title = screen.getByLabelText("Judul");
+    fireEvent.change(title, { target: { value: "Judul saya" } });
+    fireEvent.blur(screen.getByLabelText("Pertanyaan"));
+    expect((await screen.findAllByText("Pertanyaan wajib diisi.")).length).toBeGreaterThan(0);
+
+    rerender(<LocaleProvider locale="en">{form}</LocaleProvider>);
+    expect(screen.getByLabelText("Title")).toHaveValue("Judul saya");
+    expect((await screen.findAllByText("Question is required.")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Case ID is required.")).not.toBeInTheDocument();
+  });
+
   // Positive: AC1, all four sections are shown.
   it("shows the four sections of the case editor", () => {
     render(<CaseEditorForm onSubmit={vi.fn()} />);

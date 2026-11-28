@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setMockLocale, resetMockLocale } from "@/lib/i18n/localeMock";
 import { ApiError } from "@/lib/apiClient";
 import { emptyCaseFormValues, type CaseFormValues } from "@/lib/cases/caseFormMapping";
 import { emptyLink, type LegalRefFormValues } from "@/lib/cases/legalRefForm";
@@ -66,10 +67,27 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetMockLocale();
   vi.useRealTimers();
 });
 
 describe("useLegalRefPreview", () => {
+  it("updates the validation prefix in English without changing the citation or fetching twice", async () => {
+    const detail = "Pasal wajib diisi.";
+    previewMock.mockResolvedValue([{ display_text: TEXT_KTK_001, error: {
+      code: "VALIDATION_ERROR", message: detail, field: "legal_refs[0].links[0].pasal",
+    } }]);
+    const { result, rerender } = setup();
+    await wait(PREVIEW_DELAY_MS);
+    setMockLocale("en");
+    rerender();
+    expect(result.current.preview.previews[0]).toMatchObject({
+      text: TEXT_KTK_001,
+      error: { message: "The value is not valid.", detail },
+    });
+    expect(previewMock).toHaveBeenCalledTimes(1);
+  });
+
   // Positif
   it("asks the server once, after the delay, and shows its text", async () => {
     // Arrange

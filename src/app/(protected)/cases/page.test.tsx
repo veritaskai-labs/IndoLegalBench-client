@@ -441,6 +441,12 @@ describe("Daftar kasus", () => {
     expect(get).not.toHaveBeenCalled();
   });
 
+  it("announces the first load in English", () => {
+    list.mockImplementation(() => new Promise(() => undefined));
+    render(<LocaleProvider locale="en"><CasesPage /></LocaleProvider>);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading cases");
+  });
+
   it("names the directory in English and keeps a case title", async () => {
     render(
       <LocaleProvider locale="en">

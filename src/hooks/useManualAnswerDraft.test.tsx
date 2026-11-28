@@ -81,6 +81,21 @@ describe("initial state", () => {
 });
 
 describe("editing", () => {
+  it("translates visible validation when the locale changes and preserves unsaved input", async () => {
+    const save = vi.fn();
+    const { result, rerender } = setup(slot(), fakeGateway(save));
+    act(() => result.current.setField("answerMd", "Jawaban yang saya tulis"));
+    act(() => result.current.setField("platformRefused", true));
+    await act(async () => result.current.save());
+    expect(result.current.errors.note).toMatch(/Catatan wajib/);
+
+    setMockLocale("en");
+    rerender();
+    expect(result.current.errors.note).toBe("A note is required when the platform refused to answer.");
+    expect(result.current.draft.answerMd).toBe("Jawaban yang saya tulis");
+    expect(save).not.toHaveBeenCalled();
+  });
+
   // Positive: a change marks the draft dirty, the unsaved warning depends on it.
   it("is dirty after a change and clean after restoring the text", () => {
     // Arrange

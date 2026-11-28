@@ -315,6 +315,22 @@ describe("ManualAnswerBox evidence (AC7)", () => {
 });
 
 describe("ManualAnswerBox English", () => {
+  it("keeps an unsaved answer and translates the failed save without resubmitting", async () => {
+    const saveAnswer = vi.fn().mockRejectedValue(new TypeError("offline"));
+    const box = <ManualAnswerBox sessionId="sesi-1" snapshotItemId="snap-1" slot={slot()}
+      gateway={{ saveAnswer } as unknown as ManualAnswerGateway} canEdit
+      currentUserId="u-2" onSaved={vi.fn()} onDirtyChange={vi.fn()} />;
+    const { rerender } = render(<LocaleProvider locale="id">{box}</LocaleProvider>);
+    type("Jawaban saya");
+    await userEvent.click(screen.getByRole("button", { name: "Simpan jawaban" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Gagal menyimpan jawaban");
+
+    rerender(<LocaleProvider locale="en">{box}</LocaleProvider>);
+    expect(screen.getByRole("textbox", { name: "Answer for attempt 1" })).toHaveValue("Jawaban saya");
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not save the answer. Try again.");
+    expect(saveAnswer).toHaveBeenCalledTimes(1);
+  });
+
   it("names Save answer in English", () => {
     render(
       <LocaleProvider locale="en">

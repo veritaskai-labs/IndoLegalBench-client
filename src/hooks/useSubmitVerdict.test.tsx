@@ -92,6 +92,17 @@ describe("useSubmitVerdict", () => {
     expect(result.current.error).toBe("Could not submit the verdict. Try again.");
   });
 
+  it("translates an existing submission failure without sending the verdict again", async () => {
+    submitMock.mockRejectedValue(new ApiError(500, "INTERNAL"));
+    const { result, rerender } = renderHook(() => useSubmitVerdict(ASSIGNMENT_ID, APPROVE, vi.fn()));
+    await act(async () => result.current.submit());
+    expect(result.current.error).toBe("Gagal mengirim penilaian. Coba lagi.");
+    setMockLocale("en");
+    rerender();
+    expect(result.current.error).toBe("Could not submit the verdict. Try again.");
+    expect(submitMock).toHaveBeenCalledTimes(1);
+  });
+
   // Edge: a second click while the first is in flight must not post twice.
   it("ignores a second click while the first request is pending", async () => {
     // Arrange

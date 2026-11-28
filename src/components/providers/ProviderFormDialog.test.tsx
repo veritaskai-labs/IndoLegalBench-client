@@ -845,6 +845,19 @@ describe("ProviderFormDialog returning to the stored type (AC4)", () => {
 });
 
 describe("ProviderFormDialog in English", () => {
+  it("translates visible validation while keeping the product draft", async () => {
+    const dialog = <ProviderFormDialog onClose={vi.fn()} onSaved={vi.fn()} />;
+    const { rerender } = render(<LocaleProvider locale="id">{dialog}</LocaleProvider>);
+    await userEvent.type(screen.getByLabelText(/^Nama/), "Produk draf");
+    await userEvent.click(screen.getByRole("button", { name: "Simpan" }));
+    expect(screen.getByText("Pilih jenis API.")).toBeInTheDocument();
+
+    rerender(<LocaleProvider locale="en">{dialog}</LocaleProvider>);
+    expect(screen.getByLabelText(/^Name/)).toHaveValue("Produk draf");
+    expect(screen.getByText("Choose an API type.")).toBeInTheDocument();
+    expect(createProduct).not.toHaveBeenCalled();
+  });
+
   it("names the form in English and leaves the product name and API type", () => {
     render(
       <LocaleProvider locale="en">

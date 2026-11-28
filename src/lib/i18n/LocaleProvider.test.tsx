@@ -39,6 +39,17 @@ describe("LocaleProvider", () => {
     expect(screen.getByText("en")).toBeInTheDocument();
   });
 
+  it("keeps a pinned language inside its own subtree", () => {
+    render(
+      <>
+        <LocaleProvider locale="en"><LocaleProbe /></LocaleProvider>
+        <LocaleProbe />
+      </>,
+    );
+    expect(screen.getByText("en")).toBeInTheDocument();
+    expect(screen.getByText("id")).toBeInTheDocument();
+  });
+
   it("reads the catalog in the language on screen", () => {
     const copy = messages(both({
   save: ["Simpan", "Save"],
