@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 
 import { formatScore } from "./scoreFormat";
 
@@ -69,5 +70,29 @@ describe("formatScore in the report language (SCRUM-322)", () => {
   // Negative: a missing or malformed value is a dash in either language, including the Indonesian "0,91".
   it.each([null, undefined, "", "0,91", "abc"])("shows a dash for %j in English", (value) => {
     expect(formatScore(value, "en")).toBe("–");
+  });
+});
+
+describe("formatScore without a language follows the interface (PBI-26 AC5)", () => {
+  // Positive: pages that pass no language (results, drill-down, trend) show the user's language.
+  it.each([
+    ["en", "3.75"],
+    ["id", "3,75"],
+  ] as const)("uses %s when no language is given", (language, shown) => {
+    // Arrange
+    setLanguage(language);
+
+    // Act / Assert
+    expect(formatScore("3.75")).toBe(shown);
+  });
+
+  // Edge: a report passes its own language so the web matches its PDF (SCRUM-322). The interface language
+  // must not override that.
+  it("keeps the report language when one is given", () => {
+    // Arrange
+    setLanguage("en");
+
+    // Act / Assert
+    expect(formatScore("3.75", "id")).toBe("3,75");
   });
 });
