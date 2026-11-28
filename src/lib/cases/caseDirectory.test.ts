@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BASE_URL } from "@/lib/apiClient";
-import { DEFAULT_CASE_SORT, listDirectoryCases, SORT_KEY_OF } from "./caseDirectory";
+import { DEFAULT_CASE_SORT, isCaseSortColumn, listDirectoryCases, SORT_KEY_OF } from "./caseDirectory";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -73,6 +73,35 @@ describe("SORT_KEY_OF (SCRUM-381)", () => {
     // Assert
     expect(columns).not.toContain("actions");
     expect(columns).not.toContain("completeness_pct");
+  });
+});
+
+describe("isCaseSortColumn (SCRUM-381)", () => {
+  // Positive: every column that has a server sort key is accepted.
+  it.each(Object.keys(SORT_KEY_OF))("accepts the sortable column %s", (key) => {
+    // Arrange / Act
+    const accepted = isCaseSortColumn(key);
+
+    // Assert
+    expect(accepted).toBe(true);
+  });
+
+  // Negative: a column without a server sort key would be sent as sort=undefined, so it is refused.
+  it.each(["actions", "completeness_pct", "suite", ""])("refuses the column %j", (key) => {
+    // Arrange / Act
+    const accepted = isCaseSortColumn(key);
+
+    // Assert
+    expect(accepted).toBe(false);
+  });
+
+  // Edge: names inherited from Object.prototype are not columns.
+  it.each(["toString", "constructor", "__proto__"])("refuses the inherited name %s", (key) => {
+    // Arrange / Act
+    const accepted = isCaseSortColumn(key);
+
+    // Assert
+    expect(accepted).toBe(false);
   });
 });
 
