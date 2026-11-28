@@ -441,6 +441,19 @@ describe("Daftar kasus", () => {
     expect(get).not.toHaveBeenCalled();
   });
 
+  it("translates a pending duplicate failure if the language changes before the response", async () => {
+    const pending = Promise.withResolvers<{ id: string }>();
+    duplicate.mockReturnValue(pending.promise);
+    const page = (locale: "id" | "en") => <LocaleProvider locale={locale}><CasesPage /></LocaleProvider>;
+    const { rerender } = render(page("id"));
+    await userEvent.click(await screen.findByRole("button", { name: "Duplikat KAS-01" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Duplikat" }));
+    rerender(page("en"));
+    await act(async () => pending.reject(new ApiError(404, "CASE_NOT_FOUND")));
+    expect(screen.getByRole("alert")).toHaveTextContent("The source case was not found.");
+    expect(duplicate).toHaveBeenCalledExactlyOnceWith(source.id);
+  });
+
   it("announces the first load in English", () => {
     list.mockImplementation(() => new Promise(() => undefined));
     render(<LocaleProvider locale="en"><CasesPage /></LocaleProvider>);
