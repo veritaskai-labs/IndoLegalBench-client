@@ -13,13 +13,21 @@ import { Pager } from "@/components/ui/Pager";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { useAuth } from "@/hooks/useAuth";
 import { useSuites } from "@/hooks/useSuites";
-import { listDirectoryCases, type CaseDirectoryQuery, type CaseDirectoryRow } from "@/lib/cases/caseDirectory";
+import {
+  DEFAULT_CASE_SORT,
+  isCaseSortColumn,
+  listDirectoryCases,
+  type CaseDirectoryQuery,
+  type CaseDirectoryRow,
+  type CaseDirectorySort,
+} from "@/lib/cases/caseDirectory";
 import { caseEditPath } from "@/lib/cases/casePaths";
 import { caseStatusLabel } from "@/lib/cases/caseStatus";
 import { canCreateCase } from "@/lib/cases/permissions";
-import { formatRelativeTime, formatWib } from "@/lib/datetime/formatWib";
-import { both, fill, messages } from "@/lib/i18n/locale";
+import { formatLastModified, formatWib } from "@/lib/datetime/formatWib";
+import { both, fill, messages, type Locale } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import type { SortState } from "@/lib/ui/tableModel";
 import type { CaseStatus } from "@/types/case";
 
 const STATUSES: readonly CaseStatus[] = ["draft", "in_review", "needs_revision", "approved"];
@@ -56,17 +64,23 @@ const COPY = messages(both({
   suite: ["Suite", "Suite"],
   tag: ["Tag", "Tag"],
   status: ["Status", "Status"],
-  updated: ["Terakhir Diubah", "Last changed"],
+  updated: ["Terakhir Kali Diubah", "Last modified"],
   actions: ["Aksi", "Actions"],
   previewLabel: ["Pratinjau {code}", "Preview {code}"],
   preview: ["Pratinjau", "Preview"],
+  openEditor: ["Buka editor", "Open editor"],
+  openEditorLabel: ["Buka editor {code}", "Open editor for {code}"],
+  openEditorTitle: ["Buka editor kasus {code}", "Open editor for case {code}"],
   duplicateLabel: ["Duplikat {code}", "Duplicate {code}"],
   duplicate: ["Duplikat", "Duplicate"],
 }));
 
 type CaseCopy = (typeof COPY)["id"];
 
-const FIRST_PAGE: CaseDirectoryQuery = { q: "", status: "", suiteId: "", page: 1 };
+/** The page always asks with a sort, so unlike the API query it is never left out here. */
+type CaseListRequest = CaseDirectoryQuery & { sort: CaseDirectorySort };
+
+const FIRST_PAGE: CaseListRequest = { q: "", status: "", suiteId: "", page: 1, sort: DEFAULT_CASE_SORT };
 
 export default function CasesPage() {
   const auth = useAuth();
@@ -99,6 +113,12 @@ function CaseDirectory() {
   const refreshSuites = () => { active.reload(); archived.reload(); };
   const changePage = useCallback((page: number) => {
     setRequest((current) => ({ ...current, page }));
+  }, []);
+  // The server sorts, so a new sort asks for page one of the new order; keyword and filters stay.
+  const changeSort = useCallback((next: SortState) => {
+    const { key, direction } = next;
+    if (!isCaseSortColumn(key)) return;
+    setRequest((current) => ({ ...current, sort: { key, direction }, page: 1 }));
   }, []);
 
   useEffect(() => {
@@ -238,7 +258,8 @@ function CaseDirectory() {
             size="sm"
             onClick={() => {
               setQuery("");
-              setRequest(FIRST_PAGE);
+              // The order is not a filter, so it stays.
+              setRequest((current) => ({ ...FIRST_PAGE, sort: current.sort }));
             }}
             disabled={!canReset}
           >
@@ -251,6 +272,7 @@ function CaseDirectory() {
         request={request}
         revision={listRevision}
         onPageChange={changePage}
+        onSortChange={changeSort}
         onPreview={setPreview}
         onDuplicate={setCopy}
       />
@@ -281,6 +303,7 @@ function CaseDirectory() {
 
 function buildCaseColumns(
   labels: CaseCopy,
+  locale: Locale,
   onPreview: (row: CaseDirectoryRow) => void,
   onDuplicate: (row: CaseDirectoryRow) => void,
 ): Column<CaseDirectoryRow>[] {
@@ -289,20 +312,12 @@ function buildCaseColumns(
       key: "case_code",
       header: labels.caseId,
       sortable: true,
-      cell: (row) => (
-        <Link
-          href={caseEditPath(row.id)}
-          className="font-mono text-xs font-semibold text-ink hover:underline"
-        >
-          {row.case_code}
-        </Link>
-      ),
+      cell: (row) => <span className="font-mono text-xs font-semibold text-ink">{row.case_code}</span>,
     },
     {
       key: "title",
       header: labels.questionTitle,
       sortable: true,
-      sortValue: (row) => row.title || labels.untitled,
       cell: (row) => (
         <span className="font-medium text-ink">
           {row.title || labels.untitled}
@@ -323,21 +338,22 @@ function buildCaseColumns(
     {
       key: "split_tag",
       header: labels.tag,
+      sortable: true,
       cell: (row) => <SplitTagBadge tag={row.split_tag} />,
     },
     {
       key: "status",
       header: labels.status,
+      sortable: true,
       cell: (row) => <CaseStatusBadge status={row.status} />,
     },
     {
       key: "updated_at",
       header: labels.updated,
       sortable: true,
-      sortValue: (row) => row.updated_at,
       cell: (row) => (
         <span title={formatWib(row.updated_at)} className="text-ink-soft">
-          {formatRelativeTime(row.updated_at)}
+          {formatLastModified(row.updated_at, locale)}
         </span>
       ),
     },
@@ -354,6 +370,14 @@ function buildCaseColumns(
           >
             {labels.preview}
           </button>
+          <Link
+            href={caseEditPath(row.id)}
+            aria-label={fill(labels.openEditorLabel, { code: row.case_code })}
+            title={fill(labels.openEditorTitle, { code: row.case_code })}
+            className={buttonClasses({ variant: "ghost", size: "sm" })}
+          >
+            {labels.openEditor}
+          </Link>
           {!row.suite_archived && (
             <button
               type="button"
@@ -370,19 +394,26 @@ function buildCaseColumns(
   ];
 }
 
-function CaseResults({ request, revision, onPageChange, onPreview, onDuplicate }: Readonly<{
-  request: CaseDirectoryQuery;
+function CaseResults({ request, revision, onPageChange, onSortChange, onPreview, onDuplicate }: Readonly<{
+  request: CaseListRequest;
   revision: number;
   onPageChange: (page: number) => void;
+  onSortChange: (sort: SortState) => void;
   onPreview: (row: CaseDirectoryRow) => void;
   onDuplicate: (row: CaseDirectoryRow) => void;
 }>) {
   const labels = useText(COPY);
+  const locale = useLocale();
   const resource = useAsyncResource(
-    JSON.stringify([revision, request.q, request.status, request.suiteId, request.page]),
+    JSON.stringify([revision, request.q, request.status, request.suiteId, request.page, request.sort]),
     () => listDirectoryCases(request),
     () => labels.casesFailed,
   );
+  // Keep the last rows that loaded, so a new sort or page keeps the table (and the focus on its header) on screen.
+  const [shown, setShown] = useState<Awaited<ReturnType<typeof listDirectoryCases>> | null>(null);
+  if (resource.status === "ready" && resource.data !== shown) setShown(resource.data);
+  if (resource.status === "error" && shown !== null) setShown(null);
+
   const lastPage = resource.status === "ready" ? Math.max(1, Math.ceil(resource.data.total / resource.data.size)) : 1;
   const pastEnd = resource.status === "ready" && request.page > lastPage;
   useEffect(() => {
@@ -390,14 +421,15 @@ function CaseResults({ request, revision, onPageChange, onPreview, onDuplicate }
   }, [pastEnd, lastPage, onPageChange]);
 
   const columns = useMemo<Column<CaseDirectoryRow>[]>(
-    () => buildCaseColumns(labels, onPreview, onDuplicate),
-    [labels, onDuplicate, onPreview],
+    () => buildCaseColumns(labels, locale, onPreview, onDuplicate),
+    [labels, locale, onDuplicate, onPreview],
   );
 
-  if (resource.status === "loading" || pastEnd) return <LoadingState label={labels.loading} />;
   if (resource.status === "error") return <ErrorState message={resource.message} onRetry={resource.reload} />;
+  if (shown === null || pastEnd) return <LoadingState label="Memuat kasus…" />;
 
-  const { items, total, page } = resource.data;
+  const { items, total, page } = shown;
+  const busy = resource.status === "loading";
   const filtered = Boolean(request.q || request.status || request.suiteId);
 
   return (
@@ -419,7 +451,9 @@ function CaseResults({ request, revision, onPageChange, onPreview, onDuplicate }
             rowKey={(row) => row.id}
             pageSize={20}
             caption={labels.caption}
-            initialSort={{ key: "updated_at", direction: "desc" }}
+            controlledSort={request.sort}
+            onSortChange={onSortChange}
+            busy={busy}
           />
         </div>
       )}
