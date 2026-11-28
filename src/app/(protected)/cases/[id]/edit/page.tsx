@@ -28,7 +28,7 @@ import { useCanSubmitForReview } from "@/hooks/useCanSubmitForReview";
 import { useCaseDetail } from "@/hooks/useCaseDetail";
 import { useOpenDraft } from "@/hooks/useOpenDraft";
 import { mapSaveError, type FieldSaveError } from "@/lib/cases/saveError";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { useStartNewVersion } from "@/hooks/useStartNewVersion";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
@@ -46,40 +46,22 @@ import { Breadcrumb } from "@/components/ui";
 import { useSuiteName } from "@/hooks/useSuiteName";
 import Link from "next/link";
 
-const COPY = messages({
-  id: {
-    loading: "Memuat kasus…",
-    notFound: "Kasus tidak ditemukan.",
-    backToSuites: "Kembali ke Suites",
-    loadFailed: "Gagal memuat kasus.",
-    leave: "Ada perubahan yang belum disimpan. Tinggalkan halaman ini?",
-    tagChanged: "Tag kasus diubah",
-    saved: "Perubahan tersimpan",
-    crumb: "Suite dan kasus",
-    back: "Kembali ke suite",
-    unsaved: "Ada perubahan yang belum disimpan",
-    changeTag: "Ubah tag",
-    saveBeforeTag: "Simpan perubahan dulu untuk mengubah tag",
-    versionStarted: "Versi baru dibuat. Perubahan akan ditinjau ulang sebelum berlaku",
-    submitted: "Kasus diajukan untuk direview",
-  },
-  en: {
-    loading: "Loading case…",
-    notFound: "The case was not found.",
-    backToSuites: "Back to suites",
-    loadFailed: "Could not load the case.",
-    leave: "There are unsaved changes. Leave this page?",
-    tagChanged: "Case tag changed",
-    saved: "Changes saved",
-    crumb: "Suites and cases",
-    back: "Back to the suite",
-    unsaved: "There are unsaved changes",
-    changeTag: "Change tag",
-    saveBeforeTag: "Save your changes before changing the tag",
-    versionStarted: "New version started. Changes will be reviewed again before they take effect",
-    submitted: "Case submitted for review",
-  },
-});
+const COPY = messages(both({
+  loading: ["Memuat kasus…", "Loading case…"],
+  notFound: ["Kasus tidak ditemukan.", "The case was not found."],
+  backToSuites: ["Kembali ke Suites", "Back to suites"],
+  loadFailed: ["Gagal memuat kasus.", "Could not load the case."],
+  leave: ["Ada perubahan yang belum disimpan. Tinggalkan halaman ini?", "There are unsaved changes. Leave this page?"],
+  tagChanged: ["Tag kasus diubah", "Case tag changed"],
+  saved: ["Perubahan tersimpan", "Changes saved"],
+  crumb: ["Suite dan kasus", "Suites and cases"],
+  back: ["Kembali ke suite", "Back to the suite"],
+  unsaved: ["Ada perubahan yang belum disimpan", "There are unsaved changes"],
+  changeTag: ["Ubah tag", "Change tag"],
+  saveBeforeTag: ["Simpan perubahan dulu untuk mengubah tag", "Save your changes before changing the tag"],
+  versionStarted: ["Versi baru dibuat. Perubahan akan ditinjau ulang sebelum berlaku", "New version started. Changes will be reviewed again before they take effect"],
+  submitted: ["Kasus diajukan untuk direview", "Case submitted for review"],
+}));
 
 export default function EditCasePage() {
   const caseId = decodeRouteParam(useParams<{ id: string }>().id);

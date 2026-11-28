@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { setProductActive } from "@/lib/providers/providerApi";
 import type { AiProduct } from "@/types/provider";
 
@@ -13,30 +13,16 @@ type Props = {
   onDone: (saved: AiProduct) => void;
 };
 
-const COPY = messages({
-  id: {
-    activateTitle: "Aktifkan produk AI",
-    deactivateTitle: "Nonaktifkan produk AI",
-    activateBody: "{name} bisa dipilih lagi untuk pengukuran baru.",
-    deactivateBody:
-      "{name} tidak bisa dipilih untuk pengukuran baru. Riwayat pengukurannya tetap tersimpan dan produknya tetap bisa dibuka.",
-    activateFailed: "Gagal mengaktifkan produk. Coba lagi.",
-    deactivateFailed: "Gagal menonaktifkan produk. Coba lagi.",
-    activate: "Aktifkan",
-    deactivate: "Nonaktifkan",
-  },
-  en: {
-    activateTitle: "Activate AI product",
-    deactivateTitle: "Deactivate AI product",
-    activateBody: "{name} can be chosen again for a new measurement.",
-    deactivateBody:
-      "{name} cannot be chosen for a new measurement. Its measurement history stays stored and the product can still be opened.",
-    activateFailed: "Could not activate the product. Try again.",
-    deactivateFailed: "Could not deactivate the product. Try again.",
-    activate: "Activate",
-    deactivate: "Deactivate",
-  },
-});
+const COPY = messages(both({
+  activateTitle: ["Aktifkan produk AI", "Activate AI product"],
+  deactivateTitle: ["Nonaktifkan produk AI", "Deactivate AI product"],
+  activateBody: ["{name} bisa dipilih lagi untuk pengukuran baru.", "{name} can be chosen again for a new measurement."],
+  deactivateBody: ["{name} tidak bisa dipilih untuk pengukuran baru. Riwayat pengukurannya tetap tersimpan dan produknya tetap bisa dibuka.", "{name} cannot be chosen for a new measurement. Its measurement history stays stored and the product can still be opened."],
+  activateFailed: ["Gagal mengaktifkan produk. Coba lagi.", "Could not activate the product. Try again."],
+  deactivateFailed: ["Gagal menonaktifkan produk. Coba lagi.", "Could not deactivate the product. Try again."],
+  activate: ["Aktifkan", "Activate"],
+  deactivate: ["Nonaktifkan", "Deactivate"],
+}));
 
 /** Konfirmasi aktifkan/nonaktifkan produk AI (SCRUM-117, AC4). */
 export function ToggleActiveDialog({ product, onClose, onDone }: Readonly<Props>) {

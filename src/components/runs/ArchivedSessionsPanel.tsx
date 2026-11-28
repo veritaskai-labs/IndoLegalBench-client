@@ -8,27 +8,18 @@ import { EmptyState, ErrorState } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useSessions } from "@/hooks/useSessions";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { canUnarchive } from "@/lib/runs/sessionRules";
 import type { Me } from "@/types";
 import type { SessionListItem } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    emptyTitle: "Belum ada sesi terarsip",
-    emptyDescription: "Sesi yang diarsipkan dari tab Sesi muncul di sini dan bisa dikembalikan.",
-    restore: "Kembalikan",
-    restoreLabel: "Kembalikan {label}",
-    restored: "Sesi “{label}” dikembalikan",
-  },
-  en: {
-    emptyTitle: "No archived sessions yet",
-    emptyDescription: "Sessions archived from the Sessions tab appear here and can be restored.",
-    restore: "Restore",
-    restoreLabel: "Restore {label}",
-    restored: "Session “{label}” restored",
-  },
-});
+const COPY = messages(both({
+  emptyTitle: ["Belum ada sesi terarsip", "No archived sessions yet"],
+  emptyDescription: ["Sesi yang diarsipkan dari tab Sesi muncul di sini dan bisa dikembalikan.", "Sessions archived from the Sessions tab appear here and can be restored."],
+  restore: ["Kembalikan", "Restore"],
+  restoreLabel: ["Kembalikan {label}", "Restore {label}"],
+  restored: ["Sesi “{label}” dikembalikan", "Session “{label}” restored"],
+}));
 
 /**
  * Tab Arsip di halaman Eksekusi (PBI-11 AC10): sesi terarsip dengan kolom yang sama, dan Kembalikan

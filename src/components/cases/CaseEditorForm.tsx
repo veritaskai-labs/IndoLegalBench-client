@@ -11,7 +11,7 @@ import {
   type CaseWritePayload,
 } from "@/lib/cases/caseFormMapping";
 import { createCaseFormResolver, flattenErrors } from "@/lib/cases/caseValidation";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { fieldErrorText, type FieldSaveError } from "@/lib/cases/saveError";
 import type { SplitTag } from "@/types/case";
@@ -64,22 +64,13 @@ const FORM_SECTIONS = [
   { id: "section-tag-dev-test", key: "tag" },
 ] as const;
 
-const COPY = messages({
-  id: {
-    nav: "Navigasi bagian kasus",
-    identity: "Identitas",
-    refs: "Rujukan hukum",
-    criteria: "Kriteria jawaban",
-    tag: "Tag dev/test",
-  },
-  en: {
-    nav: "Case section navigation",
-    identity: "Identity",
-    refs: "Legal references",
-    criteria: "Answer criteria",
-    tag: "Dev/test tag",
-  },
-});
+const COPY = messages(both({
+  nav: ["Navigasi bagian kasus", "Case section navigation"],
+  identity: ["Identitas", "Identity"],
+  refs: ["Rujukan hukum", "Legal references"],
+  criteria: ["Kriteria jawaban", "Answer criteria"],
+  tag: ["Tag dev/test", "Dev/test tag"],
+}));
 
 type SectionId = (typeof FORM_SECTIONS)[number]["id"];
 

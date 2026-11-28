@@ -6,38 +6,24 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { useCaseVersions } from "@/hooks/useCaseVersions";
 import { describeChanged } from "@/lib/cases/versionSections";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { VersionSummary } from "@/types/caseVersion";
 import { CaseStatusBadge } from "./CaseStatusBadge";
 import { VersionCompareView } from "./VersionCompareView";
 
-const COPY = messages({
-  id: {
-    caption: "Riwayat versi kasus",
-    version: "Versi",
-    versionNo: "Versi {number}",
-    status: "Status",
-    author: "Diubah oleh",
-    time: "Waktu",
-    changed: "Bagian yang berubah",
-    loading: "Memuat riwayat versi…",
-    emptyTitle: "Belum ada riwayat versi",
-    emptyDescription: "Riwayat muncul setelah kasus ini tersimpan sebagai versi.",
-  },
-  en: {
-    caption: "Case version history",
-    version: "Version",
-    versionNo: "Version {number}",
-    status: "Status",
-    author: "Changed by",
-    time: "Time",
-    changed: "Sections that changed",
-    loading: "Loading version history…",
-    emptyTitle: "No version history yet",
-    emptyDescription: "History appears after this case is saved as a version.",
-  },
-});
+const COPY = messages(both({
+  caption: ["Riwayat versi kasus", "Case version history"],
+  version: ["Versi", "Version"],
+  versionNo: ["Versi {number}", "Version {number}"],
+  status: ["Status", "Status"],
+  author: ["Diubah oleh", "Changed by"],
+  time: ["Waktu", "Time"],
+  changed: ["Bagian yang berubah", "Sections that changed"],
+  loading: ["Memuat riwayat versi…", "Loading version history…"],
+  emptyTitle: ["Belum ada riwayat versi", "No version history yet"],
+  emptyDescription: ["Riwayat muncul setelah kasus ini tersimpan sebagai versi.", "History appears after this case is saved as a version."],
+}));
 
 function VersionTable({ versions }: Readonly<{ versions: VersionSummary[] }>) {
   const copy = useText(COPY);

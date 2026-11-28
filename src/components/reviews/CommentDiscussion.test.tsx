@@ -92,6 +92,21 @@ describe('CommentDiscussion', () => {
     fireEvent.change(input, { target: { value: 'x'.repeat(5000) } });
     expect(screen.getByRole('button', { name: 'Kirim balasan' })).toBeEnabled();
   });
+  it('formats both sides of the character counter for the active language', async () => {
+    const { rerender } = render(<CommentDiscussion assignmentId="a1" />);
+    const input = await screen.findByLabelText('Balasan Anda');
+    fireEvent.change(input, { target: { value: 'x'.repeat(1000) } });
+    expect(screen.getByText('1.000 / 5.000')).toBeInTheDocument();
+
+    rerender(
+      <LocaleProvider locale="en">
+        <CommentDiscussion assignmentId="a1" />
+      </LocaleProvider>,
+    );
+    fireEvent.change(await screen.findByLabelText('Your reply'), { target: { value: 'x'.repeat(1000) } });
+    expect(screen.getByText('1,000 / 5,000')).toBeInTheDocument();
+  });
+
   it('discards a stale discussion when navigating to another comment', async () => {
     let resolve!: (value: Discussion) => void;
     get.mockReturnValueOnce(new Promise((done) => { resolve = done; }));

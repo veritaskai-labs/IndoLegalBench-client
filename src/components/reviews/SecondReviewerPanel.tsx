@@ -1,31 +1,19 @@
 "use client";
 
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { otherReviewerIsBlind } from "@/lib/reviews/verdictRules";
 import type { CaseReview, ReviewerSlot } from "@/types/review";
 import { VerdictSummary } from "./VerdictSummary";
 
-const COPY = messages({
-  id: {
-    region: "Peninjau kedua",
-    title: "Peninjau kedua",
-    anonymous: "Anonim",
-    hidden:
-      "Penilaian peninjau kedua sengaja disembunyikan sampai Anda dan peninjau kedua sama-sama selesai menilai, supaya tidak saling memengaruhi.",
-    none: "Tidak ada penilaian.",
-    unassigned: "Peninjau kedua belum ditugaskan.",
-  },
-  en: {
-    region: "Second reviewer",
-    title: "Second reviewer",
-    anonymous: "Anonymous",
-    hidden:
-      "The second reviewer's verdict stays hidden until you and the second reviewer have both finished, so you do not influence each other.",
-    none: "No verdict.",
-    unassigned: "A second reviewer has not been assigned yet.",
-  },
-});
+const COPY = messages(both({
+  region: ["Peninjau kedua", "Second reviewer"],
+  title: ["Peninjau kedua", "Second reviewer"],
+  anonymous: ["Anonim", "Anonymous"],
+  hidden: ["Penilaian peninjau kedua sengaja disembunyikan sampai Anda dan peninjau kedua sama-sama selesai menilai, supaya tidak saling memengaruhi.", "The second reviewer's verdict stays hidden until you and the second reviewer have both finished, so you do not influence each other."],
+  none: ["Tidak ada penilaian.", "No verdict."],
+  unassigned: ["Peninjau kedua belum ditugaskan.", "A second reviewer has not been assigned yet."],
+}));
 
 type Props = {
   review: CaseReview;

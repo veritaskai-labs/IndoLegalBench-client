@@ -2,13 +2,12 @@
 
 import type { FieldIssue } from "@/lib/cases/caseValidation";
 import type { CaseFieldPath } from "@/lib/cases/saveError";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
-const COPY = messages({
-  id: { summary: "Periksa {count} isian berikut sebelum menyimpan:" },
-  en: { summary: "Check the following {count} fields before saving:" },
-});
+const COPY = messages(both({
+  summary: ["Periksa {count} isian berikut sebelum menyimpan:", "Check the following {count} fields before saving:"],
+}));
 
 type Props = {
   issues: FieldIssue[];

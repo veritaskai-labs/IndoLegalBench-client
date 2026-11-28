@@ -5,7 +5,7 @@ import type { RegulationTypesResource } from "@/hooks/useRegulationTypes";
 import type { CaseFormValues } from "@/lib/cases/caseFormMapping";
 import { caseHelp, casePlaceholder } from "@/lib/cases/caseHelpText";
 import { visibleLinkFields, type LinkExtraField, type LinkForm } from "@/lib/cases/legalRefForm";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { TextField } from "./fields";
 import { RegulationTypeSelect } from "./RegulationTypeSelect";
@@ -21,30 +21,17 @@ type Props = {
   regulationTypes: RegulationTypesResource;
 };
 
-const LINK_COPY = messages({
-  id: {
-    regulationType: "Jenis peraturan",
-    loadingTypes: "Memuat jenis peraturan...",
-    number: "Nomor",
-    year: "Tahun",
-    about: "Tentang (opsional)",
-    pasal: "Pasal",
-    angka: "Angka",
-    ayat: "Ayat (opsional)",
-    huruf: "Huruf (opsional)",
-  },
-  en: {
-    regulationType: "Regulation type",
-    loadingTypes: "Loading regulation types...",
-    number: "Number",
-    year: "Year",
-    about: "About (optional)",
-    pasal: "Pasal",
-    angka: "Angka",
-    ayat: "Ayat (optional)",
-    huruf: "Huruf (optional)",
-  },
-});
+const LINK_COPY = messages(both({
+  regulationType: ["Jenis peraturan", "Regulation type"],
+  loadingTypes: ["Memuat jenis peraturan...", "Loading regulation types..."],
+  number: ["Nomor", "Number"],
+  year: ["Tahun", "Year"],
+  about: ["Tentang (opsional)", "About (optional)"],
+  pasal: ["Pasal", "Pasal"],
+  angka: ["Angka", "Angka"],
+  ayat: ["Ayat (opsional)", "Ayat (optional)"],
+  huruf: ["Huruf (opsional)", "Huruf (optional)"],
+}));
 
 /** Field satu peraturan di dalam rujukan. Field tambahan mengikuti bentuk link-nya. */
 export function LegalRefLinkFields({

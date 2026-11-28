@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { VersionSections } from "@/types/caseVersion";
 
 type SectionKey = keyof VersionSections;
@@ -27,26 +27,15 @@ function single(value: unknown): string[] {
   return line === "" ? [] : [line];
 }
 
-const LINE_COPY = messages({
-  id: {
-    structuredMissing: "Rujukan terstruktur, teks penulisannya belum tersedia di tampilan ini.",
-    year: "Tahun",
-    mustContain: "Wajib ada: {phrases}",
-    mustNotContain: "Tidak boleh ada: {phrases}",
-    conclusion: "Kesimpulan: {text}",
-    firstVersion: "Versi pertama",
-    nothingChanged: "Tidak ada bagian yang berubah",
-  },
-  en: {
-    structuredMissing: "Structured reference; the written text is not available in this view.",
-    year: "Year",
-    mustContain: "Must include: {phrases}",
-    mustNotContain: "Must not include: {phrases}",
-    conclusion: "Conclusion: {text}",
-    firstVersion: "First version",
-    nothingChanged: "No section changed",
-  },
-});
+const LINE_COPY = messages(both({
+  structuredMissing: ["Rujukan terstruktur, teks penulisannya belum tersedia di tampilan ini.", "Structured reference; the written text is not available in this view."],
+  year: ["Tahun", "Tahun"],
+  mustContain: ["Wajib ada: {phrases}", "Must include: {phrases}"],
+  mustNotContain: ["Tidak boleh ada: {phrases}", "Must not include: {phrases}"],
+  conclusion: ["Kesimpulan: {text}", "Conclusion: {text}"],
+  firstVersion: ["Versi pertama", "First version"],
+  nothingChanged: ["Tidak ada bagian yang berubah", "No section changed"],
+}));
 
 /** "UU No. 13 Tahun 2003, Pasal 151 ayat (3) huruf a". Bagian yang kosong dilewati. */
 function legacyRefLine(ref: Record<string, unknown>, locale: Locale): string | null {
@@ -108,26 +97,15 @@ function answerCriteriaLines(value: unknown, locale: Locale): string[] {
  * Record dengan key dari kontrak membuat tsc gagal selama ada bagian yang belum punya entri.
  * Urutan entri adalah urutan baris di tampilan, sama dengan urutan di server.
  */
-const SECTION_LABELS = messages<Record<SectionKey, string>>({
-  id: {
-    "identity.title": "Judul",
-    "identity.question": "Pertanyaan",
-    category: "Kategori",
-    case_code: "ID kasus",
-    split_tag: "Tag dev/test",
-    legal_refs: "Rujukan hukum",
-    answer_criteria: "Kriteria jawaban",
-  },
-  en: {
-    "identity.title": "Title",
-    "identity.question": "Question",
-    category: "Category",
-    case_code: "Case ID",
-    split_tag: "Dev/test tag",
-    legal_refs: "Legal references",
-    answer_criteria: "Answer criteria",
-  },
-});
+const SECTION_LABELS = messages(both({
+  "identity.title": ["Judul", "Title"],
+  "identity.question": ["Pertanyaan", "Question"],
+  category: ["Kategori", "Category"],
+  case_code: ["ID kasus", "Case ID"],
+  split_tag: ["Tag dev/test", "Dev/test tag"],
+  legal_refs: ["Rujukan hukum", "Legal references"],
+  answer_criteria: ["Kriteria jawaban", "Answer criteria"],
+}));
 
 const SECTION_VIEW: Record<SectionKey, SectionView> = {
   "identity.title": { lines: (s) => single(s["identity.title"]) },

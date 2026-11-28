@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/apiClient";
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CallAttemptLog } from "@/types/measurement";
 
 const DETIK = new Intl.NumberFormat("id-ID", {
@@ -7,16 +7,10 @@ const DETIK = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 1,
 });
 
-const TRY_LABEL = messages({
-  id: {
-    attempt: "Upaya ke-{n}",
-    retry: "Upaya ke-{n} (coba ulang)",
-  },
-  en: {
-    attempt: "Attempt {n}",
-    retry: "Attempt {n} (retry)",
-  },
-});
+const TRY_LABEL = messages(both({
+  attempt: ["Upaya ke-{n}", "Attempt {n}"],
+  retry: ["Upaya ke-{n} (coba ulang)", "Attempt {n} (retry)"],
+}));
 
 const SECONDS = messages({
   id: "{seconds} detik",
@@ -33,18 +27,11 @@ const MASKED = messages({
   en: "The raw content is hidden. Only the failure kind and its time can be shown.",
 });
 
-const CALL_ERRORS = messages({
-  id: {
-    load: "Gagal memuat detail teknis. Coba lagi.",
-    attempt: "Percobaan ini tidak ada di sesi tersebut.",
-    session: "Sesi tidak ditemukan.",
-  },
-  en: {
-    load: "Could not load the technical detail. Try again.",
-    attempt: "This attempt is not in that session.",
-    session: "Session not found.",
-  },
-});
+const CALL_ERRORS = messages(both({
+  load: ["Gagal memuat detail teknis. Coba lagi.", "Could not load the technical detail. Try again."],
+  attempt: ["Percobaan ini tidak ada di sesi tersebut.", "This attempt is not in that session."],
+  session: ["Sesi tidak ditemukan.", "Session not found."],
+}));
 
 const EMPTY_CALLS = messages({
   id: "Belum ada upaya panggilan yang tercatat.",

@@ -13,39 +13,24 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { useAssignedReview } from "@/hooks/useAssignedReview";
 import { useAuth } from "@/hooks/useAuth";
 import { useCaseReview } from "@/hooks/useCaseReview";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { blockerMessage } from "@/lib/reviews/reviewLabels";
 import { isReviewerRole, reviewBlocker, submittedVerdict } from "@/lib/reviews/verdictRules";
 import { decodeRouteParam } from "@/lib/routeParams";
 import type { AssignedReview, VerdictResult } from "@/types/review";
 
-const COPY = messages({
-  id: {
-    back: "Kembali ke antrean tinjauan",
-    queue: "Antrean tinjauan",
-    verdictTab: "Penilaian",
-    historyTab: "Riwayat",
-    sectionsLabel: "Bagian penilaian",
-    notAssigned: "Akun Anda tidak ditugaskan menilai kasus ini.",
-    loading: "Memuat penugasan…",
-    missingTitle: "Penugasan tidak ditemukan",
-    missingDescription:
-      "Penugasan ini sudah selesai, diganti, atau bukan milik Anda. Antrean hanya memuat kasus yang masih ditinjau.",
-  },
-  en: {
-    back: "Back to the review queue",
-    queue: "Review queue",
-    verdictTab: "Verdict",
-    historyTab: "History",
-    sectionsLabel: "Review sections",
-    notAssigned: "Your account is not assigned to review this case.",
-    loading: "Loading assignment…",
-    missingTitle: "Assignment not found",
-    missingDescription:
-      "This assignment is finished, was replaced, or is not yours. The queue only lists cases still under review.",
-  },
-});
+const COPY = messages(both({
+  back: ["Kembali ke antrean tinjauan", "Back to the review queue"],
+  queue: ["Antrean tinjauan", "Review queue"],
+  verdictTab: ["Penilaian", "Verdict"],
+  historyTab: ["Riwayat", "History"],
+  sectionsLabel: ["Bagian penilaian", "Review sections"],
+  notAssigned: ["Akun Anda tidak ditugaskan menilai kasus ini.", "Your account is not assigned to review this case."],
+  loading: ["Memuat penugasan…", "Loading assignment…"],
+  missingTitle: ["Penugasan tidak ditemukan", "Assignment not found"],
+  missingDescription: ["Penugasan ini sudah selesai, diganti, atau bukan milik Anda. Antrean hanya memuat kasus yang masih ditinjau.", "This assignment is finished, was replaced, or is not yours. The queue only lists cases still under review."],
+}));
 
 function BackToQueue() {
   const copy = useText(COPY);

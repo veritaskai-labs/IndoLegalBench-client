@@ -4,14 +4,13 @@ import { useParams } from 'next/navigation';
 import { CommentDiscussion } from '@/components/reviews/CommentDiscussion';
 import { EmptyState, LoadingState } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
-import { messages } from '@/lib/i18n/locale';
+import { both, messages } from '@/lib/i18n/locale';
 import { useText } from '@/lib/i18n/LocaleProvider';
 import { decodeRouteParam } from '@/lib/routeParams';
 
-const COPY = messages({
-  id: { unavailable: 'Diskusi tidak tersedia untuk peran Anda.' },
-  en: { unavailable: 'Discussion is not available for your role.' },
-});
+const COPY = messages(both({
+  unavailable: ['Diskusi tidak tersedia untuk peran Anda.', 'Discussion is not available for your role.'],
+}));
 
 export default function DiscussionPage() {
   const copy = useText(COPY);

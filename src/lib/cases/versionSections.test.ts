@@ -168,6 +168,17 @@ describe("sectionLines", () => {
     ]);
   });
 
+  it("keeps Tahun in a legacy citation in both languages", () => {
+    const version = sections({
+      legal_refs: [
+        { regulation_type: "UU", regulation_number: "13", year: 2003, pasal: "151" },
+      ],
+    });
+
+    expect(sectionLines("legal_refs", version, "id")).toEqual(["UU No. 13 Tahun 2003, Pasal 151"]);
+    expect(sectionLines("legal_refs", version, "en")).toEqual(["UU No. 13 Tahun 2003, Pasal 151"]);
+  });
+
   it("writes the answer criteria with only the parts that are filled", () => {
     // Arrange
     const version = sections({

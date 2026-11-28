@@ -1,28 +1,19 @@
 "use client";
 
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import type { ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerResponse, ManualCaseProgress } from "@/types/measurement";
 import { ManualAnswerBox } from "./ManualAnswerBox";
 import { QuestionCopyButton } from "./QuestionCopyButton";
 
-const COPY = messages({
-  id: {
-    caseLabel: "Kasus {code}",
-    filled: "Sudah terisi",
-    empty: "Belum terisi",
-    question: "Pertanyaan Kasus",
-    attempts: "Jawaban per percobaan ({count})",
-  },
-  en: {
-    caseLabel: "Case {code}",
-    filled: "Filled in",
-    empty: "Not filled in",
-    question: "Case question",
-    attempts: "Answers per attempt ({count})",
-  },
-});
+const COPY = messages(both({
+  caseLabel: ["Kasus {code}", "Case {code}"],
+  filled: ["Sudah terisi", "Filled in"],
+  empty: ["Belum terisi", "Not filled in"],
+  question: ["Pertanyaan Kasus", "Case question"],
+  attempts: ["Jawaban per percobaan ({count})", "Answers per attempt ({count})"],
+}));
 
 /**
  * Satu kartu per kasus pada sesi manual (PBI-22 AC3, AC4, AC8): identitas dan status kasus,

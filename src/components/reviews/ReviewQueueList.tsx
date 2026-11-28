@@ -2,24 +2,16 @@
 
 import Link from "next/link";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import type { AssignedReview } from "@/types/review";
 
-const COPY = messages({
-  id: {
-    waiting: "Menunggu penilaian Anda",
-    rated: "Sudah dinilai, menunggu peninjau lain",
-    listLabel: "Antrean tinjauan",
-    round: "Putaran {round}",
-  },
-  en: {
-    waiting: "Waiting for your verdict",
-    rated: "Reviewed, waiting for the other reviewer",
-    listLabel: "Review queue",
-    round: "Round {round}",
-  },
-});
+const COPY = messages(both({
+  waiting: ["Menunggu penilaian Anda", "Waiting for your verdict"],
+  rated: ["Sudah dinilai, menunggu peninjau lain", "Reviewed, waiting for the other reviewer"],
+  listLabel: ["Antrean tinjauan", "Review queue"],
+  round: ["Putaran {round}", "Round {round}"],
+}));
 
 /** Antrean tinjauan reviewer. Urutan dari server dipertahankan: round terlama lebih dulu. */
 export function ReviewQueueList({ reviews }: Readonly<{ reviews: AssignedReview[] }>) {

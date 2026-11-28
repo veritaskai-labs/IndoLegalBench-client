@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CaseStatus } from "@/types/case";
 
 export type FeedbackPresentation = {
@@ -9,20 +9,12 @@ export type FeedbackPresentation = {
   readOnlyNotice: string | null;
 };
 
-const COPY = messages({
-  id: {
-    open: "Buka diskusi komentar",
-    reply: "Balas komentar",
-    view: "Lihat komentar",
-    approvedNotice: "Kasus sudah disetujui. Komentar dan thread hanya dapat dibaca.",
-  },
-  en: {
-    open: "Open comment discussion",
-    reply: "Reply to comment",
-    view: "View comment",
-    approvedNotice: "The case is approved. Comments and the thread are read-only.",
-  },
-});
+const COPY = messages(both({
+  open: ["Buka diskusi komentar", "Open comment discussion"],
+  reply: ["Balas komentar", "Reply to comment"],
+  view: ["Lihat komentar", "View comment"],
+  approvedNotice: ["Kasus sudah disetujui. Komentar dan thread hanya dapat dibaca.", "The case is approved. Comments and the thread are read-only."],
+}));
 
 /** status null berarti kasus belum dimuat. */
 export function feedbackPresentation(status: CaseStatus | null, locale: Locale = DEFAULT_LOCALE): FeedbackPresentation {

@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { VersionCompare, VersionSections } from "@/types/caseVersion";
 import { SECTION_KEYS, sectionLabel, sectionLines, visibleChanged } from "./versionSections";
 
@@ -11,18 +11,11 @@ type SectionKey = keyof VersionSections;
  */
 export const COMPARE_SECTION_KEYS: SectionKey[] = SECTION_KEYS.filter((key) => key !== "case_code");
 
-const SUMMARY_COPY = messages({
-  id: {
-    none: "Tidak ada bagian yang berubah di antara kedua versi.",
-    one: "{count} bagian berubah: {labels}.",
-    some: "{count} bagian berubah: {labels}.",
-  },
-  en: {
-    none: "No section changed between the two versions.",
-    one: "{count} section changed: {labels}.",
-    some: "{count} sections changed: {labels}.",
-  },
-});
+const SUMMARY_COPY = messages(both({
+  none: ["Tidak ada bagian yang berubah di antara kedua versi.", "No section changed between the two versions."],
+  one: ["{count} bagian berubah: {labels}.", "{count} section changed: {labels}."],
+  some: ["{count} bagian berubah: {labels}.", "{count} sections changed: {labels}."],
+}));
 
 /**
  * Ringkasan di atas tabel, misalnya "2 bagian berubah: Kategori, Rujukan hukum." Urutannya

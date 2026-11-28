@@ -3,13 +3,13 @@
 import { useId, type ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { CHROME } from "@/lib/i18n/chrome";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
-const FIELD_COPY = messages({
-  id: { remove: "Hapus", fixRow: "Baris ini perlu diperbaiki." },
-  en: { remove: "Remove", fixRow: "This row needs to be fixed." },
-});
+const FIELD_COPY = messages(both({
+  remove: ["Hapus", "Remove"],
+  fixRow: ["Baris ini perlu diperbaiki.", "This row needs to be fixed."],
+}));
 
 export const CONTROL_CLASS =
   "mt-2 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-subtle aria-[invalid=true]:border-danger";

@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import { isReasonWritten } from "@/lib/runs/sessionAccept";
 import type { SessionDetail, SessionStatus } from "@/types/measurement";
 
@@ -7,26 +7,14 @@ import type { SessionDetail, SessionStatus } from "@/types/measurement";
  * Sama dengan kalimat 409 unduhan di server, satu kode per status.
  * The exported object stays the Indonesian sentences existing callers already compare.
  */
-const SCORE_DOWNLOAD_TEXT = messages({
-  id: {
-    notFinished: "Sesi ini belum selesai, jadi berkas skornya belum bisa diunduh. Tunggu sampai sesi selesai.",
-    cancelled: "Sesi ini dibatalkan, jadi berkas skornya belum bisa diunduh. Lanjutkan sesi sampai selesai dulu.",
-    runFailed: "Proses run sesi ini gagal, jadi tidak ada skor yang bisa diunduh. Buat sesi baru.",
-    notAccepted:
-      "Sesi ini selesai dengan kegagalan dan belum diterima apa adanya oleh Admin, jadi berkas skornya belum bisa diunduh.",
-    notGraded: "Sesi ini belum dinilai, jadi berkas skornya belum bisa diunduh.",
-    archived: "Sesi ini sudah diarsipkan, jadi berkas skornya tidak bisa diunduh.",
-  },
-  en: {
-    notFinished: "This session is not finished, so its score file cannot be downloaded yet. Wait until the session finishes.",
-    cancelled: "This session was cancelled, so its score file cannot be downloaded yet. Resume the session and finish it first.",
-    runFailed: "This session's run failed, so there is no score to download. Create a new session.",
-    notAccepted:
-      "This session finished with failures and has not been accepted as-is by an Admin, so its score file cannot be downloaded yet.",
-    notGraded: "This session has not been graded, so its score file cannot be downloaded yet.",
-    archived: "This session is archived, so its score file cannot be downloaded.",
-  },
-});
+const SCORE_DOWNLOAD_TEXT = messages(both({
+  notFinished: ["Sesi ini belum selesai, jadi berkas skornya belum bisa diunduh. Tunggu sampai sesi selesai.", "This session is not finished, so its score file cannot be downloaded yet. Wait until the session finishes."],
+  cancelled: ["Sesi ini dibatalkan, jadi berkas skornya belum bisa diunduh. Lanjutkan sesi sampai selesai dulu.", "This session was cancelled, so its score file cannot be downloaded yet. Resume the session and finish it first."],
+  runFailed: ["Proses run sesi ini gagal, jadi tidak ada skor yang bisa diunduh. Buat sesi baru.", "This session's run failed, so there is no score to download. Create a new session."],
+  notAccepted: ["Sesi ini selesai dengan kegagalan dan belum diterima apa adanya oleh Admin, jadi berkas skornya belum bisa diunduh.", "This session finished with failures and has not been accepted as-is by an Admin, so its score file cannot be downloaded yet."],
+  notGraded: ["Sesi ini belum dinilai, jadi berkas skornya belum bisa diunduh.", "This session has not been graded, so its score file cannot be downloaded yet."],
+  archived: ["Sesi ini sudah diarsipkan, jadi berkas skornya tidak bisa diunduh.", "This session is archived, so its score file cannot be downloaded."],
+}));
 
 export const SCORE_DOWNLOAD_REASON = SCORE_DOWNLOAD_TEXT.id;
 

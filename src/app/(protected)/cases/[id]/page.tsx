@@ -16,29 +16,18 @@ import { useSuiteName } from "@/hooks/useSuiteName";
 import { fromCaseRead } from "@/lib/cases/caseFormMapping";
 import { caseEditPath } from "@/lib/cases/casePaths";
 import { decodeRouteParam } from "@/lib/routeParams";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
-const COPY = messages({
-  id: {
-    loading: "Memuat kasus…",
-    hidden: "Kasus ini termasuk test set, jadi isinya tidak dapat dibuka.",
-    notFound: "Kasus tidak ditemukan.",
-    failed: "Gagal memuat kasus.",
-    backToSuites: "Kembali ke Suites",
-    suite: "Suite",
-    backToSuite: "Kembali ke suite",
-  },
-  en: {
-    loading: "Loading case…",
-    hidden: "This case is in the test set, so its contents cannot be opened.",
-    notFound: "The case was not found.",
-    failed: "Could not load the case.",
-    backToSuites: "Back to suites",
-    suite: "Suites",
-    backToSuite: "Back to the suite",
-  },
-});
+const COPY = messages(both({
+  loading: ["Memuat kasus…", "Loading case…"],
+  hidden: ["Kasus ini termasuk test set, jadi isinya tidak dapat dibuka.", "This case is in the test set, so its contents cannot be opened."],
+  notFound: ["Kasus tidak ditemukan.", "The case was not found."],
+  failed: ["Gagal memuat kasus.", "Could not load the case."],
+  backToSuites: ["Kembali ke Suites", "Back to suites"],
+  suite: ["Suite", "Suites"],
+  backToSuite: ["Kembali ke suite", "Back to the suite"],
+}));
 
 /**
  * Halaman baca kasus untuk Developer AI (SCRUM-184). Server hanya memberi versi approved

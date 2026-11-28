@@ -10,22 +10,15 @@ import {
   type Ref,
 } from "react";
 import { searchRegulationTypes } from "@/lib/cases/regulationTypeSearch";
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { RegulationType } from "@/types/regulationType";
 
-const COPY = messages({
-  id: {
-    empty: "Belum ada jenis peraturan yang tersedia.",
-    none: "Jenis peraturan tidak ditemukan.",
-    narrow: "Menampilkan {shown} dari {total} jenis. Ketik untuk mempersempit.",
-  },
-  en: {
-    empty: "No regulation types are available yet.",
-    none: "No regulation type was found.",
-    narrow: "Showing {shown} of {total} types. Type to narrow the list.",
-  },
-});
+const COPY = messages(both({
+  empty: ["Belum ada jenis peraturan yang tersedia.", "No regulation types are available yet."],
+  none: ["Jenis peraturan tidak ditemukan.", "No regulation type was found."],
+  narrow: ["Menampilkan {shown} dari {total} jenis. Ketik untuk mempersempit.", "Showing {shown} of {total} types. Type to narrow the list."],
+}));
 import { CONTROL_CLASS, describedBy, ErrorText, FieldLabel, HintText } from "./fields";
 
 /** Daftar resmi lebih dari 260 jenis: tampilkan sebagian dan minta pengguna mempersempit. */

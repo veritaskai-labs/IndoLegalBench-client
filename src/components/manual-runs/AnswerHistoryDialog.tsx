@@ -8,35 +8,22 @@ import { openAsModal } from "@/components/ui/ConfirmDialog";
 import { useAnswerHistory } from "@/hooks/useAnswerHistory";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { toHistoryVersions, type HistoryVersion } from "@/lib/runs/answerHistoryView";
 import type { ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerHistoryEntry } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    refused: "Platform menolak menjawab",
-    note: "Catatan: {note}",
-    empty: "Jawaban kosong.",
-    none: "Jawaban ini belum pernah ditimpa, jadi belum ada versi sebelumnya.",
-    filled: "Diisi oleh {who} pada {when}",
-    obtained: "Diperoleh dari platform: {when}",
-    overwritten: "Ditimpa oleh {who} pada {when}",
-    title: "Riwayat Percobaan {n}",
-    loading: "Memuat riwayat…",
-  },
-  en: {
-    refused: "Platform refused to answer",
-    note: "Note: {note}",
-    empty: "Empty answer.",
-    none: "This answer has never been overwritten, so there is no earlier version.",
-    filled: "Filled in by {who} on {when}",
-    obtained: "Obtained from the platform: {when}",
-    overwritten: "Overwritten by {who} on {when}",
-    title: "History for attempt {n}",
-    loading: "Loading history…",
-  },
-});
+const COPY = messages(both({
+  refused: ["Platform menolak menjawab", "Platform refused to answer"],
+  note: ["Catatan: {note}", "Note: {note}"],
+  empty: ["Jawaban kosong.", "Empty answer."],
+  none: ["Jawaban ini belum pernah ditimpa, jadi belum ada versi sebelumnya.", "This answer has never been overwritten, so there is no earlier version."],
+  filled: ["Diisi oleh {who} pada {when}", "Filled in by {who} on {when}"],
+  obtained: ["Diperoleh dari platform: {when}", "Obtained from the platform: {when}"],
+  overwritten: ["Ditimpa oleh {who} pada {when}", "Overwritten by {who} on {when}"],
+  title: ["Riwayat Percobaan {n}", "History for attempt {n}"],
+  loading: ["Memuat riwayat…", "Loading history…"],
+}));
 
 function VersionAnswer({ version }: Readonly<{ version: HistoryVersion }>) {
   const copy = useText(COPY);

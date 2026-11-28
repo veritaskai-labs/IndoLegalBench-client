@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { MobileNavProvider } from "./MobileNav";
 import { TopBar } from "./TopBar";
 
@@ -176,6 +177,27 @@ describe("TopBar", () => {
     await userEvent.click(widen);
 
     expect(screen.getByRole("button", { name: "Minimize menu" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("names the menu buttons in English in both states", async () => {
+    useAuthMock.mockReturnValue(signedIn);
+    render(
+      <LocaleProvider locale="en">
+        <MobileNavProvider>
+          <TopBar />
+        </MobileNavProvider>
+      </LocaleProvider>,
+    );
+
+    const phone = screen.getByRole("button", { name: "Open menu" });
+    expect(phone).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(phone);
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
+
+    const desktop = screen.getByRole("button", { name: "Expand menu" });
+    expect(desktop).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(desktop);
+    expect(screen.getByRole("button", { name: "Collapse menu" })).toHaveAttribute("aria-expanded", "true");
   });
 
   // SCRUM-352 AC1: the search box sits in the header of every protected page.

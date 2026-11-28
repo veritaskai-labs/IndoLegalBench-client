@@ -1,19 +1,12 @@
 import { formatWib } from "@/lib/datetime/formatWib";
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ManualAnswerHistoryEntry } from "@/types/measurement";
 
-const ACTOR = messages({
-  id: {
-    unknown: "Tidak diketahui",
-    you: "Anda",
-    other: "Anggota lain",
-  },
-  en: {
-    unknown: "Unknown",
-    you: "You",
-    other: "Someone else",
-  },
-});
+const ACTOR = messages(both({
+  unknown: ["Tidak diketahui", "Unknown"],
+  you: ["Anda", "You"],
+  other: ["Anggota lain", "Someone else"],
+}));
 
 const VERSION_TITLE = messages({
   id: "Versi {n}",

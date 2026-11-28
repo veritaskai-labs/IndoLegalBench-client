@@ -9,24 +9,15 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { useAuth } from "@/hooks/useAuth";
 import { useManualSessions } from "@/hooks/useManualSessions";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 
-const COPY = messages({
-  id: {
-    title: "Pengukuran manual",
-    description: "Pencatatan dan pemantauan jawaban AI tanpa akses API (Justisio, LegalHero) oleh tim legal.",
-    newRun: "Pengukuran manual baru",
-    emptyTitle: "Belum ada sesi pengukuran manual",
-    emptyDescription: "Admin membuat sesi pengukuran manual untuk diisi oleh tim legal.",
-  },
-  en: {
-    title: "Manual measurement",
-    description: "Recording and monitoring AI answers without API access (Justisio, LegalHero) by the legal team.",
-    newRun: "New manual measurement",
-    emptyTitle: "No manual measurement sessions yet",
-    emptyDescription: "An Admin creates a manual measurement session for the legal team to fill in.",
-  },
-});
+const COPY = messages(both({
+  title: ["Pengukuran manual", "Manual measurement"],
+  description: ["Pencatatan dan pemantauan jawaban AI tanpa akses API (Justisio, LegalHero) oleh tim legal.", "Recording and monitoring AI answers without API access (Justisio, LegalHero) by the legal team."],
+  newRun: ["Pengukuran manual baru", "New manual measurement"],
+  emptyTitle: ["Belum ada sesi pengukuran manual", "No manual measurement sessions yet"],
+  emptyDescription: ["Admin membuat sesi pengukuran manual untuk diisi oleh tim legal.", "An Admin creates a manual measurement session for the legal team to fill in."],
+}));
 
 /**
  * Halaman daftar sesi pengukuran manual (PBI-22 AC8, AC11).

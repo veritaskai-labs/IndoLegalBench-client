@@ -3,29 +3,19 @@
 import { useId } from "react";
 
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { measurementTypeLabel } from "@/lib/providers/format";
 import type { MeasurementType } from "@/types/provider";
 
 /** Jenis pengukuran produk AI (AC1). Tipenya dari kontrak, bukan ditulis tangan. */
 export type { MeasurementType };
 
-const COPY = messages({
-  id: {
-    legend: "Jenis pengukuran",
-    automaticHelp: "Dijalankan oleh sistem lewat API produk.",
-    manualHelp: "Dijalankan manual dan jawabannya dicatat tim legal.",
-    locked:
-      "Jenis terkunci karena produk sudah punya riwayat pengukuran. Untuk produk yang salah jenis, nonaktifkan produk ini lalu daftarkan produk baru dengan nama berbeda.",
-  },
-  en: {
-    legend: "Measurement type",
-    automaticHelp: "Run by the system through the product API.",
-    manualHelp: "Run by hand, and the legal team records the answer.",
-    locked:
-      "The type is locked because this product already has measurement history. For a product of the wrong type, deactivate this one and register a new product under a different name.",
-  },
-});
+const COPY = messages(both({
+  legend: ["Jenis pengukuran", "Measurement type"],
+  automaticHelp: ["Dijalankan oleh sistem lewat API produk.", "Run by the system through the product API."],
+  manualHelp: ["Dijalankan manual dan jawabannya dicatat tim legal.", "Run by hand, and the legal team records the answer."],
+  locked: ["Jenis terkunci karena produk sudah punya riwayat pengukuran. Untuk produk yang salah jenis, nonaktifkan produk ini lalu daftarkan produk baru dengan nama berbeda.", "The type is locked because this product already has measurement history. For a product of the wrong type, deactivate this one and register a new product under a different name."],
+}));
 
 /**
  * AC1: pilihan paling atas di formulir produk; isian lain menyesuaikan jenis ini.

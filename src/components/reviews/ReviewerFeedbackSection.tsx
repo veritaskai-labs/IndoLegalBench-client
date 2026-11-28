@@ -3,15 +3,14 @@
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useFoundCaseReview } from "@/hooks/useFoundCaseReview";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import type { CaseStatus } from "@/types/case";
 import { ReviewerFeedback } from "./ReviewerFeedback";
 
-const COPY = messages({
-  id: { loading: "Memuat catatan peninjau…" },
-  en: { loading: "Loading reviewer notes…" },
-});
+const COPY = messages(both({
+  loading: ["Memuat catatan peninjau…", "Loading reviewer notes…"],
+}));
 
 /**
  * Memuat dan menampilkan catatan peninjau satu kasus. Pemanggil memasangnya untuk peran yang mungkin

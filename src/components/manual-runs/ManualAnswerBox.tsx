@@ -5,7 +5,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useManualAnswerDraft } from "@/hooks/useManualAnswerDraft";
 import { formatWib } from "@/lib/datetime/formatWib";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { validateDraft } from "@/lib/runs/manualAnswerRules";
 import { answerErrorMessage, type ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerResponse, ManualAttemptSlot } from "@/types/measurement";
@@ -13,36 +13,20 @@ import { AnswerFields } from "./AnswerFields";
 import { AnswerHistoryDialog } from "./AnswerHistoryDialog";
 import { EvidencePanel } from "./EvidencePanel";
 
-const COPY = messages({
-  id: {
-    attempt: "Percobaan {n}",
-    empty: "Belum terisi",
-    refused: "Platform menolak",
-    filled: "Terisi",
-    obtained: "Diperoleh: {when}",
-    saving: "Menyimpan...",
-    save: "Simpan jawaban",
-    history: "Riwayat",
-    overwriteTitle: "Timpa jawaban yang sudah ada?",
-    overwriteConfirm: "Timpa jawaban",
-    overwriteBusy: "Menimpa...",
-    overwriteBody: "{label} sudah diisi. Jawaban sebelumnya tetap tersimpan di Riwayat dan bisa dilihat semua orang yang dapat membuka sesi ini.",
-  },
-  en: {
-    attempt: "Attempt {n}",
-    empty: "Not filled in",
-    refused: "Platform refused",
-    filled: "Filled in",
-    obtained: "Obtained: {when}",
-    saving: "Saving...",
-    save: "Save answer",
-    history: "History",
-    overwriteTitle: "Overwrite the existing answer?",
-    overwriteConfirm: "Overwrite answer",
-    overwriteBusy: "Overwriting...",
-    overwriteBody: "{label} is already filled in. The previous answer stays in History and can be seen by everyone who can open this session.",
-  },
-});
+const COPY = messages(both({
+  attempt: ["Percobaan {n}", "Attempt {n}"],
+  empty: ["Belum terisi", "Not filled in"],
+  refused: ["Platform menolak", "Platform refused"],
+  filled: ["Terisi", "Filled in"],
+  obtained: ["Diperoleh: {when}", "Obtained: {when}"],
+  saving: ["Menyimpan...", "Saving..."],
+  save: ["Simpan jawaban", "Save answer"],
+  history: ["Riwayat", "History"],
+  overwriteTitle: ["Timpa jawaban yang sudah ada?", "Overwrite the existing answer?"],
+  overwriteConfirm: ["Timpa jawaban", "Overwrite answer"],
+  overwriteBusy: ["Menimpa...", "Overwriting..."],
+  overwriteBody: ["{label} sudah diisi. Jawaban sebelumnya tetap tersimpan di Riwayat dan bisa dilihat semua orang yang dapat membuka sesi ini.", "{label} is already filled in. The previous answer stays in History and can be seen by everyone who can open this session."],
+}));
 
 function statusLabel(slot: ManualAttemptSlot, copy: (typeof COPY)["id"]): string {
   if (!slot.filled) return copy.empty;

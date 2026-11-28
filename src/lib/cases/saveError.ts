@@ -1,6 +1,6 @@
 import type { FieldPath } from "react-hook-form";
 import { ApiError } from "@/lib/apiClient";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CaseFormValues } from "./caseFormMapping";
 import type { LegalRefFormValues, LegalRefLinkFormValues } from "./legalRefForm";
 import { versionLockedMessage } from "./versionErrors";
@@ -13,26 +13,15 @@ export type SaveError =
 
 export type FieldSaveError = Extract<SaveError, { kind: "field" }>;
 
-const SAVE_COPY = messages({
-  id: {
-    generic: "Gagal menyimpan kasus. Coba lagi.",
-    splitTagChanged: "Tag kasus ini baru saja diubah Admin. Muat ulang halaman lalu simpan lagi.",
-    codeTaken: "ID kasus sudah dipakai di suite lain.",
-    codeLocked: "ID kasus tidak bisa diubah setelah kasus pernah disetujui.",
-    suiteArchived: "Suite sudah diarsipkan, jadi kasus tidak bisa disimpan.",
-    notFound: "Suite atau kasus tidak ditemukan.",
-    invalid: "Isian tidak valid.",
-  },
-  en: {
-    generic: "Could not save the case. Try again.",
-    splitTagChanged: "An admin just changed this case's tag. Reload the page, then save again.",
-    codeTaken: "This case ID is already used in another suite.",
-    codeLocked: "The case ID cannot be changed after the case has been approved.",
-    suiteArchived: "The suite is archived, so the case cannot be saved.",
-    notFound: "The suite or case was not found.",
-    invalid: "The value is not valid.",
-  },
-});
+const SAVE_COPY = messages(both({
+  generic: ["Gagal menyimpan kasus. Coba lagi.", "Could not save the case. Try again."],
+  splitTagChanged: ["Tag kasus ini baru saja diubah Admin. Muat ulang halaman lalu simpan lagi.", "An admin just changed this case's tag. Reload the page, then save again."],
+  codeTaken: ["ID kasus sudah dipakai di suite lain.", "This case ID is already used in another suite."],
+  codeLocked: ["ID kasus tidak bisa diubah setelah kasus pernah disetujui.", "The case ID cannot be changed after the case has been approved."],
+  suiteArchived: ["Suite sudah diarsipkan, jadi kasus tidak bisa disimpan.", "The suite is archived, so the case cannot be saved."],
+  notFound: ["Suite atau kasus tidak ditemukan.", "The suite or case was not found."],
+  invalid: ["Isian tidak valid.", "The value is not valid."],
+}));
 
 export const GENERIC_SAVE_ERROR = SAVE_COPY.id.generic;
 export const SPLIT_TAG_CHANGED_MESSAGE = SAVE_COPY.id.splitTagChanged;

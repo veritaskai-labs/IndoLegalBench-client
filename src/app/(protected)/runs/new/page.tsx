@@ -7,22 +7,14 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { useAuth } from "@/hooks/useAuth";
 import { CreateMeasurementForm } from "@/components/measurements/CreateMeasurementForm";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 
-const COPY = messages({
-  id: {
-    list: "Pengukuran otomatis",
-    crumb: "Buat Pengukuran",
-    title: "Buat Pengukuran Otomatis",
-    description: "Admin dan Developer AI menjalankan pengujian otomatis model AI ke kumpulan kasus hukum (PBI-11).",
-  },
-  en: {
-    list: "Automatic measurement",
-    crumb: "New measurement",
-    title: "Create an automatic measurement",
-    description: "Admins and Developer AI run an automatic test of an AI model against a set of legal cases (PBI-11).",
-  },
-});
+const COPY = messages(both({
+  list: ["Pengukuran otomatis", "Automatic measurement"],
+  crumb: ["Buat Pengukuran", "New measurement"],
+  title: ["Buat Pengukuran Otomatis", "Create an automatic measurement"],
+  description: ["Admin dan Developer AI menjalankan pengujian otomatis model AI ke kumpulan kasus hukum (PBI-11).", "Admins and Developer AI run an automatic test of an AI model against a set of legal cases (PBI-11)."],
+}));
 
 export default function NewMeasurementPage() {
   const copy = useText(COPY);

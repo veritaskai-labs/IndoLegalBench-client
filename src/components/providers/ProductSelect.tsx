@@ -6,7 +6,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { useAuth } from "@/hooks/useAuth";
 import { useProductOptions, type ProductOptionsApi } from "@/hooks/useProductOptions";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import type { ProductPurpose } from "@/types/provider";
 
 type Props = {
@@ -22,22 +22,13 @@ type Props = {
 
 const BOX = "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
 
-const COPY = messages({
-  id: {
-    label: "Produk AI",
-    loadFailed: "Gagal memuat.",
-    loading: "Memuat produk…",
-    empty: "Belum ada produk yang aktif.",
-    placeholder: "Pilih produk",
-  },
-  en: {
-    label: "AI product",
-    loadFailed: "Could not load.",
-    loading: "Loading products…",
-    empty: "No active product yet.",
-    placeholder: "Choose a product",
-  },
-});
+const COPY = messages(both({
+  label: ["Produk AI", "AI product"],
+  loadFailed: ["Gagal memuat.", "Could not load."],
+  loading: ["Memuat produk…", "Loading products…"],
+  empty: ["Belum ada produk yang aktif.", "No active product yet."],
+  placeholder: ["Pilih produk", "Choose a product"],
+}));
 
 /** Pemilih produk AI per tujuan (AC7, AC8); dipakai PBI-11 dan PBI-22. */
 export function ProductSelect({

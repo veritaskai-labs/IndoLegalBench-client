@@ -19,7 +19,7 @@ export function ErrorState({
   onRetry,
   variant = "banner",
   className = "",
-}: ErrorStateProps) {
+}: Readonly<ErrorStateProps>) {
   const chrome = useText(CHROME);
   const body = message ?? chrome.errorMessage;
   if (variant === "card") {

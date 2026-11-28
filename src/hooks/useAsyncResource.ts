@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type Settled<T> = { key: string; state: { status: "ready"; data: T } | { status: "error"; message: string } };
+type Settled<T> = { key: string; state: { status: "ready"; data: T } | { status: "error"; error: unknown } };
 
 export type AsyncResource<T> =
   | { status: "loading" }
@@ -15,6 +15,8 @@ export type AsyncResource<T> =
  * yang tersimpan bukan milik kunci saat ini, tampilan menunggu, jadi berpindah kunci atau memuat
  * ulang tidak menampilkan data milik kunci lain, dan balasan yang terlambat dibuang.
  * load dan toMessage dibaca lewat ref, jadi pemanggil tidak perlu membungkusnya dengan useCallback.
+ * Kalimat error dihitung saat digambar, dari error yang tersimpan, supaya ganti bahasa
+ * mengganti kalimat yang sudah tampil tanpa meminta data lagi.
  */
 export function useAsyncResource<T>(
   requestKey: string,
@@ -42,7 +44,7 @@ export function useAsyncResource<T>(
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setSettled({ key, state: { status: "error", message: latest.current.toMessage(error) } });
+          setSettled({ key, state: { status: "error", error } });
         }
       });
 
@@ -51,6 +53,16 @@ export function useAsyncResource<T>(
     };
   }, [key]);
 
-  const state: AsyncResource<T> = settled?.key === key ? settled.state : { status: "loading" };
+  const state = visibleState(settled, key, toMessage);
   return { ...state, reload };
+}
+
+function visibleState<T>(
+  settled: Settled<T> | null,
+  key: string,
+  toMessage: (error: unknown) => string,
+): AsyncResource<T> {
+  if (settled?.key !== key) return { status: "loading" };
+  if (settled.state.status === "ready") return settled.state;
+  return { status: "error", message: toMessage(settled.state.error) };
 }

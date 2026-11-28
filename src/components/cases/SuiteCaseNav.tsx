@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
 const LINKS = [
@@ -10,20 +10,12 @@ const LINKS = [
   { href: "/cases/import", key: "import" },
 ] as const;
 
-const NAV_COPY = messages({
-  id: {
-    label: "Suite dan kasus",
-    suites: "Daftar suite",
-    cases: "Daftar kasus",
-    import: "Impor CSV",
-  },
-  en: {
-    label: "Suites and cases",
-    suites: "Suite list",
-    cases: "Case list",
-    import: "Impor CSV",
-  },
-});
+const NAV_COPY = messages(both({
+  label: ["Suite dan kasus", "Suites and cases"],
+  suites: ["Daftar suite", "Suite list"],
+  cases: ["Daftar kasus", "Case list"],
+  import: ["Impor CSV", "Import CSV"],
+}));
 
 export function SuiteCaseNav({ current }: Readonly<{ current: (typeof LINKS)[number]["href"] }>) {
   const copy = useText(NAV_COPY);

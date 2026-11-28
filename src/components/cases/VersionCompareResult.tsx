@@ -9,29 +9,19 @@ import {
 } from "@/lib/cases/versionCompare";
 import { sectionLabel } from "@/lib/cases/versionSections";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { VersionCompare, VersionSide } from "@/types/caseVersion";
 import { CaseStatusBadge } from "./CaseStatusBadge";
 
-const COPY = messages({
-  id: {
-    version: "Versi {number}",
-    onlyHere: "Hanya di Versi {number}:",
-    section: "Bagian",
-    changed: "Berubah",
-    scroll: "Tabel perbandingan versi, bisa digeser ke samping",
-    caption: "Perbandingan dua versi kasus",
-  },
-  en: {
-    version: "Version {number}",
-    onlyHere: "Only in Version {number}:",
-    section: "Section",
-    changed: "Changed",
-    scroll: "Version comparison table, can be scrolled sideways",
-    caption: "Comparison of two case versions",
-  },
-});
+const COPY = messages(both({
+  version: ["Versi {number}", "Version {number}"],
+  onlyHere: ["Hanya di Versi {number}:", "Only in Version {number}:"],
+  section: ["Bagian", "Section"],
+  changed: ["Berubah", "Changed"],
+  scroll: ["Tabel perbandingan versi, bisa digeser ke samping", "Version comparison table, can be scrolled sideways"],
+  caption: ["Perbandingan dua versi kasus", "Comparison of two case versions"],
+}));
 
 function SideHeading({ side }: Readonly<{ side: VersionSide }>) {
   const copy = useText(COPY);

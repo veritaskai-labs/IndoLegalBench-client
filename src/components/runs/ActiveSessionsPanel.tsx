@@ -8,27 +8,18 @@ import { EmptyState, ErrorState } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useSessions } from "@/hooks/useSessions";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { canArchive } from "@/lib/runs/sessionRules";
 import type { Me } from "@/types";
 import type { SessionListItem } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    emptyTitle: "Belum ada sesi pengukuran",
-    emptyDescription: "Sesi yang dibuat dari halaman Buat pengukuran muncul di sini.",
-    archive: "Arsipkan",
-    archiveLabel: "Arsipkan {label}",
-    archived: "Sesi “{label}” diarsipkan",
-  },
-  en: {
-    emptyTitle: "No measurement sessions yet",
-    emptyDescription: "Sessions created from the New measurement page appear here.",
-    archive: "Archive",
-    archiveLabel: "Archive {label}",
-    archived: "Session “{label}” archived",
-  },
-});
+const COPY = messages(both({
+  emptyTitle: ["Belum ada sesi pengukuran", "No measurement sessions yet"],
+  emptyDescription: ["Sesi yang dibuat dari halaman Buat pengukuran muncul di sini.", "Sessions created from the New measurement page appear here."],
+  archive: ["Arsipkan", "Archive"],
+  archiveLabel: ["Arsipkan {label}", "Archive {label}"],
+  archived: ["Sesi “{label}” diarsipkan", "Session “{label}” archived"],
+}));
 
 /**
  * Tab Sesi di halaman Eksekusi (PBI-11 AC10, SCRUM-212): sesi yang belum diarsipkan dan Arsipkan.

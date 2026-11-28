@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ModelParams } from "@/types/provider";
 
 /**
@@ -10,16 +10,10 @@ import type { ModelParams } from "@/types/provider";
  */
 export const MODEL_PARAMS_EXAMPLE = '{\n  "effort": "high",\n  "thinking": true\n}';
 
-const MODEL_PARAMS_ERRORS = messages({
-  id: {
-    invalidJson: 'Parameter model harus JSON yang valid, misalnya {"effort": "high"}.',
-    notObject: 'Parameter model harus berupa object dengan nama parameter, misalnya {"effort": "high"}.',
-  },
-  en: {
-    invalidJson: 'Model parameters must be valid JSON, for example {"effort": "high"}.',
-    notObject: 'Model parameters must be an object with parameter names, for example {"effort": "high"}.',
-  },
-});
+const MODEL_PARAMS_ERRORS = messages(both({
+  invalidJson: ['Parameter model harus JSON yang valid, misalnya {"effort": "high"}.', 'Model parameters must be valid JSON, for example {"effort": "high"}.'],
+  notObject: ['Parameter model harus berupa object dengan nama parameter, misalnya {"effort": "high"}.', 'Model parameters must be an object with parameter names, for example {"effort": "high"}.'],
+}));
 
 /** Pesan Indonesia. Uji yang sudah ada membandingkan dengan konstanta ini. */
 export const MODEL_PARAMS_INVALID_JSON = MODEL_PARAMS_ERRORS.id.invalidJson;

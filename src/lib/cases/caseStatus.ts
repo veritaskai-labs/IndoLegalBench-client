@@ -1,24 +1,16 @@
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CaseStatus } from "@/types/case";
 
 /**
  * Record, bukan string bebas: status baru di contract membuat tsc gagal sampai labelnya ditambah.
  * "Pasal" and other legal terms are not status names; those stay for SCRUM-358.
  */
-const CASE_STATUS_TEXT = messages<Record<CaseStatus, string>>({
-  id: {
-    draft: "Draft",
-    in_review: "Dalam tinjauan",
-    needs_revision: "Perlu revisi",
-    approved: "Disetujui",
-  },
-  en: {
-    draft: "Draft",
-    in_review: "In review",
-    needs_revision: "Needs revision",
-    approved: "Approved",
-  },
-});
+const CASE_STATUS_TEXT = messages(both({
+  draft: ["Draft", "Draft"],
+  in_review: ["Dalam tinjauan", "In review"],
+  needs_revision: ["Perlu revisi", "Needs revision"],
+  approved: ["Disetujui", "Approved"],
+}));
 
 /** Indonesian names. Dashboard cards still read this until SCRUM-358. */
 export const CASE_STATUS_LABEL: Record<CaseStatus, string> = CASE_STATUS_TEXT.id;

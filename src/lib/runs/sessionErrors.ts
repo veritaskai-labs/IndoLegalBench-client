@@ -1,20 +1,13 @@
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { SessionCaseResult, AttemptResult } from "@/types/measurement";
 
 const COUNT = new Intl.NumberFormat("id-ID");
 
-const SUMMARY = messages({
-  id: {
-    none: "Tidak ada panggilan yang gagal",
-    one: "{count} panggilan gagal karena masalah teknis",
-    some: "{count} panggilan gagal karena masalah teknis",
-  },
-  en: {
-    none: "No calls failed",
-    one: "{count} call failed because of a technical problem",
-    some: "{count} calls failed because of a technical problem",
-  },
-});
+const SUMMARY = messages(both({
+  none: ["Tidak ada panggilan yang gagal", "No calls failed"],
+  one: ["{count} panggilan gagal karena masalah teknis", "{count} call failed because of a technical problem"],
+  some: ["{count} panggilan gagal karena masalah teknis", "{count} calls failed because of a technical problem"],
+}));
 
 const VERSION_MISSING = messages({
   id: "Tidak tercatat",

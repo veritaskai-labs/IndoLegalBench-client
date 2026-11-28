@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ApiError } from "@/lib/apiClient";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { deleteProduct } from "@/lib/providers/providerApi";
 import type { AiProduct } from "@/types/provider";
 
@@ -14,28 +14,16 @@ type Props = {
   onDone: () => void;
 };
 
-const COPY = messages({
-  id: {
-    aria: "Hapus produk AI",
-    title: "Hapus {name}?",
-    body: "Produk ini akan hilang dari daftar Aktif maupun Nonaktif dan tidak bisa dipilih untuk pengukuran baru. Riwayat pengukuran dan laporan yang sudah memakai produk ini tetap tersimpan.",
-    pause: "Kalau hanya ingin berhenti memakainya sementara, pilih Nonaktifkan.",
-    gone: "Produk ini sudah tidak ada, mungkin sudah dihapus admin lain. Muat ulang halaman untuk melihat daftar terbaru.",
-    failed: "Produk gagal dihapus. Tunggu sebentar, lalu coba lagi.",
-    deleting: "Menghapus…",
-    confirm: "Hapus produk",
-  },
-  en: {
-    aria: "Delete AI product",
-    title: "Delete {name}?",
-    body: "This product will disappear from both the Active and Inactive lists and cannot be chosen for a new measurement. Measurement history and reports that already use this product stay stored.",
-    pause: "To stop using it for a while, choose Deactivate.",
-    gone: "This product is already gone. Another admin may have deleted it. Reload the page to see the current list.",
-    failed: "The product could not be deleted. Wait a moment, then try again.",
-    deleting: "Deleting…",
-    confirm: "Delete product",
-  },
-});
+const COPY = messages(both({
+  aria: ["Hapus produk AI", "Delete AI product"],
+  title: ["Hapus {name}?", "Delete {name}?"],
+  body: ["Produk ini akan hilang dari daftar Aktif maupun Nonaktif dan tidak bisa dipilih untuk pengukuran baru. Riwayat pengukuran dan laporan yang sudah memakai produk ini tetap tersimpan.", "This product will disappear from both the Active and Inactive lists and cannot be chosen for a new measurement. Measurement history and reports that already use this product stay stored."],
+  pause: ["Kalau hanya ingin berhenti memakainya sementara, pilih Nonaktifkan.", "To stop using it for a while, choose Deactivate."],
+  gone: ["Produk ini sudah tidak ada, mungkin sudah dihapus admin lain. Muat ulang halaman untuk melihat daftar terbaru.", "This product is already gone. Another admin may have deleted it. Reload the page to see the current list."],
+  failed: ["Produk gagal dihapus. Tunggu sebentar, lalu coba lagi.", "The product could not be deleted. Wait a moment, then try again."],
+  deleting: ["Menghapus…", "Deleting…"],
+  confirm: ["Hapus produk", "Delete product"],
+}));
 
 /** Konfirmasi hapus produk AI (SCRUM-134 #2). Soft delete: riwayat pengukuran tetap ada. */
 export function DeleteProductDialog({ product, onClose, onDone }: Readonly<Props>) {
@@ -59,7 +47,12 @@ export function DeleteProductDialog({ product, onClose, onDone }: Readonly<Props
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div role="dialog" aria-modal="true" aria-label={copy.aria} className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+      <dialog
+        open
+        aria-modal="true"
+        aria-label={copy.aria}
+        className="relative m-0 w-full max-w-md rounded-lg border-0 bg-white p-6 text-slate-900 shadow-lg"
+      >
         <h2 className="text-base font-semibold text-slate-900">{fill(copy.title, { name: product.name })}</h2>
         <p className="mt-3 text-sm text-slate-600">{copy.body}</p>
         <p className="mt-2 text-sm text-slate-600">{copy.pause}</p>
@@ -81,7 +74,7 @@ export function DeleteProductDialog({ product, onClose, onDone }: Readonly<Props
             {busy ? copy.deleting : copy.confirm}
           </button>
         </div>
-      </div>
+      </dialog>
     </div>
   );
 }

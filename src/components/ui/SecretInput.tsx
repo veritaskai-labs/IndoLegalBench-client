@@ -2,12 +2,12 @@
 
 import { useId, useState } from "react";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 
-const COPY = messages({
-  id: { show: "Tampilkan", hide: "Sembunyikan" },
-  en: { show: "Show", hide: "Hide" },
-});
+const COPY = messages(both({
+  show: ["Tampilkan", "Show"],
+  hide: ["Sembunyikan", "Hide"],
+}));
 
 type Props = {
   label: string;

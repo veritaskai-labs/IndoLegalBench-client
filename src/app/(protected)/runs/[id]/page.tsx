@@ -17,7 +17,7 @@ import { useLiveSession } from "@/hooks/useLiveSession";
 import { useSessionDetail } from "@/hooks/useSessionDetail";
 import { formatWib } from "@/lib/datetime/formatWib";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { decodeRouteParam } from "@/lib/routeParams";
 import { awaitingFirstAnswer, caseFilterLabel, measurementPurposeLabel } from "@/lib/runs/sessionDetail";
 import { formatProgress, isSettled, unknownName } from "@/lib/runs/sessionRules";
@@ -29,56 +29,30 @@ import { useMeasurementProgress } from "@/hooks/useMeasurementProgress";
 import { useSessionResults } from "@/hooks/useSessionResults";
 import { failedAttempts } from "@/lib/runs/sessionErrors";
 
-const COPY = messages({
-  id: {
-    back: "Kembali ke Pengukuran otomatis",
-    list: "Pengukuran otomatis",
-    status: "Status sesi",
-    settings: "Pengaturan",
-    product: "Produk",
-    purpose: "Tujuan",
-    filter: "Filter kasus",
-    repetitions: "Pengulangan",
-    progress: "Progres",
-    snapshot: "Snapshot kasus",
-    snapshotPending: "Dibuat saat sesi mulai",
-    times: "Waktu",
-    created: "Dibuat",
-    started: "Mulai berjalan",
-    finished: "Berakhir",
-    summary: "Ringkasan sesi",
-    archived: "Sesi ini sudah diarsipkan dan tidak tampil di daftar. Datanya tetap tersimpan.",
-    stale: "Pembaruan otomatis gagal. Menampilkan data terakhir yang berhasil dimuat.",
-    progressTitle: "Progres",
-    casesTitle: "Kasus dan jawaban mentah",
-    waiting: "Belum ada jawaban. Jawaban kasus dev tampil di sini begitu tiap percobaan selesai, halaman diperbarui otomatis.",
-    noCases: "Belum ada kasus. Snapshot kasus dibuat saat sesi mulai berjalan.",
-  },
-  en: {
-    back: "Back to Automatic measurement",
-    list: "Automatic measurement",
-    status: "Session status",
-    settings: "Settings",
-    product: "Product",
-    purpose: "Purpose",
-    filter: "Case filter",
-    repetitions: "Repetitions",
-    progress: "Progress",
-    snapshot: "Case snapshot",
-    snapshotPending: "Created when the session starts",
-    times: "Time",
-    created: "Created",
-    started: "Started running",
-    finished: "Ended",
-    summary: "Session summary",
-    archived: "This session is archived and does not appear in the list. Its data is still stored.",
-    stale: "Automatic refresh failed. Showing the last data that loaded successfully.",
-    progressTitle: "Progress",
-    casesTitle: "Cases and raw answers",
-    waiting: "No answers yet. Dev-case answers appear here as each attempt finishes, and the page refreshes automatically.",
-    noCases: "No cases yet. The case snapshot is created when the session starts running.",
-  },
-});
+const COPY = messages(both({
+  back: ["Kembali ke Pengukuran otomatis", "Back to Automatic measurement"],
+  list: ["Pengukuran otomatis", "Automatic measurement"],
+  status: ["Status sesi", "Session status"],
+  settings: ["Pengaturan", "Settings"],
+  product: ["Produk", "Product"],
+  purpose: ["Tujuan", "Purpose"],
+  filter: ["Filter kasus", "Case filter"],
+  repetitions: ["Pengulangan", "Repetitions"],
+  progress: ["Progres", "Progress"],
+  snapshot: ["Snapshot kasus", "Case snapshot"],
+  snapshotPending: ["Dibuat saat sesi mulai", "Created when the session starts"],
+  times: ["Waktu", "Time"],
+  created: ["Dibuat", "Created"],
+  started: ["Mulai berjalan", "Started running"],
+  finished: ["Berakhir", "Ended"],
+  summary: ["Ringkasan sesi", "Session summary"],
+  archived: ["Sesi ini sudah diarsipkan dan tidak tampil di daftar. Datanya tetap tersimpan.", "This session is archived and does not appear in the list. Its data is still stored."],
+  stale: ["Pembaruan otomatis gagal. Menampilkan data terakhir yang berhasil dimuat.", "Automatic refresh failed. Showing the last data that loaded successfully."],
+  progressTitle: ["Progres", "Progress"],
+  casesTitle: ["Kasus dan jawaban mentah", "Cases and raw answers"],
+  waiting: ["Belum ada jawaban. Jawaban kasus dev tampil di sini begitu tiap percobaan selesai, halaman diperbarui otomatis.", "No answers yet. Dev-case answers appear here as each attempt finishes, and the page refreshes automatically."],
+  noCases: ["Belum ada kasus. Snapshot kasus dibuat saat sesi mulai berjalan.", "No cases yet. The case snapshot is created when the session starts running."],
+}));
 
 /** Detail satu sesi pengukuran: snapshot kasus dan jawaban mentah (PBI-11 AC6–AC8, SCRUM-212). */
 export default function SessionDetailPage() {

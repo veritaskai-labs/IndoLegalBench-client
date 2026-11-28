@@ -4,27 +4,18 @@ import { useId, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { acceptErrorMessage, isReasonWritten } from "@/lib/runs/sessionAccept";
 import { acceptAsIs } from "@/lib/runs/sessionControlApi";
 import type { SessionAcceptResponse, SessionDetail } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    title: "Terima sesi apa adanya?",
-    confirm: "Terima apa adanya",
-    busy: "Menyimpan…",
-    body: "Sesi “{label}” dianggap selesai sepenuhnya walau ada percobaan yang gagal teknis. Selama tanda ini ada, sesi tidak bisa dicoba ulang.",
-    reason: "Alasan",
-  },
-  en: {
-    title: "Accept the session as-is?",
-    confirm: "Accept as-is",
-    busy: "Saving…",
-    body: "Session “{label}” is treated as fully finished even though some attempts failed technically. While this mark is present, the session cannot be retried.",
-    reason: "Reason",
-  },
-});
+const COPY = messages(both({
+  title: ["Terima sesi apa adanya?", "Accept the session as-is?"],
+  confirm: ["Terima apa adanya", "Accept as-is"],
+  busy: ["Menyimpan…", "Saving…"],
+  body: ["Sesi “{label}” dianggap selesai sepenuhnya walau ada percobaan yang gagal teknis. Selama tanda ini ada, sesi tidak bisa dicoba ulang.", "Session “{label}” is treated as fully finished even though some attempts failed technically. While this mark is present, the session cannot be retried."],
+  reason: ["Alasan", "Reason"],
+}));
 
 /**
  * Terima apa adanya (PBI-12 AC9): Admin menganggap sesi dengan kegagalan teknis selesai

@@ -7,22 +7,14 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { useAuth } from "@/hooks/useAuth";
 import { CreateManualSessionForm } from "@/components/manual-runs/CreateManualSessionForm";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 
-const COPY = messages({
-  id: {
-    list: "Pengukuran Manual",
-    crumb: "Buat Pengukuran Manual",
-    title: "Buat Pengukuran Manual",
-    description: "Admin membuat sesi pengukuran manual untuk diisi oleh tim legal dari platform AI tanpa akses API.",
-  },
-  en: {
-    list: "Manual measurement",
-    crumb: "Create a manual measurement",
-    title: "Create a manual measurement",
-    description: "An Admin creates a manual measurement session for the legal team to fill in from an AI platform without API access.",
-  },
-});
+const COPY = messages(both({
+  list: ["Pengukuran Manual", "Manual measurement"],
+  crumb: ["Buat Pengukuran Manual", "Create a manual measurement"],
+  title: ["Buat Pengukuran Manual", "Create a manual measurement"],
+  description: ["Admin membuat sesi pengukuran manual untuk diisi oleh tim legal dari platform AI tanpa akses API.", "An Admin creates a manual measurement session for the legal team to fill in from an AI platform without API access."],
+}));
 
 /**
  * Halaman pembuatan sesi pengukuran manual (PBI-22 AC1).

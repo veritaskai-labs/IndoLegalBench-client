@@ -6,38 +6,24 @@ import { MarkdownAnswer } from "@/components/runs/MarkdownAnswer";
 import { AttemptDisclosure } from "@/components/runs/AttemptDisclosure";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { isExpandedByDefault } from "@/lib/runs/attemptDisclosure";
 import { describeAttemptTiming } from "@/lib/runs/attemptTiming";
 import { answerPlaceholder, attemptStatusLabel, emptyAnswerText, type AnswerContext } from "@/lib/runs/sessionDetail";
 import type { AttemptResult } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    attempt: "Percobaan {n}",
-    toggle: "Jawaban percobaan {n}",
-    started: "Mulai",
-    finished: "Selesai",
-    duration: "Durasi",
-    formatted: "Tampilan",
-    raw: "Teks mentah",
-    copy: "Salin",
-    copied: "Tersalin",
-    copyFailed: "Gagal menyalin, pilih teksnya lalu salin manual.",
-  },
-  en: {
-    attempt: "Attempt {n}",
-    toggle: "Answer for attempt {n}",
-    started: "Started",
-    finished: "Finished",
-    duration: "Duration",
-    formatted: "Formatted",
-    raw: "Raw text",
-    copy: "Copy",
-    copied: "Copied",
-    copyFailed: "Could not copy. Select the text and copy it manually.",
-  },
-});
+const COPY = messages(both({
+  attempt: ["Percobaan {n}", "Attempt {n}"],
+  toggle: ["Jawaban percobaan {n}", "Answer for attempt {n}"],
+  started: ["Mulai", "Started"],
+  finished: ["Selesai", "Finished"],
+  duration: ["Durasi", "Duration"],
+  formatted: ["Tampilan", "Formatted"],
+  raw: ["Teks mentah", "Raw text"],
+  copy: ["Salin", "Copy"],
+  copied: ["Tersalin", "Copied"],
+  copyFailed: ["Gagal menyalin, pilih teksnya lalu salin manual.", "Could not copy. Select the text and copy it manually."],
+}));
 
 type View = "formatted" | "raw";
 

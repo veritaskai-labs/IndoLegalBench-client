@@ -1,26 +1,17 @@
 "use client";
 
 import { splitTagLabel } from "@/lib/cases/splitTag";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { SplitTag } from "@/types/case";
 
-const COPY = messages({
-  id: {
-    unset: "Belum ditetapkan",
-    infoOnly: "info saja",
-    infoLabel: "Tag {label}, hanya informasi dan tidak dinilai",
-    wasDevTitle: "Isi kasus ini pernah terlihat oleh Developer AI.",
-    wasDev: "pernah dev set",
-  },
-  en: {
-    unset: "Not set",
-    infoOnly: "info only",
-    infoLabel: "Tag {label}, information only and not scored",
-    wasDevTitle: "The contents of this case were once seen by an AI developer.",
-    wasDev: "former dev set",
-  },
-});
+const COPY = messages(both({
+  unset: ["Belum ditetapkan", "Not set"],
+  infoOnly: ["info saja", "info only"],
+  infoLabel: ["Tag {label}, hanya informasi dan tidak dinilai", "Tag {label}, information only and not scored"],
+  wasDevTitle: ["Isi kasus ini pernah terlihat oleh Developer AI.", "The contents of this case were once seen by an AI developer."],
+  wasDev: ["pernah dev set", "former dev set"],
+}));
 
 const TAG_CLASS: Record<SplitTag, string> = {
   dev: "border-sky-200 bg-sky-50 text-sky-800",

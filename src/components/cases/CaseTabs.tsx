@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs, tabElementId, tabPanelId, type TabItem } from "@/components/ui/Tabs";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
 export type CaseTab = "editor" | "history";
@@ -9,10 +9,11 @@ export type CaseTab = "editor" | "history";
 export const tabId = (tab: CaseTab) => tabElementId("case", tab);
 export const panelId = (tab: CaseTab) => tabPanelId("case", tab);
 
-const TAB_COPY = messages({
-  id: { editor: "Editor", history: "Riwayat versi", label: "Bagian kasus" },
-  en: { editor: "Editor", history: "Version history", label: "Case sections" },
-});
+const TAB_COPY = messages(both({
+  editor: ["Editor", "Editor"],
+  history: ["Riwayat versi", "Version history"],
+  label: ["Bagian kasus", "Case sections"],
+}));
 
 type Props = {
   active: CaseTab;

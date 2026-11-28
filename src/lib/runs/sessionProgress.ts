@@ -6,7 +6,7 @@
  */
 
 import { formatWib } from "@/lib/datetime/formatWib";
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 
 const COUNT = new Intl.NumberFormat("id-ID");
 
@@ -35,28 +35,16 @@ const CASES_SUMMARY = messages({
   en: "{count} cases · {percent}",
 });
 
-const REMAINING = messages({
-  id: {
-    unknown: "Belum bisa diperkirakan",
-    done: "Selesai",
-    underMinute: "kurang dari 1 menit",
-    minute: "sekitar {minutes} menit",
-    minutes: "sekitar {minutes} menit",
-    hour: "sekitar {hours} jam",
-    hours: "sekitar {hours} jam",
-    hoursMinutes: "sekitar {hours} jam {rest} menit",
-  },
-  en: {
-    unknown: "Cannot estimate yet",
-    done: "Done",
-    underMinute: "less than 1 minute",
-    minute: "about {minutes} minute",
-    minutes: "about {minutes} minutes",
-    hour: "about {hours} hour",
-    hours: "about {hours} hours",
-    hoursMinutes: "about {hours} hours {rest} minutes",
-  },
-});
+const REMAINING = messages(both({
+  unknown: ["Belum bisa diperkirakan", "Cannot estimate yet"],
+  done: ["Selesai", "Done"],
+  underMinute: ["kurang dari 1 menit", "less than 1 minute"],
+  minute: ["sekitar {minutes} menit", "about {minutes} minute"],
+  minutes: ["sekitar {minutes} menit", "about {minutes} minutes"],
+  hour: ["sekitar {hours} jam", "about {hours} hour"],
+  hours: ["sekitar {hours} jam", "about {hours} hours"],
+  hoursMinutes: ["sekitar {hours} jam {rest} menit", "about {hours} hours {rest} minutes"],
+}));
 
 const NOT_STARTED = messages({
   id: "Belum mulai",

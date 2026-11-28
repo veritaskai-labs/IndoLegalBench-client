@@ -2,7 +2,7 @@
 
 import { formatWib } from "@/lib/datetime/formatWib";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { formatRupiah, formatRupiahDown } from "@/lib/providers/format";
 import {
   budgetExhausted,
@@ -15,34 +15,19 @@ import {
 } from "@/lib/runs/sessionProgress";
 import type { MeasurementProgress } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    region: "Progres pengukuran",
-    casesDone: "Kasus selesai",
-    percent: "Persen kasus selesai",
-    budget: "Anggaran bulan ini sudah habis, jadi pengukuran otomatis dihentikan. Hasil yang sudah selesai tetap tersimpan.",
-    callsDone: "Panggilan selesai",
-    callsFailed: "Panggilan gagal",
-    remaining: "Perkiraan sisa waktu",
-    cost: "Biaya berjalan",
-    budgetLeft: "Sisa anggaran bulan ini",
-    started: "Mulai",
-    updated: "Terakhir diperbarui",
-  },
-  en: {
-    region: "Measurement progress",
-    casesDone: "Cases finished",
-    percent: "Percent of cases complete",
-    budget: "This month's budget is used up, so automatic measurement has stopped. Results that already finished are kept.",
-    callsDone: "Calls finished",
-    callsFailed: "Failed calls",
-    remaining: "Estimated time remaining",
-    cost: "Running cost",
-    budgetLeft: "Budget left this month",
-    started: "Started",
-    updated: "Last updated",
-  },
-});
+const COPY = messages(both({
+  region: ["Progres pengukuran", "Measurement progress"],
+  casesDone: ["Kasus selesai", "Cases finished"],
+  percent: ["Persen kasus selesai", "Percent of cases complete"],
+  budget: ["Anggaran bulan ini sudah habis, jadi pengukuran otomatis dihentikan. Hasil yang sudah selesai tetap tersimpan.", "This month's budget is used up, so automatic measurement has stopped. Results that already finished are kept."],
+  callsDone: ["Panggilan selesai", "Calls finished"],
+  callsFailed: ["Panggilan gagal", "Failed calls"],
+  remaining: ["Perkiraan sisa waktu", "Estimated time remaining"],
+  cost: ["Biaya berjalan", "Running cost"],
+  budgetLeft: ["Sisa anggaran bulan ini", "Budget left this month"],
+  started: ["Mulai", "Started"],
+  updated: ["Terakhir diperbarui", "Last updated"],
+}));
 
 /**
  * Layar progres satu pengukuran (PBI-12 AC5). Komponen murni: angkanya diberikan dari

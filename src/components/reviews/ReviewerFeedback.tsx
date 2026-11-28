@@ -2,33 +2,22 @@
 
 import { DiscussionLauncher } from "./DiscussionLauncher";
 import { revisionRequestsFirst } from "@/lib/reviews/verdictRules";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { CaseStatus } from "@/types/case";
 import type { CaseReview } from "@/types/review";
 import { feedbackPresentation } from "@/lib/reviews/feedbackPresentation";
 import { VerdictSummary } from "./VerdictSummary";
 
-const COPY = messages({
-  id: {
-    region: "Catatan peninjau",
-    title: "Catatan peninjau",
-    round: "Putaran {round}",
-    none: "Belum ada peninjau yang ditugaskan.",
-    unavailable: "Penilaian belum tersedia.",
-    discuss: "Ada yang perlu diperjelas? Diskusikan catatan ini dengan peninjau.",
-    sidePanel: "Komentar dan thread dibuka di panel samping.",
-  },
-  en: {
-    region: "Reviewer notes",
-    title: "Reviewer notes",
-    round: "Round {round}",
-    none: "No reviewer has been assigned yet.",
-    unavailable: "Verdict not available yet.",
-    discuss: "Need something clarified? Discuss this note with the reviewer.",
-    sidePanel: "Comments and the thread open in the side panel.",
-  },
-});
+const COPY = messages(both({
+  region: ["Catatan peninjau", "Reviewer notes"],
+  title: ["Catatan peninjau", "Reviewer notes"],
+  round: ["Putaran {round}", "Round {round}"],
+  none: ["Belum ada peninjau yang ditugaskan.", "No reviewer has been assigned yet."],
+  unavailable: ["Penilaian belum tersedia.", "Verdict not available yet."],
+  discuss: ["Ada yang perlu diperjelas? Diskusikan catatan ini dengan peninjau.", "Need something clarified? Discuss this note with the reviewer."],
+  sidePanel: ["Komentar dan thread dibuka di panel samping.", "Comments and the thread open in the side panel."],
+}));
 
 /**
  * Catatan peninjau dengan percakapan di panel tanpa meninggalkan editor.

@@ -2,41 +2,26 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Badge, Button, DataTable, type Column } from "@/components/ui";
-import { fill, messages, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, type Locale } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { roundStatusLabel } from "@/lib/reviews/reviewLabels";
 import { reassignmentReason, reviewerName, voidReason } from "@/lib/reviews/reviewQueue";
 import type { ReassignmentAssignment, ReassignmentRow } from "@/types/reviewAdmin";
 import styles from "./ReviewTables.module.css";
 
-const COPY = messages({
-  id: {
-    code: "Kode",
-    title: "Judul",
-    round: "Ronde",
-    roundNo: "Ronde {round}",
-    roundStatus: "Status ronde",
-    reason: "Alasan",
-    affected: "{count} penugasan terdampak",
-    replace: "Ganti reviewer",
-    replaceName: "Ganti {name}",
-    replaceFor: "{label}, reviewer untuk {code}",
-    none: "Tidak ada penugasan untuk diganti",
-  },
-  en: {
-    code: "Code",
-    title: "Title",
-    round: "Round",
-    roundNo: "Round {round}",
-    roundStatus: "Round status",
-    reason: "Reason",
-    affected: "{count} assignments affected",
-    replace: "Replace reviewer",
-    replaceName: "Replace {name}",
-    replaceFor: "{label}, reviewer for {code}",
-    none: "No assignment to replace",
-  },
-});
+const COPY = messages(both({
+  code: ["Kode", "Code"],
+  title: ["Judul", "Title"],
+  round: ["Ronde", "Round"],
+  roundNo: ["Ronde {round}", "Round {round}"],
+  roundStatus: ["Status ronde", "Round status"],
+  reason: ["Alasan", "Reason"],
+  affected: ["{count} penugasan terdampak", "{count} assignments affected"],
+  replace: ["Ganti reviewer", "Replace reviewer"],
+  replaceName: ["Ganti {name}", "Replace {name}"],
+  replaceFor: ["{label}, reviewer untuk {code}", "{label}, reviewer for {code}"],
+  none: ["Tidak ada penugasan untuk diganti", "No assignment to replace"],
+}));
 
 type Copy = (typeof COPY)["id"];
 

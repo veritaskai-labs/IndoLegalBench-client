@@ -17,29 +17,18 @@ import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { canEditAnswers } from "@/lib/runs/manualAnswerRules";
 import { manualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { decodeRouteParam } from "@/lib/routeParams";
 
-const COPY = messages({
-  id: {
-    back: "Kembali ke Pengukuran Manual",
-    list: "Pengukuran Manual",
-    cases: "Daftar Kasus ({count})",
-    unfilledBadge: "Menampilkan kasus belum terisi saja",
-    region: "Daftar kasus snapshot",
-    allFilled: "Semua kasus pada sesi ini telah selesai diisi.",
-    none: "Belum ada kasus pada sesi ini.",
-  },
-  en: {
-    back: "Back to Manual measurement",
-    list: "Manual measurement",
-    cases: "Case list ({count})",
-    unfilledBadge: "Showing unfilled cases only",
-    region: "Snapshot case list",
-    allFilled: "Every case in this session has been filled in.",
-    none: "This session has no cases yet.",
-  },
-});
+const COPY = messages(both({
+  back: ["Kembali ke Pengukuran Manual", "Back to Manual measurement"],
+  list: ["Pengukuran Manual", "Manual measurement"],
+  cases: ["Daftar Kasus ({count})", "Case list ({count})"],
+  unfilledBadge: ["Menampilkan kasus belum terisi saja", "Showing unfilled cases only"],
+  region: ["Daftar kasus snapshot", "Snapshot case list"],
+  allFilled: ["Semua kasus pada sesi ini telah selesai diisi.", "Every case in this session has been filled in."],
+  none: ["Belum ada kasus pada sesi ini.", "This session has no cases yet."],
+}));
 
 import type { ManualSessionDetail } from "@/types/measurement";
 

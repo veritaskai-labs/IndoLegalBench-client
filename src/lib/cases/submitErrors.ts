@@ -1,28 +1,15 @@
 import { ApiError, type MissingSection } from "@/lib/apiClient";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 
-const SUBMIT_COPY = messages({
-  id: {
-    notSubmittable: "Versi ini sedang ditinjau atau sudah disetujui.",
-    suiteInactive: "Suite ini tidak aktif, jadi kasusnya belum bisa diajukan.",
-    notReady: "Kasus belum lengkap. Lengkapi bagian berikut dulu.",
-    notRevised:
-      "Kasus ini belum bisa diajukan ulang karena belum ada putusan revisi. Hubungi Admin.",
-    forbidden: "Hanya penulis kasus ini yang bisa mengajukannya untuk direview.",
-    notFound: "Kasus tidak ditemukan.",
-    fallback: "Gagal mengajukan kasus. Coba lagi.",
-  },
-  en: {
-    notSubmittable: "This version is in review or already approved.",
-    suiteInactive: "This suite is not active, so its case cannot be submitted yet.",
-    notReady: "The case is not complete. Finish the following parts first.",
-    notRevised:
-      "This case cannot be submitted again because there is no revision decision yet. Contact an admin.",
-    forbidden: "Only the author of this case can submit it for review.",
-    notFound: "The case was not found.",
-    fallback: "Could not submit the case. Try again.",
-  },
-});
+const SUBMIT_COPY = messages(both({
+  notSubmittable: ["Versi ini sedang ditinjau atau sudah disetujui.", "This version is in review or already approved."],
+  suiteInactive: ["Suite ini tidak aktif, jadi kasusnya belum bisa diajukan.", "This suite is not active, so its case cannot be submitted yet."],
+  notReady: ["Kasus belum lengkap. Lengkapi bagian berikut dulu.", "The case is not complete. Finish the following parts first."],
+  notRevised: ["Kasus ini belum bisa diajukan ulang karena belum ada putusan revisi. Hubungi Admin.", "This case cannot be submitted again because there is no revision decision yet. Contact an admin."],
+  forbidden: ["Hanya penulis kasus ini yang bisa mengajukannya untuk direview.", "Only the author of this case can submit it for review."],
+  notFound: ["Kasus tidak ditemukan.", "The case was not found."],
+  fallback: ["Gagal mengajukan kasus. Coba lagi.", "Could not submit the case. Try again."],
+}));
 
 export function mapSubmitError(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
   const copy = text(SUBMIT_COPY, locale);

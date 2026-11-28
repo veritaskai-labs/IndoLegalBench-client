@@ -7,24 +7,17 @@ import type { CaseFormValues } from "@/lib/cases/caseFormMapping";
 import { caseHelp } from "@/lib/cases/caseHelpText";
 import { previewFieldErrors, type PreviewState } from "@/lib/cases/legalRefPreview";
 import { CHROME } from "@/lib/i18n/chrome";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { AddRowButton, FormSection } from "./fields";
 import { LegalRefRow } from "./LegalRefRow";
 import type { ErrorLookup } from "./sections";
 
-const COPY = messages({
-  id: {
-    title: "Rujukan hukum",
-    previewFailed: "Pratinjau rujukan belum bisa dimuat. Rujukan tetap bisa disimpan.",
-    add: "+ Tambah rujukan",
-  },
-  en: {
-    title: "Legal references",
-    previewFailed: "The reference preview could not be loaded. The reference can still be saved.",
-    add: "+ Add a reference",
-  },
-});
+const COPY = messages(both({
+  title: ["Rujukan hukum", "Legal references"],
+  previewFailed: ["Pratinjau rujukan belum bisa dimuat. Rujukan tetap bisa disimpan.", "The reference preview could not be loaded. The reference can still be saved."],
+  add: ["+ Tambah rujukan", "+ Add a reference"],
+}));
 
 type Props = {
   register: UseFormRegister<CaseFormValues>;

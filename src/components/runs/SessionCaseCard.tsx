@@ -4,22 +4,15 @@ import { CaseSectionList } from "@/components/cases/CaseSectionList";
 import { SplitTagBadge } from "@/components/cases/SplitTagBadge";
 import { AttemptAnswer } from "@/components/runs/AttemptAnswer";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { attemptSummary, sortedAttempts, type AnswerContext } from "@/lib/runs/sessionDetail";
 import type { SessionCaseResult } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    masked: "Isi kasus test disembunyikan untuk Developer AI. Hanya status percobaan yang ditampilkan.",
-    snapshot: "Snapshot versi {version}",
-    answers: "Jawaban mentah",
-  },
-  en: {
-    masked: "Test-case content is hidden from Developer AI. Only attempt status is shown.",
-    snapshot: "Snapshot version {version}",
-    answers: "Raw answers",
-  },
-});
+const COPY = messages(both({
+  masked: ["Isi kasus test disembunyikan untuk Developer AI. Hanya status percobaan yang ditampilkan.", "Test-case content is hidden from Developer AI. Only attempt status is shown."],
+  snapshot: ["Snapshot versi {version}", "Snapshot version {version}"],
+  answers: ["Jawaban mentah", "Raw answers"],
+}));
 
 /**
  * Satu kasus di detail sesi: isi snapshot (AC7) dan jawaban mentah tiap percobaan (AC8).

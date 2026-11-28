@@ -2,25 +2,17 @@
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { acceptErrorMessage } from "@/lib/runs/sessionAccept";
 import { clearAcceptAsIs } from "@/lib/runs/sessionControlApi";
 import type { SessionAcceptResponse, SessionDetail } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    title: "Hapus tanda terima apa adanya?",
-    confirm: "Hapus tanda",
-    busy: "Menghapus…",
-    body: "Sesi “{label}” tidak lagi dianggap selesai sepenuhnya dan bisa dicoba ulang lagi.",
-  },
-  en: {
-    title: "Remove the accepted-as-is mark?",
-    confirm: "Remove mark",
-    busy: "Removing…",
-    body: "Session “{label}” is no longer treated as fully finished and can be retried again.",
-  },
-});
+const COPY = messages(both({
+  title: ["Hapus tanda terima apa adanya?", "Remove the accepted-as-is mark?"],
+  confirm: ["Hapus tanda", "Remove mark"],
+  busy: ["Menghapus…", "Removing…"],
+  body: ["Sesi “{label}” tidak lagi dianggap selesai sepenuhnya dan bisa dicoba ulang lagi.", "Session “{label}” is no longer treated as fully finished and can be retried again."],
+}));
 
 /**
  * Hapus tanda terima apa adanya (PBI-12 AC9): sesi kembali menjadi Selesai dengan kegagalan,

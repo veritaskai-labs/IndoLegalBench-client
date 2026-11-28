@@ -1,28 +1,19 @@
 "use client";
 
-import { messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { roundOutcomeLabel } from "@/lib/reviews/reviewLabels";
 import type { RoundDecision, RoundStatus, VerdictView } from "@/types/review";
 import { DiscussionLauncher } from "./DiscussionLauncher";
 import { VerdictSummary } from "./VerdictSummary";
 
-const COPY = messages({
-  id: {
-    region: "Penilaian terkirim",
-    title: "Penilaian Anda",
-    openDiscussion: "Buka diskusi komentar",
-    waiting: "Menunggu peninjau lain menilai.",
-    finished: "Putaran tinjauan selesai.",
-  },
-  en: {
-    region: "Submitted verdict",
-    title: "Your verdict",
-    openDiscussion: "Open comment discussion",
-    waiting: "Waiting for the other reviewer.",
-    finished: "The review round is complete.",
-  },
-});
+const COPY = messages(both({
+  region: ["Penilaian terkirim", "Submitted verdict"],
+  title: ["Penilaian Anda", "Your verdict"],
+  openDiscussion: ["Buka diskusi komentar", "Open comment discussion"],
+  waiting: ["Menunggu peninjau lain menilai.", "Waiting for the other reviewer."],
+  finished: ["Putaran tinjauan selesai.", "The review round is complete."],
+}));
 
 /** Hasil round yang sudah selesai, atau penantian bila peninjau lain belum menilai. */
 function roundLine(roundStatus: RoundStatus, roundDecision: RoundDecision | null, locale: Locale): string {

@@ -3,36 +3,22 @@
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { finalizeManualSession, manualErrorMessage } from "@/lib/runs/manualRunsApi";
 import type { ManualFinalizeResponse } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    title: "Tandai Selesai Pengukuran Manual",
-    confirm: "Tandai Selesai",
-    busy: "Menandai selesai…",
-    fallback: "Gagal menandai sesi selesai. Coba lagi.",
-    before: "Anda akan menandai sesi ",
-    after: " sebagai selesai.",
-    warning: "Perhatian:",
-    finalBefore: "Sesi yang sudah ditandai selesai bersifat final dan ",
-    finalEmphasis: "tidak dapat dibuka kembali",
-    finalAfter: " untuk pengisian atau perbaikan jawaban.",
-  },
-  en: {
-    title: "Mark the manual measurement finished",
-    confirm: "Mark finished",
-    busy: "Marking finished…",
-    fallback: "Could not mark the session finished. Try again.",
-    before: "You are about to mark session ",
-    after: " as finished.",
-    warning: "Note:",
-    finalBefore: "A session marked finished is final and ",
-    finalEmphasis: "cannot be reopened",
-    finalAfter: " to fill in or correct answers.",
-  },
-});
+const COPY = messages(both({
+  title: ["Tandai Selesai Pengukuran Manual", "Mark the manual measurement finished"],
+  confirm: ["Tandai Selesai", "Mark finished"],
+  busy: ["Menandai selesai…", "Marking finished…"],
+  fallback: ["Gagal menandai sesi selesai. Coba lagi.", "Could not mark the session finished. Try again."],
+  before: ["Anda akan menandai sesi ", "You are about to mark session "],
+  after: [" sebagai selesai.", " as finished."],
+  warning: ["Perhatian:", "Note:"],
+  finalBefore: ["Sesi yang sudah ditandai selesai bersifat final dan ", "A session marked finished is final and "],
+  finalEmphasis: ["tidak dapat dibuka kembali", "cannot be reopened"],
+  finalAfter: [" untuk pengisian atau perbaikan jawaban.", " to fill in or correct answers."],
+}));
 
 export function FinalizeSessionDialog({
   sessionId,

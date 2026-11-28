@@ -3,21 +3,14 @@
 import { useEffect, useId, useState } from "react";
 
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { renderMermaid, type MermaidRenderer } from "@/lib/markdown/mermaidRenderer";
 
-const COPY = messages({
-  id: {
-    loading: "Memuat diagram...",
-    failed: "Diagram tidak dapat ditampilkan. Periksa penulisan kode Mermaid di bawah ini.",
-    label: "Diagram Mermaid",
-  },
-  en: {
-    loading: "Loading diagram...",
-    failed: "The diagram cannot be shown. Check the Mermaid code below.",
-    label: "Mermaid diagram",
-  },
-});
+const COPY = messages(both({
+  loading: ["Memuat diagram...", "Loading diagram..."],
+  failed: ["Diagram tidak dapat ditampilkan. Periksa penulisan kode Mermaid di bawah ini.", "The diagram cannot be shown. Check the Mermaid code below."],
+  label: ["Diagram Mermaid", "Mermaid diagram"],
+}));
 
 /** Hasil menggambar satu kode. `svg` null berarti kodenya tidak bisa digambar. */
 type Outcome = Readonly<{ code: string; svg: string | null }>;

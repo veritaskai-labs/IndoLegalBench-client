@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
-const COPY = messages({
-  id: { legend: "Aksi kasus", save: "Simpan draf" },
-  en: { legend: "Case actions", save: "Save draft" },
-});
+const COPY = messages(both({
+  legend: ["Aksi kasus", "Case actions"],
+  save: ["Simpan draf", "Save draft"],
+}));
 
 type Props = {
   saving: boolean;

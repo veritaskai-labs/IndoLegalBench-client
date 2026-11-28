@@ -2,22 +2,14 @@
 
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 
-const COPY = messages({
-  id: {
-    label: "Salin pertanyaan {code}",
-    copied: "Tersalin",
-    idle: "Salin pertanyaan",
-    failed: "Gagal menyalin. Pilih teks pertanyaan lalu salin manual.",
-  },
-  en: {
-    label: "Copy question {code}",
-    copied: "Copied",
-    idle: "Copy question",
-    failed: "Could not copy. Select the question text and copy it manually.",
-  },
-});
+const COPY = messages(both({
+  label: ["Salin pertanyaan {code}", "Copy question {code}"],
+  copied: ["Tersalin", "Copied"],
+  idle: ["Salin pertanyaan", "Copy question"],
+  failed: ["Gagal menyalin. Pilih teks pertanyaan lalu salin manual.", "Could not copy. Select the question text and copy it manually."],
+}));
 
 /**
  * Menyalin hanya teks pertanyaan kasus, tanpa instruksi tambahan, supaya pertanyaan ke platform

@@ -1,7 +1,7 @@
 import type { FieldErrors, Resolver } from "react-hook-form";
 import type { z } from "zod";
 import { CaseWriteSchema } from "@/lib/generated/caseSchema";
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import { toCaseWritePayload, type CaseFormValues } from "./caseFormMapping";
 import type { CaseFieldPath } from "./saveError";
 
@@ -15,82 +15,43 @@ import type { CaseFieldPath } from "./saveError";
 
 export type FieldIssue = { path: CaseFieldPath; message: string };
 
-const FIELD_LABELS = messages({
-  id: {
-    case_code: "ID kasus",
-    "identity.title": "Judul",
-    "identity.question": "Pertanyaan",
-    "identity.category": "Kategori",
-    kind: "Bentuk rujukan",
-    form: "Bentuk peraturan",
-    connector: "Penghubung",
-    regulation_type: "Jenis peraturan",
-    number: "Nomor peraturan",
-    year: "Tahun",
-    about: "Tentang",
-    pasal: "Pasal",
-    angka: "Angka",
-    ayat: "Ayat",
-    huruf: "Huruf",
-    free_text: "Teks bebas",
-    "answer_criteria.expected_conclusion": "Kesimpulan yang diharapkan",
-    fallback: "Isian ini",
-  },
-  en: {
-    case_code: "Case ID",
-    "identity.title": "Title",
-    "identity.question": "Question",
-    "identity.category": "Category",
-    kind: "Reference form",
-    form: "Regulation form",
-    connector: "Connector",
-    regulation_type: "Regulation type",
-    number: "Regulation number",
-    year: "Year",
-    about: "About",
-    pasal: "Pasal",
-    angka: "Angka",
-    ayat: "Ayat",
-    huruf: "Huruf",
-    free_text: "Free text",
-    "answer_criteria.expected_conclusion": "Expected conclusion",
-    fallback: "This field",
-  },
-});
+const FIELD_LABELS = messages(both({
+  case_code: ["ID kasus", "Case ID"],
+  "identity.title": ["Judul", "Title"],
+  "identity.question": ["Pertanyaan", "Question"],
+  "identity.category": ["Kategori", "Category"],
+  kind: ["Bentuk rujukan", "Reference form"],
+  form: ["Bentuk peraturan", "Regulation form"],
+  connector: ["Penghubung", "Connector"],
+  regulation_type: ["Jenis peraturan", "Regulation type"],
+  number: ["Nomor peraturan", "Regulation number"],
+  year: ["Tahun", "Year"],
+  about: ["Tentang", "About"],
+  pasal: ["Pasal", "Pasal"],
+  angka: ["Angka", "Angka"],
+  ayat: ["Ayat", "Ayat"],
+  huruf: ["Huruf", "Huruf"],
+  free_text: ["Teks bebas", "Free text"],
+  "answer_criteria.expected_conclusion": ["Kesimpulan yang diharapkan", "Expected conclusion"],
+  fallback: ["Isian ini", "This field"],
+}));
 
 /** Indonesian field labels. Callers that already import a label record keep this. */
 export const CASE_FIELD_LABEL: Record<string, string> = FIELD_LABELS.id;
 
-const VALIDATION_COPY = messages({
-  id: {
-    minOneRef: "Butuh minimal satu rujukan hukum.",
-    minValue: "{label} minimal {minimum}.",
-    required: "{label} wajib diisi.",
-    minChars: "{label} minimal {minimum} karakter.",
-    integer: "{label} harus bilangan bulat.",
-    maxChars: "{label} maksimal {maximum} karakter.",
-    maxValue: "{label} maksimal {maximum}.",
-    caseCodeFormat:
-      "ID kasus diawali huruf atau angka, lalu huruf, angka, titik, garis bawah, atau tanda hubung.",
-    badFormat: "Format {label} tidak valid.",
-    chooseTag: "Pilih tag dev atau test.",
-    invalid: "{label} tidak valid.",
-  },
-  en: {
-    minOneRef: "At least one legal reference is required.",
-    minValue: "{label} must be at least {minimum}.",
-    required: "{label} is required.",
-    minChars: "{label} must be at least {minimum} characters.",
-    integer: "{label} must be a whole number.",
-    maxChars: "{label} must be at most {maximum} characters.",
-    maxValue: "{label} must be at most {maximum}.",
-    caseCodeFormat:
-      "A case ID starts with a letter or number, then letters, numbers, dots, underscores, or hyphens.",
-    badFormat: "The {label} format is not valid.",
-    chooseTag: "Choose a dev or test tag.",
-    invalid: "{label} is not valid.",
-  },
-});
+const VALIDATION_COPY = messages(both({
+  minOneRef: ["Butuh minimal satu rujukan hukum.", "At least one legal reference is required."],
+  minValue: ["{label} minimal {minimum}.", "{label} must be at least {minimum}."],
+  required: ["{label} wajib diisi.", "{label} is required."],
+  minChars: ["{label} minimal {minimum} karakter.", "{label} must be at least {minimum} characters."],
+  integer: ["{label} harus bilangan bulat.", "{label} must be a whole number."],
+  maxChars: ["{label} maksimal {maximum} karakter.", "{label} must be at most {maximum} characters."],
+  maxValue: ["{label} maksimal {maximum}.", "{label} must be at most {maximum}."],
+  caseCodeFormat: ["ID kasus diawali huruf atau angka, lalu huruf, angka, titik, garis bawah, atau tanda hubung.", "A case ID starts with a letter or number, then letters, numbers, dots, underscores, or hyphens."],
+  badFormat: ["Format {label} tidak valid.", "The {label} format is not valid."],
+  chooseTag: ["Pilih tag dev atau test.", "Choose a dev or test tag."],
+  invalid: ["{label} tidak valid.", "{label} is not valid."],
+}));
 
 /** `legal_refs.0.pasal` -> "Pasal", `identity.title` -> "Judul". */
 function labelFor(path: string, locale: Locale): string {

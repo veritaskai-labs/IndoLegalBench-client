@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type {
   ReassignmentAssignment,
   ReassignmentRow,
@@ -6,28 +6,16 @@ import type {
 
 const REQUIRED_REVIEWERS = 2;
 
-const REASONS = messages({
-  id: {
-    deactivated: "Reviewer dinonaktifkan",
-    role_changed: "Peran reviewer diubah",
-    unknown: "Reviewer tidak lagi bertugas",
-    noneYet: "Belum ada reviewer",
-    noneActive: "Tidak ada reviewer aktif",
-    partial: "Baru {count} dari {required} reviewer",
-    fallback: "Perlu penugasan ulang",
-    unknownReviewer: "Reviewer tidak diketahui",
-  },
-  en: {
-    deactivated: "Reviewer deactivated",
-    role_changed: "Reviewer role changed",
-    unknown: "Reviewer is no longer assigned",
-    noneYet: "No reviewer yet",
-    noneActive: "No active reviewer",
-    partial: "Only {count} of {required} reviewers",
-    fallback: "Needs reassignment",
-    unknownReviewer: "Unknown reviewer",
-  },
-});
+const REASONS = messages(both({
+  deactivated: ["Reviewer dinonaktifkan", "Reviewer deactivated"],
+  role_changed: ["Peran reviewer diubah", "Reviewer role changed"],
+  unknown: ["Reviewer tidak lagi bertugas", "Reviewer is no longer assigned"],
+  noneYet: ["Belum ada reviewer", "No reviewer yet"],
+  noneActive: ["Tidak ada reviewer aktif", "No active reviewer"],
+  partial: ["Baru {count} dari {required} reviewer", "Only {count} of {required} reviewers"],
+  fallback: ["Perlu penugasan ulang", "Needs reassignment"],
+  unknownReviewer: ["Reviewer tidak diketahui", "Unknown reviewer"],
+}));
 
 /** Kode void yang belum dikenal atau null memakai alasan netral (AC8). */
 export function voidReason(assignment: ReassignmentAssignment, locale: Locale = DEFAULT_LOCALE): string {

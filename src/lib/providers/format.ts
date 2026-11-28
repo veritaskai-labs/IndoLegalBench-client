@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { MeasurementType, ProviderType } from "@/types/provider";
 
 export const PROVIDER_TYPE_LABEL: Record<ProviderType, string> = {
@@ -7,16 +7,10 @@ export const PROVIDER_TYPE_LABEL: Record<ProviderType, string> = {
   anthropic_messages: "Anthropic Messages",
 };
 
-const MEASUREMENT_TYPE_COPY = messages({
-  id: {
-    automatic: "Otomatis",
-    manual: "Manual",
-  },
-  en: {
-    automatic: "Automatic",
-    manual: "Manual",
-  },
-});
+const MEASUREMENT_TYPE_COPY = messages(both({
+  automatic: ["Otomatis", "Automatic"],
+  manual: ["Manual", "Manual"],
+}));
 
 /** Label Indonesia. Pencarian dan uji kontrak membaca rekaman ini. */
 export const MEASUREMENT_TYPE_LABEL: Record<MeasurementType, string> = {

@@ -50,6 +50,8 @@ describe("Sidebar", () => {
     expect(screen.getByRole("link", { name: "Suites and cases" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Laporan" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Produk AI" })).not.toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "Main navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Expand menu" })).toHaveAttribute("aria-expanded", "false");
   });
 
   it("shows only the links for the role", () => {

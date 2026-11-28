@@ -5,42 +5,25 @@ import { SessionStatusBadge } from "@/components/runs/SessionStatusBadge";
 import { LoadingSkeleton, ProgressBar } from "@/components/ui";
 import { formatWib } from "@/lib/datetime/formatWib";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { caseCountText, unknownName } from "@/lib/runs/sessionRules";
 import type { SessionListItem } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    label: "Label",
-    created: "Dibuat",
-    creator: "Pembuat",
-    product: "Produk",
-    cases: "Kasus",
-    repetitions: "Pengulangan",
-    status: "Status",
-    progress: "Progres",
-    actions: "Aksi",
-    filled: "{completed} dari {total} jawaban terisi",
-    percent: "Persen jawaban terisi",
-    view: "Lihat detail",
-    fill: "Isi jawaban",
-  },
-  en: {
-    label: "Label",
-    created: "Created",
-    creator: "Created by",
-    product: "Product",
-    cases: "Cases",
-    repetitions: "Repetitions",
-    status: "Status",
-    progress: "Progress",
-    actions: "Actions",
-    filled: "{completed} of {total} answers filled in",
-    percent: "Percent of answers filled in",
-    view: "View details",
-    fill: "Fill in answers",
-  },
-});
+const COPY = messages(both({
+  label: ["Label", "Label"],
+  created: ["Dibuat", "Created"],
+  creator: ["Pembuat", "Created by"],
+  product: ["Produk", "Product"],
+  cases: ["Kasus", "Cases"],
+  repetitions: ["Pengulangan", "Repetitions"],
+  status: ["Status", "Status"],
+  progress: ["Progres", "Progress"],
+  actions: ["Aksi", "Actions"],
+  filled: ["{completed} dari {total} jawaban terisi", "{completed} of {total} answers filled in"],
+  percent: ["Persen jawaban terisi", "Percent of answers filled in"],
+  view: ["Lihat detail", "View details"],
+  fill: ["Isi jawaban", "Fill in answers"],
+}));
 
 const COLUMNS = 9;
 

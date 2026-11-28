@@ -1,5 +1,5 @@
 import type { IconName } from "@/lib/icons";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Role } from "@/types";
 
 export type NavItem = { label: string; href: string; icon: IconName; roles: Role[] };
@@ -53,26 +53,15 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** Menus for the four modules in SCRUM-357. Other items stay Indonesian until SCRUM-358. */
-const MENU_LABEL = messages({
-  id: {
-    "/suites": "Suite dan kasus",
-    "/reviews": "Antrean tinjauan",
-    "/admin/reviews": "Review kasus",
-    "/admin/providers": "Produk AI",
-    "/runs": "Pengukuran otomatis",
-    "/manual-runs": "Pengukuran manual",
-    measurement: "Pengukuran",
-  },
-  en: {
-    "/suites": "Suites and cases",
-    "/reviews": "Review queue",
-    "/admin/reviews": "Case review",
-    "/admin/providers": "AI products",
-    "/runs": "Automatic measurement",
-    "/manual-runs": "Manual measurement",
-    measurement: "Measurement",
-  },
-});
+const MENU_LABEL = messages(both({
+  "/suites": ["Suite dan kasus", "Suites and cases"],
+  "/reviews": ["Antrean tinjauan", "Review queue"],
+  "/admin/reviews": ["Review kasus", "Case review"],
+  "/admin/providers": ["Produk AI", "AI products"],
+  "/runs": ["Pengukuran otomatis", "Automatic measurement"],
+  "/manual-runs": ["Pengukuran manual", "Manual measurement"],
+  measurement: ["Pengukuran", "Measurement"],
+}));
 
 function localize(groups: readonly NavGroup[], locale: Locale): NavGroup[] {
   const label = text(MENU_LABEL, locale);

@@ -4,31 +4,20 @@ import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { controlErrorMessage, type FailedCase, retrySelection } from "@/lib/runs/sessionControl";
 import { type RetrySelection, retrySession } from "@/lib/runs/sessionControlApi";
 import type { SessionDetail, SessionRetryResponse } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    title: "Coba ulang yang gagal?",
-    confirm: "Coba ulang",
-    busy: "Memproses…",
-    body: "Percobaan yang gagal pada kasus yang dicentang akan dipanggil ulang. Jawaban yang sudah berhasil tidak diubah, dan sesi “{label}” berjalan lagi sampai selesai.",
-    legend: "Kasus dengan percobaan gagal",
-    all: "Semua yang gagal ({count} kasus)",
-    item: "{label} ({count} gagal)",
-  },
-  en: {
-    title: "Retry the failed calls?",
-    confirm: "Retry",
-    busy: "Processing…",
-    body: "Failed attempts on the selected cases will be called again. Answers that already succeeded are not changed, and session “{label}” runs again until it finishes.",
-    legend: "Cases with failed attempts",
-    all: "All that failed ({count} cases)",
-    item: "{label} ({count} failed)",
-  },
-});
+const COPY = messages(both({
+  title: ["Coba ulang yang gagal?", "Retry the failed calls?"],
+  confirm: ["Coba ulang", "Retry"],
+  busy: ["Memproses…", "Processing…"],
+  body: ["Percobaan yang gagal pada kasus yang dicentang akan dipanggil ulang. Jawaban yang sudah berhasil tidak diubah, dan sesi “{label}” berjalan lagi sampai selesai.", "Failed attempts on the selected cases will be called again. Answers that already succeeded are not changed, and session “{label}” runs again until it finishes."],
+  legend: ["Kasus dengan percobaan gagal", "Cases with failed attempts"],
+  all: ["Semua yang gagal ({count} kasus)", "All that failed ({count} cases)"],
+  item: ["{label} ({count} gagal)", "{label} ({count} failed)"],
+}));
 
 /**
  * Coba ulang yang gagal (PBI-12 AC3): satu checkbox per kasus yang punya percobaan gagal, ditambah

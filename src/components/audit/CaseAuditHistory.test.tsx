@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { listAuditLogs } from "@/lib/audit/auditApi";
 import { makeAuditEntry, makeAuditPage } from "@/test/auditFixtures";
 import { CaseAuditHistory } from "./CaseAuditHistory";
@@ -175,6 +176,19 @@ describe("CaseAuditHistory", () => {
 
       expect(await screen.findByText("Gagal memuat riwayat kasus.")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Coba lagi" })).toBeInTheDocument();
+    });
+
+    it("shows the load failure in English when that language is active", async () => {
+      list.mockRejectedValue(new ApiError(500, "INTERNAL_ERROR"));
+
+      render(
+        <LocaleProvider locale="en">
+          <CaseAuditHistory caseId="case-1" />
+        </LocaleProvider>,
+      );
+
+      expect(await screen.findByText("Could not load the case history.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
     });
 
     it("loads the history again when the reader retries", async () => {

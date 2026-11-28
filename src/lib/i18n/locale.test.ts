@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOCALE, LOCALES, fill, isLocale, messages, text } from "./locale";
+import { both, DEFAULT_LOCALE, LOCALES, fill, formatCount, isLocale, messages, text } from "./locale";
 
 const SAMPLE = {
   id: { submit: "Ajukan review", hint: "Simpan perubahan dulu sebelum mengajukan." },
@@ -34,6 +34,19 @@ describe("locale lookup", () => {
       "Versi 2 · tetap berlaku",
     );
     expect(fill("Kasus {code}", {})).toBe("Kasus ");
+  });
+
+  it("builds both languages from one list of labels", () => {
+    const copy = messages(both({ save: ["Simpan", "Save"], cancel: ["Batal", "Cancel"] }));
+    expect(text(copy)).toEqual({ save: "Simpan", cancel: "Batal" });
+    expect(text(copy, "en")).toEqual({ save: "Save", cancel: "Cancel" });
+  });
+
+  it("formats a whole number with the separators of the active language", () => {
+    expect(formatCount(1000)).toBe("1.000");
+    expect(formatCount(1000, "id")).toBe("1.000");
+    expect(formatCount(1000, "en")).toBe("1,000");
+    expect(formatCount(5000, "en")).toBe("5,000");
   });
 
   it("accepts only the two language codes", () => {

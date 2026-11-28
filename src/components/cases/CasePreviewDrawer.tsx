@@ -9,31 +9,19 @@ import { ErrorState, LoadingState } from "@/components/ui";
 import { useCaseDetail } from "@/hooks/useCaseDetail";
 import type { CaseDirectoryRow } from "@/lib/cases/caseDirectory";
 import { CHROME } from "@/lib/i18n/chrome";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
-const COPY = messages({
-  id: {
-    title: "Pratinjau kasus",
-    closePreview: "Tutup pratinjau",
-    loading: "Memuat pratinjau…",
-    notFound: "Kasus tidak ditemukan.",
-    failed: "Gagal memuat pratinjau kasus.",
-    version: "Versi {number}",
-    untitled: "Kasus tanpa judul",
-    duplicate: "Duplikat",
-  },
-  en: {
-    title: "Case preview",
-    closePreview: "Close preview",
-    loading: "Loading preview…",
-    notFound: "The case was not found.",
-    failed: "Could not load the case preview.",
-    version: "Version {number}",
-    untitled: "Untitled case",
-    duplicate: "Duplicate",
-  },
-});
+const COPY = messages(both({
+  title: ["Pratinjau kasus", "Case preview"],
+  closePreview: ["Tutup pratinjau", "Close preview"],
+  loading: ["Memuat pratinjau…", "Loading preview…"],
+  notFound: ["Kasus tidak ditemukan.", "The case was not found."],
+  failed: ["Gagal memuat pratinjau kasus.", "Could not load the case preview."],
+  version: ["Versi {number}", "Version {number}"],
+  untitled: ["Kasus tanpa judul", "Untitled case"],
+  duplicate: ["Duplikat", "Duplicate"],
+}));
 
 const HEADER_SECTIONS = ["identity.title", "case_code", "split_tag"];
 

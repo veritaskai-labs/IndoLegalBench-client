@@ -7,40 +7,24 @@ import { SessionStatusBadge } from "@/components/runs/SessionStatusBadge";
 import { LoadingSkeleton, ProgressBar } from "@/components/ui";
 import { formatWib } from "@/lib/datetime/formatWib";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, type Locale } from "@/lib/i18n/locale";
 import { caseCountText, formatProgress, unknownName } from "@/lib/runs/sessionRules";
 import type { SessionListItem } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    label: "Label",
-    created: "Dibuat",
-    creator: "Pembuat",
-    product: "Produk",
-    cases: "Kasus",
-    repetitions: "Pengulangan",
-    status: "Status",
-    progress: "Progres",
-    actions: "Aksi",
-    percent: "Persen kasus selesai",
-    view: "Lihat detail",
-    viewLabel: "Lihat detail {label}",
-  },
-  en: {
-    label: "Label",
-    created: "Created",
-    creator: "Created by",
-    product: "Product",
-    cases: "Cases",
-    repetitions: "Repetitions",
-    status: "Status",
-    progress: "Progress",
-    actions: "Actions",
-    percent: "Percent of cases complete",
-    view: "View details",
-    viewLabel: "View details {label}",
-  },
-});
+const COPY = messages(both({
+  label: ["Label", "Label"],
+  created: ["Dibuat", "Created"],
+  creator: ["Pembuat", "Created by"],
+  product: ["Produk", "Product"],
+  cases: ["Kasus", "Cases"],
+  repetitions: ["Pengulangan", "Repetitions"],
+  status: ["Status", "Status"],
+  progress: ["Progres", "Progress"],
+  actions: ["Aksi", "Actions"],
+  percent: ["Persen kasus selesai", "Percent of cases complete"],
+  view: ["Lihat detail", "View details"],
+  viewLabel: ["Lihat detail {label}", "View details {label}"],
+}));
 
 const COLUMNS = 9;
 

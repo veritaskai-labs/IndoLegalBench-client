@@ -1,22 +1,15 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { CommentDiscussion } from "./CommentDiscussion";
 
-const COPY = messages({
-  id: {
-    kicker: "Ruang diskusi",
-    title: "Diskusi komentar peninjau",
-    close: "Tutup diskusi",
-  },
-  en: {
-    kicker: "Discussion space",
-    title: "Reviewer comment discussion",
-    close: "Close discussion",
-  },
-});
+const COPY = messages(both({
+  kicker: ["Ruang diskusi", "Discussion space"],
+  title: ["Diskusi komentar peninjau", "Reviewer comment discussion"],
+  close: ["Tutup diskusi", "Close discussion"],
+}));
 
 type Props = { assignmentId: string; draft: string; onDraftChange: (value: string) => void; onClose: () => void; readOnlyNotice?: string | null };
 

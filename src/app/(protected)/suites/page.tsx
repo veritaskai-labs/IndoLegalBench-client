@@ -12,42 +12,25 @@ import { useSuites } from "@/hooks/useSuites";
 import { apiFetch } from "@/lib/apiClient";
 import { isDeveloperAiSession } from "@/lib/auth";
 import { canCreateCase } from "@/lib/cases/permissions";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import type { Suite, SuiteStatus } from "@/types/suite";
 
-const COPY = messages({
-  id: {
-    heading: "Suite dan kasus",
-    intro: "Kelompok kasus uji hukum. Buka suite untuk melihat, menambah, dan mengelola kasus di dalamnya.",
-    searchLabel: "Cari suite",
-    searchPlaceholder: "Cari suite",
-    create: "Buat Suite",
-    statusTabs: "Status suite",
-    active: "Aktif",
-    archived: "Arsip",
-    archivedToast: "berhasil diarsipkan.",
-    activatedToast: "berhasil diaktifkan.",
-    undo: "Batalkan pengarsipan",
-    archiveFailed: "Gagal mengarsipkan suite. Coba lagi.",
-    activateFailed: "Gagal mengaktifkan suite. Coba lagi.",
-  },
-  en: {
-    heading: "Suites and cases",
-    intro: "Groups of legal test cases. Open a suite to view, add, and manage the cases inside it.",
-    searchLabel: "Search suites",
-    searchPlaceholder: "Search suites",
-    create: "Create suite",
-    statusTabs: "Suite status",
-    active: "Active",
-    archived: "Archived",
-    archivedToast: "was archived.",
-    activatedToast: "was activated.",
-    undo: "Undo archive",
-    archiveFailed: "Could not archive the suite. Try again.",
-    activateFailed: "Could not activate the suite. Try again.",
-  },
-});
+const COPY = messages(both({
+  heading: ["Suite dan kasus", "Suites and cases"],
+  intro: ["Kelompok kasus uji hukum. Buka suite untuk melihat, menambah, dan mengelola kasus di dalamnya.", "Groups of legal test cases. Open a suite to view, add, and manage the cases inside it."],
+  searchLabel: ["Cari suite", "Search suites"],
+  searchPlaceholder: ["Cari suite", "Search suites"],
+  create: ["Buat Suite", "Create suite"],
+  statusTabs: ["Status suite", "Suite status"],
+  active: ["Aktif", "Active"],
+  archived: ["Arsip", "Archived"],
+  archivedToast: ["berhasil diarsipkan.", "was archived."],
+  activatedToast: ["berhasil diaktifkan.", "was activated."],
+  undo: ["Batalkan pengarsipan", "Undo archive"],
+  archiveFailed: ["Gagal mengarsipkan suite. Coba lagi.", "Could not archive the suite. Try again."],
+  activateFailed: ["Gagal mengaktifkan suite. Coba lagi.", "Could not activate the suite. Try again."],
+}));
 
 type DialogState =
   | { mode: "closed" }

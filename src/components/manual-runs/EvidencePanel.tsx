@@ -7,7 +7,7 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { useManualEvidence } from "@/hooks/useManualEvidence";
 import { useRetainedResource } from "@/hooks/useRetainedResource";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { answerErrorMessage, type ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import {
   MAX_EVIDENCE_PER_ANSWER,
@@ -29,46 +29,25 @@ type Props = Readonly<{
   canEdit: boolean;
 }>;
 
-const COPY = messages({
-  id: {
-    download: "Unduh",
-    downloadLabel: "Unduh {name}",
-    delete: "Hapus",
-    deleteLabel: "Hapus bukti {n}",
-    loading: "Memuat bukti…",
-    count: "Bukti ({count} dari {max})",
-    upload: "Unggah berkas bukti",
-    link: "Tautan bukti",
-    addLink: "Tambah tautan",
-    deleteTitle: "Hapus bukti ini?",
-    deleteConfirm: "Hapus bukti",
-    deleteBusy: "Menghapus…",
-    deleteBody: "Berkas atau tautan ini dihapus dari jawaban dan tidak bisa dikembalikan.",
-    saveFirst: "Simpan jawaban terlebih dahulu untuk menambah bukti.",
-    region: "Bukti jawaban",
-    hide: "Sembunyikan bukti",
-    show: "Lihat bukti ({count} dari {max})",
-  },
-  en: {
-    download: "Download",
-    downloadLabel: "Download {name}",
-    delete: "Delete",
-    deleteLabel: "Delete evidence {n}",
-    loading: "Loading evidence…",
-    count: "Evidence ({count} of {max})",
-    upload: "Upload an evidence file",
-    link: "Evidence link",
-    addLink: "Add link",
-    deleteTitle: "Delete this evidence?",
-    deleteConfirm: "Delete evidence",
-    deleteBusy: "Deleting…",
-    deleteBody: "This file or link is removed from the answer and cannot be restored.",
-    saveFirst: "Save the answer first before adding evidence.",
-    region: "Answer evidence",
-    hide: "Hide evidence",
-    show: "View evidence ({count} of {max})",
-  },
-});
+const COPY = messages(both({
+  download: ["Unduh", "Download"],
+  downloadLabel: ["Unduh {name}", "Download {name}"],
+  delete: ["Hapus", "Delete"],
+  deleteLabel: ["Hapus bukti {n}", "Delete evidence {n}"],
+  loading: ["Memuat bukti…", "Loading evidence…"],
+  count: ["Bukti ({count} dari {max})", "Evidence ({count} of {max})"],
+  upload: ["Unggah berkas bukti", "Upload an evidence file"],
+  link: ["Tautan bukti", "Evidence link"],
+  addLink: ["Tambah tautan", "Add link"],
+  deleteTitle: ["Hapus bukti ini?", "Delete this evidence?"],
+  deleteConfirm: ["Hapus bukti", "Delete evidence"],
+  deleteBusy: ["Menghapus…", "Deleting…"],
+  deleteBody: ["Berkas atau tautan ini dihapus dari jawaban dan tidak bisa dikembalikan.", "This file or link is removed from the answer and cannot be restored."],
+  saveFirst: ["Simpan jawaban terlebih dahulu untuk menambah bukti.", "Save the answer first before adding evidence."],
+  region: ["Bukti jawaban", "Answer evidence"],
+  hide: ["Sembunyikan bukti", "Hide evidence"],
+  show: ["Lihat bukti ({count} dari {max})", "View evidence ({count} of {max})"],
+}));
 
 const BUTTON = "rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 const ACCEPT = "image/png,image/jpeg,application/pdf";

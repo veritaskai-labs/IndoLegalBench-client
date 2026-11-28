@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { messages } from "./locale";
+import { both, messages } from "./locale";
 import { resetMockLocale, setMockLocale } from "./localeMock";
 import { LocaleProvider, useLocale, useText } from "./LocaleProvider";
 
@@ -40,10 +40,9 @@ describe("LocaleProvider", () => {
   });
 
   it("reads the catalog in the language on screen", () => {
-    const copy = messages({
-      id: { save: "Simpan" },
-      en: { save: "Save" },
-    });
+    const copy = messages(both({
+  save: ["Simpan", "Save"],
+}));
     function SaveProbe() {
       return <button type="button">{useText(copy).save}</button>;
     }

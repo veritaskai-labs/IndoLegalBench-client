@@ -1,22 +1,13 @@
 import { formatWib } from "@/lib/datetime/formatWib";
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 
-const TIMING = messages({
-  id: {
-    notStarted: "Belum dimulai",
-    notFinished: "Belum selesai",
-    seconds: "{seconds} dtk",
-    minutes: "{minutes} mnt",
-    both: "{minutes} mnt {seconds} dtk",
-  },
-  en: {
-    notStarted: "Not started",
-    notFinished: "Not finished",
-    seconds: "{seconds} sec",
-    minutes: "{minutes} min",
-    both: "{minutes} min {seconds} sec",
-  },
-});
+const TIMING = messages(both({
+  notStarted: ["Belum dimulai", "Not started"],
+  notFinished: ["Belum selesai", "Not finished"],
+  seconds: ["{seconds} dtk", "{seconds} sec"],
+  minutes: ["{minutes} mnt", "{minutes} min"],
+  both: ["{minutes} mnt {seconds} dtk", "{minutes} min {seconds} sec"],
+}));
 
 export type AttemptTiming = { started: string; finished: string; duration: string | null };
 

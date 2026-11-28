@@ -3,34 +3,22 @@
 import { useState } from "react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useSubmitVerdict } from "@/hooks/useSubmitVerdict";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { VERDICT_ORDER, verdictFormLabel, verdictHint } from "@/lib/reviews/reviewLabels";
 import { buildVerdictBody, canSubmitVerdict } from "@/lib/reviews/verdictRules";
 import type { VerdictDecision, VerdictResult } from "@/types/review";
 
-const COPY = messages({
-  id: {
-    form: "Penilaian Anda",
-    title: "Penilaian Anda",
-    decision: "Keputusan",
-    comment: "Komentar untuk penulis",
-    placeholder: "Opsional saat menyetujui, wajib saat meminta revisi",
-    sending: "Mengirim…",
-    submit: "Kirim penilaian",
-    recorded: "Dicatat terhadap versi {version}",
-  },
-  en: {
-    form: "Your verdict",
-    title: "Your verdict",
-    decision: "Decision",
-    comment: "Comment for the author",
-    placeholder: "Optional when approving, required when requesting revision",
-    sending: "Sending…",
-    submit: "Submit verdict",
-    recorded: "Recorded against version {version}",
-  },
-});
+const COPY = messages(both({
+  form: ["Penilaian Anda", "Your verdict"],
+  title: ["Penilaian Anda", "Your verdict"],
+  decision: ["Keputusan", "Decision"],
+  comment: ["Komentar untuk penulis", "Comment for the author"],
+  placeholder: ["Opsional saat menyetujui, wajib saat meminta revisi", "Optional when approving, required when requesting revision"],
+  sending: ["Mengirim…", "Sending…"],
+  submit: ["Kirim penilaian", "Submit verdict"],
+  recorded: ["Dicatat terhadap versi {version}", "Recorded against version {version}"],
+}));
 
 type Props = {
   assignmentId: string;

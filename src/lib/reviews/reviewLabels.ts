@@ -1,99 +1,49 @@
-import { DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { RoundDecision, VerdictDecision } from "@/types/review";
 import type { AssignmentStatus, RoundStatus, VerdictView } from "@/types/reviewAdmin";
 import type { ReviewBlocker } from "./verdictRules";
 
-const VERDICT_FORM = messages({
-  id: {
-    approve: "Dapat dipertahankan sebagaimana tertulis",
-    revise: "Perlu revisi",
-  },
-  en: {
-    approve: "Defensible as written",
-    revise: "Needs revision",
-  },
-});
+const VERDICT_FORM = messages(both({
+  approve: ["Dapat dipertahankan sebagaimana tertulis", "Defensible as written"],
+  revise: ["Perlu revisi", "Needs revision"],
+}));
 
-const VERDICT_HINTS = messages({
-  id: {
-    approve: "Saya bersedia mempertahankan referensi ini di depan advokat lain.",
-    revise: "Mengirim kasus kembali ke penulis beserta komentar Anda.",
-  },
-  en: {
-    approve: "I am willing to defend this reference before other advocates.",
-    revise: "Sends the case back to the author with your comment.",
-  },
-});
+const VERDICT_HINTS = messages(both({
+  approve: ["Saya bersedia mempertahankan referensi ini di depan advokat lain.", "I am willing to defend this reference before other advocates."],
+  revise: ["Mengirim kasus kembali ke penulis beserta komentar Anda.", "Sends the case back to the author with your comment."],
+}));
 
-const ROUND_OUTCOMES = messages({
-  id: {
-    approved: "Kasus disetujui",
-    revise: "Kasus dikembalikan ke penulis untuk revisi",
-  },
-  en: {
-    approved: "Case approved",
-    revise: "Case returned to the author for revision",
-  },
-});
+const ROUND_OUTCOMES = messages(both({
+  approved: ["Kasus disetujui", "Case approved"],
+  revise: ["Kasus dikembalikan ke penulis untuk revisi", "Case returned to the author for revision"],
+}));
 
-const BLOCKERS = messages({
-  id: {
-    not_reviewer: "Halaman ini untuk peninjau yang ditugaskan",
-    is_author: "Anda tidak bisa meninjau kasus yang Anda tulis.",
-  },
-  en: {
-    not_reviewer: "This page is for the assigned reviewer",
-    is_author: "You cannot review a case you wrote.",
-  },
-});
+const BLOCKERS = messages(both({
+  not_reviewer: ["Halaman ini untuk peninjau yang ditugaskan", "This page is for the assigned reviewer"],
+  is_author: ["Anda tidak bisa meninjau kasus yang Anda tulis.", "You cannot review a case you wrote."],
+}));
 
-const ROUND_STATUSES = messages({
-  id: {
-    awaiting_assignment: "Menunggu penugasan",
-    open: "Sedang dinilai",
-    decided: "Sudah diputuskan",
-  },
-  en: {
-    awaiting_assignment: "Awaiting assignment",
-    open: "Under review",
-    decided: "Decided",
-  },
-});
+const ROUND_STATUSES = messages(both({
+  awaiting_assignment: ["Menunggu penugasan", "Awaiting assignment"],
+  open: ["Sedang dinilai", "Under review"],
+  decided: ["Sudah diputuskan", "Decided"],
+}));
 
-const ASSIGNMENT_STATUSES = messages({
-  id: {
-    active: "Aktif",
-    replaced: "Diganti",
-    void: "Dibatalkan",
-  },
-  en: {
-    active: "Active",
-    replaced: "Replaced",
-    void: "Voided",
-  },
-});
+const ASSIGNMENT_STATUSES = messages(both({
+  active: ["Aktif", "Active"],
+  replaced: ["Diganti", "Replaced"],
+  void: ["Dibatalkan", "Voided"],
+}));
 
-const VERDICT_DECISIONS = messages({
-  id: {
-    approve: "Setuju",
-    revise: "Minta revisi",
-  },
-  en: {
-    approve: "Approve",
-    revise: "Request revision",
-  },
-});
+const VERDICT_DECISIONS = messages(both({
+  approve: ["Setuju", "Approve"],
+  revise: ["Minta revisi", "Request revision"],
+}));
 
-const ROUND_DECISIONS = messages({
-  id: {
-    approved: "Disetujui",
-    revise: "Perlu revisi",
-  },
-  en: {
-    approved: "Approved",
-    revise: "Needs revision",
-  },
-});
+const ROUND_DECISIONS = messages(both({
+  approved: ["Disetujui", "Approved"],
+  revise: ["Perlu revisi", "Needs revision"],
+}));
 
 const NOT_YET_REVIEWED = messages({
   id: "Belum menilai",

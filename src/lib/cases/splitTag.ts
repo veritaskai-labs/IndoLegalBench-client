@@ -1,12 +1,12 @@
 import { ApiError } from "@/lib/apiClient";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Role } from "@/types";
 import type { CaseRead, SplitTag } from "@/types/case";
 
-const SPLIT_TAG_TEXT = messages<Record<SplitTag, string>>({
-  id: { dev: "Dev set", test: "Test set" },
-  en: { dev: "Dev set", test: "Test set" },
-});
+const SPLIT_TAG_TEXT = messages(both({
+  dev: ["Dev set", "Dev set"],
+  test: ["Test set", "Test set"],
+}));
 
 /** Label tag dev/test untuk badge dan pilihan di dialog. Indonesian, for existing imports. */
 export const SPLIT_TAG_LABEL: Record<SplitTag, string> = SPLIT_TAG_TEXT.id;
@@ -36,26 +36,14 @@ export function canChangeTagAsAdmin(role: Role | null, saved: VersionState): boo
   return role === "admin" && isTagLockedInEditor(saved);
 }
 
-const SPLIT_TAG_ERROR = messages({
-  id: {
-    needsConfirmation:
-      "Kasus ini sudah pernah dipakai sebagai dev set. Centang konfirmasi untuk tetap memindahkannya ke test.",
-    notApproved: "Kasus ini belum disetujui. Sebelum disetujui, tag diubah penulisnya di editor.",
-    suiteArchived: "Suite kasus ini sedang diarsipkan, jadi tag tidak bisa diubah.",
-    forbidden: "Hanya Admin yang bisa mengubah tag kasus yang sudah disetujui.",
-    notFound: "Kasus tidak ditemukan.",
-    fallback: "Gagal mengubah tag. Coba lagi.",
-  },
-  en: {
-    needsConfirmation:
-      "This case has already been used as a dev set. Tick the confirmation to move it to test anyway.",
-    notApproved: "This case is not approved yet. Before approval, its author changes the tag in the editor.",
-    suiteArchived: "This case's suite is archived, so the tag cannot be changed.",
-    forbidden: "Only an admin can change the tag of an approved case.",
-    notFound: "The case was not found.",
-    fallback: "Could not change the tag. Try again.",
-  },
-});
+const SPLIT_TAG_ERROR = messages(both({
+  needsConfirmation: ["Kasus ini sudah pernah dipakai sebagai dev set. Centang konfirmasi untuk tetap memindahkannya ke test.", "This case has already been used as a dev set. Tick the confirmation to move it to test anyway."],
+  notApproved: ["Kasus ini belum disetujui. Sebelum disetujui, tag diubah penulisnya di editor.", "This case is not approved yet. Before approval, its author changes the tag in the editor."],
+  suiteArchived: ["Suite kasus ini sedang diarsipkan, jadi tag tidak bisa diubah.", "This case's suite is archived, so the tag cannot be changed."],
+  forbidden: ["Hanya Admin yang bisa mengubah tag kasus yang sudah disetujui.", "Only an admin can change the tag of an approved case."],
+  notFound: ["Kasus tidak ditemukan.", "The case was not found."],
+  fallback: ["Gagal mengubah tag. Coba lagi.", "Could not change the tag. Try again."],
+}));
 
 /** Terjemahkan error PATCH split-tag menjadi satu pesan untuk Admin. Kode server dicek lebih dulu. */
 export function splitTagErrorMessage(error: unknown, locale: Locale = DEFAULT_LOCALE): string {

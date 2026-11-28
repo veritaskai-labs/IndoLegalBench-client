@@ -27,7 +27,7 @@ export function EmptyState({
   inTable = false,
   colSpan = 5,
   className = "",
-}: EmptyStateProps) {
+}: Readonly<EmptyStateProps>) {
   const chrome = useText(CHROME);
   const heading = title ?? chrome.emptyTitle;
   const body = description ?? chrome.emptyDescription;

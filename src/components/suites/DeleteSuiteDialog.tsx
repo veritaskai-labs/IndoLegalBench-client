@@ -4,30 +4,19 @@ import { useState } from "react";
 import { Button } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/apiClient";
 import { CHROME } from "@/lib/i18n/chrome";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import type { Suite } from "@/types/suite";
 
-const COPY = messages({
-  id: {
-    title: "Hapus suite",
-    deleteFailed: "Gagal menghapus suite. Coba lagi.",
-    archiveFailed: "Gagal mengarsipkan suite. Coba lagi.",
-    blocked: "Suite {name} berisi kasus yang sudah disetujui, jadi tidak bisa dihapus. Arsipkan saja supaya tidak lagi dipakai untuk pengukuran.",
-    confirm: "Hapus suite {name}? Tindakan ini tidak bisa dibatalkan.",
-    archiveInstead: "Arsipkan saja",
-    remove: "Hapus",
-  },
-  en: {
-    title: "Remove suite",
-    deleteFailed: "Could not delete the suite. Try again.",
-    archiveFailed: "Could not archive the suite. Try again.",
-    blocked: "Suite {name} contains cases that are already approved, so it cannot be deleted. Archive it instead so it is no longer used for measurement.",
-    confirm: "Remove suite {name}? This cannot be undone.",
-    archiveInstead: "Archive instead",
-    remove: "Remove",
-  },
-});
+const COPY = messages(both({
+  title: ["Hapus suite", "Remove suite"],
+  deleteFailed: ["Gagal menghapus suite. Coba lagi.", "Could not delete the suite. Try again."],
+  archiveFailed: ["Gagal mengarsipkan suite. Coba lagi.", "Could not archive the suite. Try again."],
+  blocked: ["Suite {name} berisi kasus yang sudah disetujui, jadi tidak bisa dihapus. Arsipkan saja supaya tidak lagi dipakai untuk pengukuran.", "Suite {name} contains cases that are already approved, so it cannot be deleted. Archive it instead so it is no longer used for measurement."],
+  confirm: ["Hapus suite {name}? Tindakan ini tidak bisa dibatalkan.", "Remove suite {name}? This cannot be undone."],
+  archiveInstead: ["Arsipkan saja", "Archive instead"],
+  remove: ["Hapus", "Remove"],
+}));
 
 type Props = {
   suite: Suite;

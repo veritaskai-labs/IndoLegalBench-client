@@ -3,48 +3,28 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, ConfirmDialog, FormField, openAsModal } from "@/components/ui";
 import { CHROME } from "@/lib/i18n/chrome";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import type { ReplaceReviewerBody, ReviewerOption } from "@/types/reviewAdmin";
 
-const COPY = messages({
-  id: {
-    confirmTitle: "Konfirmasi penggantian reviewer",
-    saving: "Menyimpan…",
-    confirm: "Ganti reviewer",
-    back: "Kembali",
-    replaceFailed: "Gagal mengganti reviewer. Coba lagi.",
-    previous: "Reviewer lama",
-    next: "Reviewer baru",
-    reason: "Alasan penggantian",
-    ignored: "Penilaian reviewer lama tidak dihitung setelah penggantian.",
-    title: "Ganti reviewer",
-    caseLine: "{code} · Ronde {round}",
-    choose: "Pilih reviewer",
-    loadingCandidates: "Memuat kandidat reviewer…",
-    noneEligible: "Tidak ada reviewer yang memenuhi syarat untuk ronde ini.",
-    reasonHint: "Alasan wajib diisi dan tercatat di log audit.",
-    review: "Tinjau penggantian",
-  },
-  en: {
-    confirmTitle: "Confirm reviewer replacement",
-    saving: "Saving…",
-    confirm: "Replace reviewer",
-    back: "Back",
-    replaceFailed: "Could not replace the reviewer. Try again.",
-    previous: "Previous reviewer",
-    next: "New reviewer",
-    reason: "Replacement reason",
-    ignored: "The previous reviewer's verdict no longer counts after the replacement.",
-    title: "Replace reviewer",
-    caseLine: "{code} · Round {round}",
-    choose: "Select a reviewer",
-    loadingCandidates: "Loading reviewer candidates…",
-    noneEligible: "No reviewer is eligible for this round.",
-    reasonHint: "A reason is required and is recorded in the audit log.",
-    review: "Review replacement",
-  },
-});
+const COPY = messages(both({
+  confirmTitle: ["Konfirmasi penggantian reviewer", "Confirm reviewer replacement"],
+  saving: ["Menyimpan…", "Saving…"],
+  confirm: ["Ganti reviewer", "Replace reviewer"],
+  back: ["Kembali", "Back"],
+  replaceFailed: ["Gagal mengganti reviewer. Coba lagi.", "Could not replace the reviewer. Try again."],
+  previous: ["Reviewer lama", "Previous reviewer"],
+  next: ["Reviewer baru", "New reviewer"],
+  reason: ["Alasan penggantian", "Replacement reason"],
+  ignored: ["Penilaian reviewer lama tidak dihitung setelah penggantian.", "The previous reviewer's verdict no longer counts after the replacement."],
+  title: ["Ganti reviewer", "Replace reviewer"],
+  caseLine: ["{code} · Ronde {round}", "{code} · Round {round}"],
+  choose: ["Pilih reviewer", "Select a reviewer"],
+  loadingCandidates: ["Memuat kandidat reviewer…", "Loading reviewer candidates…"],
+  noneEligible: ["Tidak ada reviewer yang memenuhi syarat untuk ronde ini.", "No reviewer is eligible for this round."],
+  reasonHint: ["Alasan wajib diisi dan tercatat di log audit.", "A reason is required and is recorded in the audit log."],
+  review: ["Tinjau penggantian", "Review replacement"],
+}));
 
 type Props = {
   caseCode: string;

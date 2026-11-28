@@ -1,15 +1,14 @@
 "use client";
 
 import { formatWib } from "@/lib/datetime/formatWib";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { verdictFormLabel } from "@/lib/reviews/reviewLabels";
 import type { VerdictView } from "@/types/review";
 
-const COPY = messages({
-  id: { noComment: "Tanpa komentar" },
-  en: { noComment: "No comment" },
-});
+const COPY = messages(both({
+  noComment: ["Tanpa komentar", "No comment"],
+}));
 
 /** Satu penilaian yang sudah dikirim: keputusan, waktu (WIB), dan komentar. Dipakai untuk penilaian sendiri dan peninjau lain.
  * commentInDrawer: teks komentar dibuka lewat tombol diskusi, tidak ditulis di sini. */

@@ -11,7 +11,7 @@ import { useNeedsReassignment } from "@/hooks/useNeedsReassignment";
 import { useReplaceReviewer } from "@/hooks/useReplaceReviewer";
 import { listCaseVersions } from "@/lib/cases/versionApi";
 import { isCaseCreator } from "@/lib/cases/versionCreator";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { activeAssignments, reviewerName } from "@/lib/reviews/reviewQueue";
 import { candidatesExcept } from "@/lib/reviews/reviewerCandidates";
@@ -33,40 +33,21 @@ type AuthorLookup = {
 
 const feedbackClass = "block rounded-control bg-surface p-3 text-sm";
 
-const COPY = messages({
-  id: {
-    title: "Review kasus",
-    intro: "Pantau kasus yang sedang direview dan tangani kasus yang kehilangan reviewer.",
-    tabsLabel: "Tampilan pemantauan",
-    queueTab: "Perlu penugasan ulang",
-    decisionsTab: "Dalam review",
-    loadingQueue: "Memuat penugasan…",
-    emptyQueueTitle: "Tidak ada kasus yang perlu penugasan ulang",
-    emptyQueueDescription: "Semua ronde review yang berjalan masih punya reviewer aktif.",
-    emptyReviewTitle: "Tidak ada kasus yang sedang direview",
-    emptyReviewDescription: "Kasus akan muncul di sini setelah Kontributor mengajukannya untuk review.",
-    usersFailed: "Daftar reviewer gagal dimuat, jadi pilihannya bisa kosong. Muat ulang halaman.",
-    authorFailed:
-      "Penulis kasus tidak bisa dicek, jadi ia mungkin ikut terdaftar. Server tetap menolak bila penulis yang dipilih.",
-    replaced: "Reviewer untuk {code} berhasil diganti dengan {name}.",
-  },
-  en: {
-    title: "Case review",
-    intro: "Monitor cases under review and handle cases that have lost a reviewer.",
-    tabsLabel: "Monitoring view",
-    queueTab: "Needs reassignment",
-    decisionsTab: "In review",
-    loadingQueue: "Loading assignments…",
-    emptyQueueTitle: "No cases need reassignment",
-    emptyQueueDescription: "Every open review round still has an active reviewer.",
-    emptyReviewTitle: "No cases are in review",
-    emptyReviewDescription: "Cases appear here after a Contributor submits them for review.",
-    usersFailed: "The reviewer list failed to load, so the choices may be empty. Reload the page.",
-    authorFailed:
-      "The case author could not be checked, so they may still be listed. The server still rejects the author if they are selected.",
-    replaced: "The reviewer for {code} was replaced with {name}.",
-  },
-});
+const COPY = messages(both({
+  title: ["Review kasus", "Case review"],
+  intro: ["Pantau kasus yang sedang direview dan tangani kasus yang kehilangan reviewer.", "Monitor cases under review and handle cases that have lost a reviewer."],
+  tabsLabel: ["Tampilan pemantauan", "Monitoring view"],
+  queueTab: ["Perlu penugasan ulang", "Needs reassignment"],
+  decisionsTab: ["Dalam review", "In review"],
+  loadingQueue: ["Memuat penugasan…", "Loading assignments…"],
+  emptyQueueTitle: ["Tidak ada kasus yang perlu penugasan ulang", "No cases need reassignment"],
+  emptyQueueDescription: ["Semua ronde review yang berjalan masih punya reviewer aktif.", "Every open review round still has an active reviewer."],
+  emptyReviewTitle: ["Tidak ada kasus yang sedang direview", "No cases are in review"],
+  emptyReviewDescription: ["Kasus akan muncul di sini setelah Kontributor mengajukannya untuk review.", "Cases appear here after a Contributor submits them for review."],
+  usersFailed: ["Daftar reviewer gagal dimuat, jadi pilihannya bisa kosong. Muat ulang halaman.", "The reviewer list failed to load, so the choices may be empty. Reload the page."],
+  authorFailed: ["Penulis kasus tidak bisa dicek, jadi ia mungkin ikut terdaftar. Server tetap menolak bila penulis yang dipilih.", "The case author could not be checked, so they may still be listed. The server still rejects the author if they are selected."],
+  replaced: ["Reviewer untuk {code} berhasil diganti dengan {name}.", "The reviewer for {code} was replaced with {name}."],
+}));
 
 type AdminCopy = (typeof COPY)["id"];
 

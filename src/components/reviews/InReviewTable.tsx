@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Badge, Button, DataTable, type Column } from "@/components/ui";
-import { fill, messages, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, type Locale } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { InReviewRow } from "@/lib/reviews/inReviewApi";
 import {
@@ -16,42 +16,23 @@ import type { ReviewerSlot } from "@/types/reviewAdmin";
 
 import styles from "./ReviewTables.module.css";
 
-const COPY = messages({
-  id: {
-    caption: "Kasus dalam review",
-    code: "Kode",
-    title: "Judul",
-    round: "Ronde",
-    roundNo: "Ronde {round}",
-    roundStatus: "Status ronde",
-    decision: "Keputusan",
-    roundDecisionPrefix: "Keputusan ronde · ",
-    notDecided: "Belum diputuskan",
-    reviewers: "Reviewer dan penilaian",
-    noReviewer: "Belum ada reviewer",
-    replace: "Ganti",
-    replaceReviewer: "Ganti {name}, reviewer untuk {code}",
-    viewComment: "Lihat komentar",
-    viewCommentOf: "Lihat komentar {name}",
-  },
-  en: {
-    caption: "Cases in review",
-    code: "Code",
-    title: "Title",
-    round: "Round",
-    roundNo: "Round {round}",
-    roundStatus: "Round status",
-    decision: "Decision",
-    roundDecisionPrefix: "Round decision · ",
-    notDecided: "Not yet decided",
-    reviewers: "Reviewer and verdict",
-    noReviewer: "No reviewer yet",
-    replace: "Replace",
-    replaceReviewer: "Replace {name}, reviewer for {code}",
-    viewComment: "View comment",
-    viewCommentOf: "View {name}'s comment",
-  },
-});
+const COPY = messages(both({
+  caption: ["Kasus dalam review", "Cases in review"],
+  code: ["Kode", "Code"],
+  title: ["Judul", "Title"],
+  round: ["Ronde", "Round"],
+  roundNo: ["Ronde {round}", "Round {round}"],
+  roundStatus: ["Status ronde", "Round status"],
+  decision: ["Keputusan", "Decision"],
+  roundDecisionPrefix: ["Keputusan ronde · ", "Round decision · "],
+  notDecided: ["Belum diputuskan", "Not yet decided"],
+  reviewers: ["Reviewer dan penilaian", "Reviewer and verdict"],
+  noReviewer: ["Belum ada reviewer", "No reviewer yet"],
+  replace: ["Ganti", "Replace"],
+  replaceReviewer: ["Ganti {name}, reviewer untuk {code}", "Replace {name}, reviewer for {code}"],
+  viewComment: ["Lihat komentar", "View comment"],
+  viewCommentOf: ["Lihat komentar {name}", "View {name}'s comment"],
+}));
 
 type Copy = (typeof COPY)["id"];
 

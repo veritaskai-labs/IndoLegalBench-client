@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { MOBILE_NAV_ID, SIDEBAR_ID, useMobileNav } from "@/components/layout/MobileNav";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { both, messages } from "@/lib/i18n/locale";
 import { isNavItemActive, navForRole, type NavGroup } from "@/lib/nav";
 import { ROLE_LABEL } from "@/types";
 
@@ -19,6 +20,14 @@ const fade = (hidden: boolean) => `transition-opacity ${SMOOTH} ${hidden ? "opac
 export const PEEK_AFTER_MS = 2000;
 
 const INTRO_SEEN_KEY = "ilb:sidebar-intro-seen";
+
+const COPY = messages(both({
+  main: ["Navigasi utama", "Main navigation"],
+  expand: ["Lebarkan menu", "Expand menu"],
+  minimize: ["Minimize menu", "Minimize menu"],
+  panel: ["Menu navigasi", "Navigation menu"],
+  closePanel: ["Tutup menu navigasi", "Close navigation menu"],
+}));
 
 function introDue(): boolean {
   try {
@@ -40,6 +49,7 @@ export function replaySidebarIntro() {
 export function Sidebar() {
   const auth = useAuth();
   const locale = useLocale();
+  const copy = useText(COPY);
   const pathname = usePathname();
   const menu = useMobileNav();
   const [onIcon, setOnIcon] = useState(false);
@@ -76,7 +86,7 @@ export function Sidebar() {
           links from the top bar. */}
       <aside
         id={SIDEBAR_ID}
-        aria-label="Navigasi utama"
+        aria-label={copy.main}
         onMouseLeave={() => {
           setOnIcon(false);
           setPeeking(false);
@@ -98,7 +108,7 @@ export function Sidebar() {
             }}
             aria-controls={SIDEBAR_ID}
             aria-expanded={expanded}
-            aria-label={expanded ? "Minimize menu" : "Lebarkan menu"}
+            aria-label={expanded ? copy.minimize : copy.expand}
             className="flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-control px-3 text-sm whitespace-nowrap text-muted hover:bg-surface hover:text-ink"
           >
             <Icon name="ciutkan" className={`transition-transform ${SMOOTH} ${expanded ? "" : "rotate-180"}`} />
@@ -110,7 +120,7 @@ export function Sidebar() {
       </aside>
 
       {menu.open && (
-        <MobilePanel onClose={menu.close}>
+        <MobilePanel onClose={menu.close} label={copy.panel} closeLabel={copy.closePanel}>
           {/* Below sm the top bar only shows initials, so the panel says who is signed in. */}
           <p className="mb-2 border-b border-line-soft px-3 pb-4 text-sm leading-tight">
             <span className="block font-medium text-ink">{auth.user.name}</span>
@@ -128,7 +138,12 @@ export function Sidebar() {
  * fires cancel. The dialog covers the screen; the backdrop is a real button, so no click
  * handler sits on a non-interactive element.
  */
-function MobilePanel({ onClose, children }: Readonly<{ onClose: () => void; children: React.ReactNode }>) {
+function MobilePanel({
+  onClose,
+  label,
+  closeLabel,
+  children,
+}: Readonly<{ onClose: () => void; label: string; closeLabel: string; children: React.ReactNode }>) {
   // Returning a cleanup means React never calls this ref with null (same as DiscussionDrawer).
   const attach = useCallback((node: HTMLDialogElement) => {
     const overflow = document.body.style.overflow;
@@ -144,7 +159,7 @@ function MobilePanel({ onClose, children }: Readonly<{ onClose: () => void; chil
     <dialog
       ref={attach}
       id={MOBILE_NAV_ID}
-      aria-label="Menu navigasi"
+      aria-label={label}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -153,7 +168,7 @@ function MobilePanel({ onClose, children }: Readonly<{ onClose: () => void; chil
     >
       <button
         type="button"
-        aria-label="Tutup menu navigasi"
+        aria-label={closeLabel}
         onClick={onClose}
         className="absolute inset-0 h-full w-full bg-slate-900/40"
       />

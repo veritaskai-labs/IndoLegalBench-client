@@ -2,31 +2,20 @@
 
 import Link from "next/link";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import type { AwaitingRevisionReview, VerdictDecision } from "@/types/review";
 import { DiscussionLauncher } from "./DiscussionLauncher";
 
-const COPY = messages({
-  id: {
-    emptyComments: "Belum ada komentar",
-    yourComment: "Komentar Anda",
-    otherComment: "Komentar peninjau lain",
-    listLabel: "Menunggu revisi penulis",
-    round: "Putaran {round}",
-    youApproved: "Anda setuju",
-    youRequestedRevision: "Anda meminta revisi",
-  },
-  en: {
-    emptyComments: "No comments yet",
-    yourComment: "Your comment",
-    otherComment: "Other reviewer's comment",
-    listLabel: "Awaiting author revision",
-    round: "Round {round}",
-    youApproved: "You approved",
-    youRequestedRevision: "You requested revision",
-  },
-});
+const COPY = messages(both({
+  emptyComments: ["Belum ada komentar", "No comments yet"],
+  yourComment: ["Komentar Anda", "Your comment"],
+  otherComment: ["Komentar peninjau lain", "Other reviewer's comment"],
+  listLabel: ["Menunggu revisi penulis", "Awaiting author revision"],
+  round: ["Putaran {round}", "Round {round}"],
+  youApproved: ["Anda setuju", "You approved"],
+  youRequestedRevision: ["Anda meminta revisi", "You requested revision"],
+}));
 
 const DECISION_CLASS: Record<VerdictDecision, string> = {
   approve: "bg-emerald-50 text-emerald-800",

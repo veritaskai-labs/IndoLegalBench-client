@@ -4,14 +4,14 @@
 import { usePolledResource } from "@/hooks/usePolledResource";
 import { ApiError } from "@/lib/apiClient";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { getProgress } from "@/lib/runs/runsApi";
 import type { MeasurementProgress } from "@/types/measurement";
 
-const COPY = messages({
-  id: { missing: "Sesi tidak ditemukan.", failed: "Gagal memuat progres pengukuran. Coba lagi." },
-  en: { missing: "Session not found.", failed: "Could not load the measurement progress. Try again." },
-});
+const COPY = messages(both({
+  missing: ["Sesi tidak ditemukan.", "Session not found."],
+  failed: ["Gagal memuat progres pengukuran. Coba lagi.", "Could not load the measurement progress. Try again."],
+}));
 
 /** AC6: diperbarui otomatis kira-kira tiap 5 detik, tanpa muat ulang halaman. */
 export const PROGRESS_POLL_MS = 5000;

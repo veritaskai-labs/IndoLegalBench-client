@@ -9,7 +9,8 @@ import { GlobalSearch } from "@/components/search/GlobalSearch";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/hooks/useAuth";
 import { LOGOUT_URL } from "@/lib/auth";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { both, messages } from "@/lib/i18n/locale";
 import { navForRole } from "@/lib/nav";
 import { canSearch } from "@/lib/search/searchResults";
 import { ROLE_LABEL } from "@/types";
@@ -29,12 +30,20 @@ function subscribeToScroll(onChange: () => void) {
 const isScrolled = () => window.scrollY > 0;
 const atTopOnServer = () => false;
 
+const NAV_COPY = messages(both({
+  openMenu: ["Buka menu", "Open menu"],
+  closeMenu: ["Tutup menu", "Close menu"],
+  expandMenu: ["Lebarkan menu", "Expand menu"],
+  collapseMenu: ["Minimize menu", "Collapse menu"],
+}));
+
 const ICON_BUTTON = "place-items-center rounded-control text-ink hover:bg-surface";
 const SMOOTH = "duration-200 ease-out motion-reduce:transition-none";
 
 export function TopBar() {
   const auth = useAuth();
   const locale = useLocale();
+  const nav = useText(NAV_COPY);
   const menu = useMobileNav();
   // SCRUM-347: at the very top the bar is full height; once the page scrolls it stays on top, compact.
   const scrolled = useSyncExternalStore(subscribeToScroll, isScrolled, atTopOnServer);
@@ -61,7 +70,7 @@ export function TopBar() {
                 onClick={menu.toggle}
                 aria-expanded={menu.open}
                 aria-controls={MOBILE_NAV_ID}
-                aria-label={menu.open ? "Tutup menu" : "Buka menu"}
+                aria-label={menu.open ? nav.closeMenu : nav.openMenu}
                 className={`-ml-2 grid h-11 w-11 md:hidden ${ICON_BUTTON}`}
               >
                 <Icon name="panel" size={18} />
@@ -71,7 +80,7 @@ export function TopBar() {
                 onClick={menu.toggleCollapsed}
                 aria-expanded={!menu.collapsed}
                 aria-controls={SIDEBAR_ID}
-                aria-label={menu.collapsed ? "Lebarkan menu" : "Minimize menu"}
+                aria-label={menu.collapsed ? nav.expandMenu : nav.collapseMenu}
                 className={`-ml-1 hidden h-9 w-9 md:grid ${ICON_BUTTON}`}
               >
                 <Icon name="panel" size={18} />

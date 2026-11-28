@@ -9,28 +9,18 @@ import { Tabs } from "@/components/ui";
 import { tabElementId, tabPanelId } from "@/components/ui/Tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 
 type RunsTab = "active" | "archived";
 
-const COPY = messages({
-  id: {
-    title: "Pengukuran otomatis",
-    description: "Sesi pengukuran otomatis, terbaru di atas. Sesi yang diarsipkan pindah ke tab Arsip, datanya tetap tersimpan.",
-    newRun: "Pengukuran Baru",
-    sessions: "Sesi",
-    archived: "Arsip",
-    list: "Daftar sesi",
-  },
-  en: {
-    title: "Automatic measurement",
-    description: "Automatic measurement sessions, newest first. Archived sessions move to the Archive tab, and their data stays stored.",
-    newRun: "New measurement",
-    sessions: "Sessions",
-    archived: "Archive",
-    list: "Session list",
-  },
-});
+const COPY = messages(both({
+  title: ["Pengukuran otomatis", "Automatic measurement"],
+  description: ["Sesi pengukuran otomatis, terbaru di atas. Sesi yang diarsipkan pindah ke tab Arsip, datanya tetap tersimpan.", "Automatic measurement sessions, newest first. Archived sessions move to the Archive tab, and their data stays stored."],
+  newRun: ["Pengukuran Baru", "New measurement"],
+  sessions: ["Sesi", "Sessions"],
+  archived: ["Arsip", "Archive"],
+  list: ["Daftar sesi", "Session list"],
+}));
 
 const TABS_PREFIX = "runs";
 

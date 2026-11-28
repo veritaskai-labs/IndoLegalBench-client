@@ -1,12 +1,11 @@
 "use client";
 
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 
-const COPY = messages({
-  id: { table: "Memuat data tabel…" },
-  en: { table: "Loading table data…" },
-});
+const COPY = messages(both({
+  table: ["Memuat data tabel…", "Loading table data…"],
+}));
 
 export interface LoadingSkeletonProps {
   variant?: "table" | "cards" | "lines";

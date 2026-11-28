@@ -3,27 +3,17 @@
 import { Badge } from "@/components/ui";
 import type { CompletenessState } from "@/hooks/useCaseCompleteness";
 import { CHROME } from "@/lib/i18n/chrome";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
-const COPY = messages({
-  id: {
-    region: "Kelengkapan kasus",
-    calculating: "Menghitung kelengkapan…",
-    failed: "Gagal memuat kelengkapan kasus.",
-    percent: "Kelengkapan {pct}%",
-    ready: "Siap diajukan review",
-    missing: "Belum lengkap:",
-  },
-  en: {
-    region: "Case completeness",
-    calculating: "Calculating completeness…",
-    failed: "Could not load the case completeness.",
-    percent: "Completeness {pct}%",
-    ready: "Ready for review",
-    missing: "Still missing:",
-  },
-});
+const COPY = messages(both({
+  region: ["Kelengkapan kasus", "Case completeness"],
+  calculating: ["Menghitung kelengkapan…", "Calculating completeness…"],
+  failed: ["Gagal memuat kelengkapan kasus.", "Could not load the case completeness."],
+  percent: ["Kelengkapan {pct}%", "Completeness {pct}%"],
+  ready: ["Siap diajukan review", "Ready for review"],
+  missing: ["Belum lengkap:", "Still missing:"],
+}));
 
 type Props = CompletenessState & {
   onRetry: () => void;

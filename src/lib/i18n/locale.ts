@@ -34,7 +34,37 @@ export function messages<T extends MessageTree>(copy: Record<Locale, T>): Record
   return copy;
 }
 
+/**
+ * One key, two sentences. The source lists each label once, so the two languages
+ * are not a copied block. `messages` still receives `{ id, en }` with one shape.
+ */
+export function both<const K extends string>(
+  fields: Record<K, readonly [string, string]>,
+): Record<Locale, Record<K, string>> {
+  const id = {} as Record<K, string>;
+  const en = {} as Record<K, string>;
+  for (const key of Object.keys(fields) as K[]) {
+    const [indonesian, english] = fields[key];
+    id[key] = indonesian;
+    en[key] = english;
+  }
+  return { id, en };
+}
+
 /** Replace `{name}` placeholders. Values are data, not translated again. */
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replaceAll(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+}
+
+const COUNT = {
+  id: new Intl.NumberFormat("id-ID"),
+  en: new Intl.NumberFormat("en-US"),
+} as const;
+
+/**
+ * A whole number in the active language: 1000 is "1.000" in Indonesian and "1,000" in English.
+ * SCRUM-356 owns the shared formatter. This stands in only until that code is on the branch.
+ */
+export function formatCount(value: number, locale: Locale = DEFAULT_LOCALE): string {
+  return COUNT[locale].format(value);
 }

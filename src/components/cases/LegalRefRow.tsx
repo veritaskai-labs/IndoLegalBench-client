@@ -24,51 +24,30 @@ import {
   type RefMode,
 } from "@/lib/cases/legalRefForm";
 import { CHROME } from "@/lib/i18n/chrome";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { CitationPreview } from "@/lib/cases/legalRefPreview";
 import { AddRowButton, RowGroup, SelectField, TextAreaField } from "./fields";
 import { LegalRefLinkFields } from "./LegalRefLinkFields";
 import type { ErrorLookup } from "./sections";
 
-const COPY = messages({
-  id: {
-    title: "Rujukan {number}",
-    removeRef: "Hapus rujukan {number}",
-    form: "Bentuk rujukan",
-    unstructured: "Tidak terstruktur",
-    freeText: "Teks bebas",
-    connector: "Penghubung peraturan {number}",
-    linkForm: "Bentuk peraturan {number}",
-    removeRegulation: "Hapus peraturan",
-    removeRegulationLabel: "Hapus peraturan {number}",
-    chain: "+ Rangkai peraturan",
-    previewLabel: "Pratinjau rujukan {number}",
-    preview: "Pratinjau: ",
-    switchTitle: "Ganti ke Teks Bebas?",
-    switchBody:
-      "Rujukan ini merangkai {count} peraturan. Kalau diganti ke Teks Bebas, rangkaian itu dihapus dan isinya perlu diketik ulang sebagai teks.",
-    switchConfirm: "Ganti ke Teks Bebas",
-  },
-  en: {
-    title: "Reference {number}",
-    removeRef: "Remove reference {number}",
-    form: "Reference form",
-    unstructured: "Unstructured",
-    freeText: "Free text",
-    connector: "Connector for regulation {number}",
-    linkForm: "Form of regulation {number}",
-    removeRegulation: "Remove regulation",
-    removeRegulationLabel: "Remove regulation {number}",
-    chain: "+ Chain a regulation",
-    previewLabel: "Reference {number} preview",
-    preview: "Preview: ",
-    switchTitle: "Switch to free text?",
-    switchBody:
-      "This reference chains {count} regulations. Switching to free text deletes that chain, and the contents have to be typed again.",
-    switchConfirm: "Switch to free text",
-  },
-});
+const COPY = messages(both({
+  title: ["Rujukan {number}", "Reference {number}"],
+  removeRef: ["Hapus rujukan {number}", "Remove reference {number}"],
+  form: ["Bentuk rujukan", "Reference form"],
+  unstructured: ["Tidak terstruktur", "Unstructured"],
+  freeText: ["Teks bebas", "Free text"],
+  connector: ["Penghubung peraturan {number}", "Connector for regulation {number}"],
+  linkForm: ["Bentuk peraturan {number}", "Form of regulation {number}"],
+  removeRegulation: ["Hapus peraturan", "Remove regulation"],
+  removeRegulationLabel: ["Hapus peraturan {number}", "Remove regulation {number}"],
+  chain: ["+ Rangkai peraturan", "+ Chain a regulation"],
+  previewLabel: ["Pratinjau rujukan {number}", "Reference {number} preview"],
+  preview: ["Pratinjau: ", "Preview: "],
+  switchTitle: ["Ganti ke Teks Bebas?", "Switch to free text?"],
+  switchBody: ["Rujukan ini merangkai {count} peraturan. Kalau diganti ke Teks Bebas, rangkaian itu dihapus dan isinya perlu diketik ulang sebagai teks.", "This reference chains {count} regulations. Switching to free text deletes that chain, and the contents have to be typed again."],
+  switchConfirm: ["Ganti ke Teks Bebas", "Switch to free text"],
+}));
 
 type Props = {
   index: number;

@@ -17,7 +17,7 @@ describe("SuiteCaseNav", () => {
     expect(screen.getByRole("link", { name: "Impor CSV" })).toHaveAttribute("href", "/cases/import");
   });
 
-  it("names the suite and case lists in English and leaves the import label", () => {
+  it("names the suite list, the case list, and the CSV import in English", () => {
     render(
       <LocaleProvider locale="en">
         <SuiteCaseNav current="/suites" />
@@ -25,7 +25,7 @@ describe("SuiteCaseNav", () => {
     );
     expect(screen.getByRole("link", { name: "Suite list" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Case list" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Impor CSV" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Import CSV" })).toBeInTheDocument();
   });
 
   // Positive / edge: only the current tab is marked.

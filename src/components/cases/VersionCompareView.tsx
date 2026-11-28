@@ -5,35 +5,22 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useVersionCompare } from "@/hooks/useVersionCompare";
 import { caseStatusLabel } from "@/lib/cases/caseStatus";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { VersionSummary } from "@/types/caseVersion";
 import { VersionCompareResult } from "./VersionCompareResult";
 
-const COPY = messages({
-  id: {
-    needTwo: "Perlu minimal dua versi untuk dibandingkan.",
-    region: "Bandingkan versi",
-    heading: "Bandingkan dua versi",
-    versionA: "Versi A",
-    versionB: "Versi B",
-    option: "Versi {number}",
-    compare: "Bandingkan",
-    same: "Pilih dua versi yang berbeda untuk dibandingkan.",
-    loading: "Membandingkan versi…",
-  },
-  en: {
-    needTwo: "At least two versions are needed to compare.",
-    region: "Compare versions",
-    heading: "Compare two versions",
-    versionA: "Version A",
-    versionB: "Version B",
-    option: "Version {number}",
-    compare: "Compare",
-    same: "Choose two different versions to compare.",
-    loading: "Comparing versions…",
-  },
-});
+const COPY = messages(both({
+  needTwo: ["Perlu minimal dua versi untuk dibandingkan.", "At least two versions are needed to compare."],
+  region: ["Bandingkan versi", "Compare versions"],
+  heading: ["Bandingkan dua versi", "Compare two versions"],
+  versionA: ["Versi A", "Version A"],
+  versionB: ["Versi B", "Version B"],
+  option: ["Versi {number}", "Version {number}"],
+  compare: ["Bandingkan", "Compare"],
+  same: ["Pilih dua versi yang berbeda untuk dibandingkan.", "Choose two different versions to compare."],
+  loading: ["Membandingkan versi…", "Comparing versions…"],
+}));
 
 const SAME_VERSION_HINT_ID = "compare-same-version-hint";
 

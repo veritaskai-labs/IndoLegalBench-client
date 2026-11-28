@@ -4,7 +4,7 @@ import { useId } from "react";
 import type { UseFormRegister } from "react-hook-form";
 import type { CaseFormValues } from "@/lib/cases/caseFormMapping";
 import { caseHelp, casePlaceholder } from "@/lib/cases/caseHelpText";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { CaseFieldPath } from "@/lib/cases/saveError";
 import type { SplitTag } from "@/types/case";
@@ -17,39 +17,21 @@ import {
 } from "./fields";
 import { SplitTagBadge } from "./SplitTagBadge";
 
-const COPY = messages({
-  id: {
-    identity: "Identitas",
-    caseCode: "ID kasus",
-    category: "Kategori",
-    title: "Judul",
-    question: "Pertanyaan",
-    criteria: "Kriteria jawaban",
-    mustContain: "Wajib ada",
-    mustNotContain: "Tidak boleh ada",
-    conclusion: "Kesimpulan yang diharapkan",
-    tagTitle: "Tag dev/test",
-    devHint: "Data pengembangan: boleh dipakai saat menyusun dan menyetel produk.",
-    testHint: "Data pengujian akhir: disimpan terpisah, hanya dipakai untuk mengukur hasil.",
-    locked:
-      "Tag dikunci setelah kasus disetujui. Hanya Admin yang bisa mengubahnya lewat tombol \"Ubah tag\".",
-  },
-  en: {
-    identity: "Identity",
-    caseCode: "Case ID",
-    category: "Category",
-    title: "Title",
-    question: "Question",
-    criteria: "Answer criteria",
-    mustContain: "Must include",
-    mustNotContain: "Must not include",
-    conclusion: "Expected conclusion",
-    tagTitle: "Dev/test tag",
-    devHint: "Development data: may be used while building and tuning the product.",
-    testHint: "Final test data: kept separate and used only to measure results.",
-    locked: "The tag is locked after the case is approved. Only an admin can change it with the \"Change tag\" button.",
-  },
-});
+const COPY = messages(both({
+  identity: ["Identitas", "Identity"],
+  caseCode: ["ID kasus", "Case ID"],
+  category: ["Kategori", "Category"],
+  title: ["Judul", "Title"],
+  question: ["Pertanyaan", "Question"],
+  criteria: ["Kriteria jawaban", "Answer criteria"],
+  mustContain: ["Wajib ada", "Must include"],
+  mustNotContain: ["Tidak boleh ada", "Must not include"],
+  conclusion: ["Kesimpulan yang diharapkan", "Expected conclusion"],
+  tagTitle: ["Tag dev/test", "Dev/test tag"],
+  devHint: ["Data pengembangan: boleh dipakai saat menyusun dan menyetel produk.", "Development data: may be used while building and tuning the product."],
+  testHint: ["Data pengujian akhir: disimpan terpisah, hanya dipakai untuk mengukur hasil.", "Final test data: kept separate and used only to measure results."],
+  locked: ["Tag dikunci setelah kasus disetujui. Hanya Admin yang bisa mengubahnya lewat tombol \"Ubah tag\".", "The tag is locked after the case is approved. Only an admin can change it with the \"Change tag\" button."],
+}));
 
 /** Pesan error untuk satu path form, atau undefined bila tidak ada. */
 export type ErrorLookup = (path: CaseFieldPath) => string | undefined;

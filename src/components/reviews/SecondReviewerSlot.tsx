@@ -3,14 +3,13 @@
 import { ErrorState } from "@/components/ui";
 import { LoadingState } from "@/components/ui/LoadingState";
 import type { useCaseReview } from "@/hooks/useCaseReview";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { SecondReviewerPanel } from "./SecondReviewerPanel";
 
-const COPY = messages({
-  id: { loading: "Memuat peninjau kedua…" },
-  en: { loading: "Loading the second reviewer…" },
-});
+const COPY = messages(both({
+  loading: ["Memuat peninjau kedua…", "Loading the second reviewer…"],
+}));
 
 type Props = {
   caseReview: ReturnType<typeof useCaseReview>;

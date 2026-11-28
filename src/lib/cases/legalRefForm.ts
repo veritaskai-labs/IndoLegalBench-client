@@ -10,7 +10,7 @@
 // memutuskan isian mana yang sah.
 
 import type { components } from "@/lib/generated/api";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 
 export type LinkForm = components["schemas"]["LegalRefLinkWrite"]["form"];
 export type LinkConnector = components["schemas"]["LegalRefLinkWrite"]["connector"];
@@ -51,20 +51,12 @@ const FORM_FIELDS: Record<LinkForm, readonly LinkExtraField[]> = {
 
 const EXTRA_FIELDS: readonly LinkExtraField[] = ["pasal", "angka", "ayat", "huruf"];
 
-const FORM_OPTION_COPY = messages({
-  id: {
-    nameOnly: "Nama Peraturan saja",
-    pasal: "Pasal",
-    pasalAngka: "Pasal + Angka",
-    freeText: "Teks Bebas",
-  },
-  en: {
-    nameOnly: "Regulation name only",
-    pasal: "Pasal",
-    pasalAngka: "Pasal + Angka",
-    freeText: "Free text",
-  },
-});
+const FORM_OPTION_COPY = messages(both({
+  nameOnly: ["Nama Peraturan saja", "Regulation name only"],
+  pasal: ["Pasal", "Pasal"],
+  pasalAngka: ["Pasal + Angka", "Pasal + Angka"],
+  freeText: ["Teks Bebas", "Free text"],
+}));
 
 export function linkFormOptions(
   locale: Locale = DEFAULT_LOCALE,

@@ -2,7 +2,7 @@
 
 import { CaseSectionList } from "@/components/cases/CaseSectionList";
 import { SplitTagBadge } from "@/components/cases/SplitTagBadge";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { reviewCopyToSections } from "@/lib/reviews/reviewCaseSections";
 import type { ReviewCopy } from "@/types/review";
@@ -10,10 +10,10 @@ import type { ReviewCopy } from "@/types/review";
 /** Kode kasus, pertanyaan, dan tag ada di kepala halaman, jadi tidak diulang di daftar bagian. */
 const HEADER_SECTIONS: readonly string[] = ["case_code", "identity.question", "split_tag"];
 
-const COPY = messages({
-  id: { article: "Isi kasus", version: "Versi {version}" },
-  en: { article: "Case content", version: "Version {version}" },
-});
+const COPY = messages(both({
+  article: ["Isi kasus", "Case content"],
+  version: ["Versi {version}", "Version {version}"],
+}));
 
 /**
  * Isi kasus yang ditinjau, hanya baca. Tag dev/test tampil sebagai informasi. Tidak ada kolom isian

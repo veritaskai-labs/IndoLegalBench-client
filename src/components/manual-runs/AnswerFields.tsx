@@ -3,29 +3,18 @@
 import { useId, useState } from "react";
 import { MarkdownAnswer } from "@/components/runs/MarkdownAnswer";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import type { AnswerDraft, DraftErrors } from "@/lib/runs/manualAnswerRules";
 
-const COPY = messages({
-  id: {
-    note: "Catatan penolakan Percobaan {n}",
-    answer: "Jawaban Percobaan {n}",
-    write: "Tulis",
-    preview: "Pratinjau",
-    emptyPreview: "Belum ada isi untuk dipratinjau.",
-    refused: "Platform menolak menjawab",
-    obtained: "Tanggal dan jam jawaban diperoleh (WIB)",
-  },
-  en: {
-    note: "Refusal note for attempt {n}",
-    answer: "Answer for attempt {n}",
-    write: "Write",
-    preview: "Preview",
-    emptyPreview: "Nothing to preview yet.",
-    refused: "Platform refused to answer",
-    obtained: "Date and time the answer was obtained (WIB)",
-  },
-});
+const COPY = messages(both({
+  note: ["Catatan penolakan Percobaan {n}", "Refusal note for attempt {n}"],
+  answer: ["Jawaban Percobaan {n}", "Answer for attempt {n}"],
+  write: ["Tulis", "Write"],
+  preview: ["Pratinjau", "Preview"],
+  emptyPreview: ["Belum ada isi untuk dipratinjau.", "Nothing to preview yet."],
+  refused: ["Platform menolak menjawab", "Platform refused to answer"],
+  obtained: ["Tanggal dan jam jawaban diperoleh (WIB)", "Date and time the answer was obtained (WIB)"],
+}));
 
 type View = "write" | "preview";
 

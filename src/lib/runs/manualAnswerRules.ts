@@ -1,6 +1,6 @@
 import { isoToWibInput, nowWibInput, wibInputToIso } from "@/lib/datetime/wibInput";
 import type { Role } from "@/lib/auth";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ManualAnswerSaveRequest, ManualAttemptSlot, SessionStatus } from "@/types/measurement";
 
 /** Isian satu kotak jawaban. Waktu disimpan sebagai nilai kolom tanggal-jam dalam WIB. */
@@ -13,18 +13,11 @@ export type AnswerDraft = {
 
 export type DraftErrors = Partial<Record<"answer" | "note" | "obtainedAt", string>>;
 
-const DRAFT_MESSAGES = messages({
-  id: {
-    answer: 'Jawaban tidak boleh kosong. Tempel jawaban platform, atau pilih "Platform menolak menjawab".',
-    note: "Catatan wajib diisi bila platform menolak menjawab.",
-    obtainedAt: "Tanggal dan jam jawaban diperoleh tidak valid.",
-  },
-  en: {
-    answer: 'The answer cannot be empty. Paste the platform answer, or choose "Platform refused to answer".',
-    note: "A note is required when the platform refused to answer.",
-    obtainedAt: "The date and time the answer was obtained are not valid.",
-  },
-});
+const DRAFT_MESSAGES = messages(both({
+  answer: ['Jawaban tidak boleh kosong. Tempel jawaban platform, atau pilih "Platform menolak menjawab".', 'The answer cannot be empty. Paste the platform answer, or choose "Platform refused to answer".'],
+  note: ["Catatan wajib diisi bila platform menolak menjawab.", "A note is required when the platform refused to answer."],
+  obtainedAt: ["Tanggal dan jam jawaban diperoleh tidak valid.", "The date and time the answer was obtained are not valid."],
+}));
 
 export const ANSWER_EMPTY_MESSAGE = DRAFT_MESSAGES.id.answer;
 export const NOTE_REQUIRED_MESSAGE = DRAFT_MESSAGES.id.note;

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useAttemptCalls } from "@/hooks/useAttemptCalls";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import {
   callErrorText,
   callResultText,
@@ -23,34 +23,19 @@ import {
 } from "@/lib/runs/sessionErrors";
 import type { AttemptCalls } from "@/types/measurement";
 
-const COPY = messages({
-  id: {
-    region: "Ringkasan kegagalan",
-    hide: "Sembunyikan detail teknis",
-    show: "Lihat detail teknis",
-    repetition: "Pengulangan ke-{n}",
-    model: "Model {version}",
-    hideProvider: "Tutup respons penyedia",
-    showProvider: "Lihat respons penyedia",
-    missingApi: "Pesan asli dari penyedia belum dikirim oleh API, jadi yang tampil baru panggilan mana yang gagal.",
-    provider: "Respons penyedia",
-    heading: "{code} · Pengulangan ke-{n}",
-    loading: "Memuat detail teknis…",
-  },
-  en: {
-    region: "Failure summary",
-    hide: "Hide technical detail",
-    show: "View technical detail",
-    repetition: "Repetition {n}",
-    model: "Model {version}",
-    hideProvider: "Close provider response",
-    showProvider: "View provider response",
-    missingApi: "The API has not sent the provider's original message yet, so only which call failed is shown.",
-    provider: "Provider response",
-    heading: "{code} · Repetition {n}",
-    loading: "Loading technical detail…",
-  },
-});
+const COPY = messages(both({
+  region: ["Ringkasan kegagalan", "Failure summary"],
+  hide: ["Sembunyikan detail teknis", "Hide technical detail"],
+  show: ["Lihat detail teknis", "View technical detail"],
+  repetition: ["Pengulangan ke-{n}", "Repetition {n}"],
+  model: ["Model {version}", "Model {version}"],
+  hideProvider: ["Tutup respons penyedia", "Close provider response"],
+  showProvider: ["Lihat respons penyedia", "View provider response"],
+  missingApi: ["Pesan asli dari penyedia belum dikirim oleh API, jadi yang tampil baru panggilan mana yang gagal.", "The API has not sent the provider's original message yet, so only which call failed is shown."],
+  provider: ["Respons penyedia", "Provider response"],
+  heading: ["{code} · Pengulangan ke-{n}", "{code} · Repetition {n}"],
+  loading: ["Memuat detail teknis…", "Loading technical detail…"],
+}));
 
 /**
  * Ringkasan kegagalan satu sesi dengan tombol detail teknis (PBI-12 AC4).

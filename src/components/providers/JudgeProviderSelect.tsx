@@ -6,7 +6,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { useAuth } from "@/hooks/useAuth";
 import { useJudgeOptions, type JudgeOptionsApi } from "@/hooks/useJudgeOptions";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { isUnavailableJudge } from "@/lib/providers/judgeChoice";
 
 type Props = {
@@ -19,32 +19,18 @@ type Props = {
 
 const BOX = "h-9 w-full rounded-control border border-line bg-paper px-3 text-sm text-ink";
 
-const COPY = messages({
-  id: {
-    label: "Penilai LLM (LLM judge)",
-    cost: "Biayanya memotong anggaran bulanan produk ini di halaman Produk AI.",
-    loadFailed: "Gagal memuat penilai LLM.",
-    loading: "Memuat penilai LLM…",
-    emptyLead: "Belum ada penilai LLM yang aktif.",
-    emptyAdminBefore: "Tambahkan di",
-    emptyAdminLink: "halaman Produk AI",
-    emptyAdminAfter: ".",
-    emptyOther: "Minta Admin menambahkannya di halaman Produk AI.",
-    placeholder: "Pilih penilai LLM",
-  },
-  en: {
-    label: "LLM judge",
-    cost: "Its cost comes out of this product's monthly budget on the AI products page.",
-    loadFailed: "Could not load LLM judges.",
-    loading: "Loading LLM judges…",
-    emptyLead: "No active LLM judge yet.",
-    emptyAdminBefore: "Add one on the",
-    emptyAdminLink: "AI products page",
-    emptyAdminAfter: ".",
-    emptyOther: "Ask an Admin to add one on the AI products page.",
-    placeholder: "Choose an LLM judge",
-  },
-});
+const COPY = messages(both({
+  label: ["Penilai LLM (LLM judge)", "LLM judge"],
+  cost: ["Biayanya memotong anggaran bulanan produk ini di halaman Produk AI.", "Its cost comes out of this product's monthly budget on the AI products page."],
+  loadFailed: ["Gagal memuat penilai LLM.", "Could not load LLM judges."],
+  loading: ["Memuat penilai LLM…", "Loading LLM judges…"],
+  emptyLead: ["Belum ada penilai LLM yang aktif.", "No active LLM judge yet."],
+  emptyAdminBefore: ["Tambahkan di", "Add one on the"],
+  emptyAdminLink: ["halaman Produk AI", "AI products page"],
+  emptyAdminAfter: [".", "."],
+  emptyOther: ["Minta Admin menambahkannya di halaman Produk AI.", "Ask an Admin to add one on the AI products page."],
+  placeholder: ["Pilih penilai LLM", "Choose an LLM judge"],
+}));
 
 /**
  * Pemilih penilai LLM (LLM judge) dari produk otomatis yang aktif di halaman Produk AI (PBI-14 AC1).

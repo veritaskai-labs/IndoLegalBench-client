@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ApiError } from "@/lib/apiClient";
 import { formatWib } from "@/lib/datetime/formatWib";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { canAcceptAsIs, canClearAcceptAsIs } from "@/lib/runs/sessionAccept";
 import { canCancel, canPause, canResume, canRetry, controlErrorMessage, failedCases } from "@/lib/runs/sessionControl";
 import { pauseSession, resumeSession } from "@/lib/runs/sessionControlApi";
@@ -37,48 +37,26 @@ type ControlState = Pick<
 
 type OpenDialog = "accept" | "clear" | "cancel" | "confirm-resume" | "retry" | null;
 
-const COPY = messages({
-  id: {
-    pause: "Jeda",
-    resume: "Lanjutkan",
-    cancel: "Batalkan",
-    retry: "Coba ulang yang gagal",
-    accept: "Terima apa adanya",
-    paused: "Sesi “{label}” dijeda",
-    resumed: "Sesi “{label}” dilanjutkan",
-    accepted: "Sesi “{label}” diterima apa adanya",
-    cleared: "Tanda terima apa adanya pada “{label}” dihapus",
-    cancelled: "Sesi “{label}” dibatalkan",
-    retried: "Percobaan yang gagal pada “{label}” dicoba ulang",
-    versionChanged: "Versi model produk berubah setelah sesi dilanjutkan, jadi sesi dihentikan dan tidak bisa dilanjutkan lagi.",
-    newSession: "Buat sesi baru",
-    longPause: "Dilanjutkan setelah jeda panjang: jeda sesi ini melebihi batas hari yang ditetapkan.",
-    unverified: "Versi model belum terverifikasi saat sesi dilanjutkan.",
-    acceptedRegion: "Diterima apa adanya",
-    acceptedTitle: "Diterima apa adanya",
-    removeMark: "Hapus tanda",
-  },
-  en: {
-    pause: "Pause",
-    resume: "Resume",
-    cancel: "Cancel",
-    retry: "Retry failed calls",
-    accept: "Accept as-is",
-    paused: "Session “{label}” paused",
-    resumed: "Session “{label}” resumed",
-    accepted: "Session “{label}” accepted as-is",
-    cleared: "The accepted-as-is mark on “{label}” was removed",
-    cancelled: "Session “{label}” cancelled",
-    retried: "Failed attempts on “{label}” were retried",
-    versionChanged: "The product's model version changed after the session was resumed, so the session was stopped and cannot be resumed again.",
-    newSession: "Create a new session",
-    longPause: "Resumed after a long pause: this session's pause exceeded the set number of days.",
-    unverified: "The model version was not verified when the session was resumed.",
-    acceptedRegion: "Accepted as-is",
-    acceptedTitle: "Accepted as-is",
-    removeMark: "Remove mark",
-  },
-});
+const COPY = messages(both({
+  pause: ["Jeda", "Pause"],
+  resume: ["Lanjutkan", "Resume"],
+  cancel: ["Batalkan", "Cancel"],
+  retry: ["Coba ulang yang gagal", "Retry failed calls"],
+  accept: ["Terima apa adanya", "Accept as-is"],
+  paused: ["Sesi “{label}” dijeda", "Session “{label}” paused"],
+  resumed: ["Sesi “{label}” dilanjutkan", "Session “{label}” resumed"],
+  accepted: ["Sesi “{label}” diterima apa adanya", "Session “{label}” accepted as-is"],
+  cleared: ["Tanda terima apa adanya pada “{label}” dihapus", "The accepted-as-is mark on “{label}” was removed"],
+  cancelled: ["Sesi “{label}” dibatalkan", "Session “{label}” cancelled"],
+  retried: ["Percobaan yang gagal pada “{label}” dicoba ulang", "Failed attempts on “{label}” were retried"],
+  versionChanged: ["Versi model produk berubah setelah sesi dilanjutkan, jadi sesi dihentikan dan tidak bisa dilanjutkan lagi.", "The product's model version changed after the session was resumed, so the session was stopped and cannot be resumed again."],
+  newSession: ["Buat sesi baru", "Create a new session"],
+  longPause: ["Dilanjutkan setelah jeda panjang: jeda sesi ini melebihi batas hari yang ditetapkan.", "Resumed after a long pause: this session's pause exceeded the set number of days."],
+  unverified: ["Versi model belum terverifikasi saat sesi dilanjutkan.", "The model version was not verified when the session was resumed."],
+  acceptedRegion: ["Diterima apa adanya", "Accepted as-is"],
+  acceptedTitle: ["Diterima apa adanya", "Accepted as-is"],
+  removeMark: ["Hapus tanda", "Remove mark"],
+}));
 
 /**
  * Kontrol sesi di halaman detail (PBI-12, SCRUM-220): Coba ulang yang gagal (AC3), Jeda, Batalkan,

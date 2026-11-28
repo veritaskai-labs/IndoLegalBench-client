@@ -13,28 +13,18 @@ import { createCase } from "@/lib/cases/caseApi";
 import type { CaseWritePayload } from "@/lib/cases/caseFormMapping";
 import { caseEditPath } from "@/lib/cases/casePaths";
 import { mapSaveError, type FieldSaveError } from "@/lib/cases/saveError";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { decodeRouteParam } from "@/lib/routeParams";
 
-const COPY = messages({
-  id: {
-    crumb: "Suite dan kasus",
-    heading: "Kasus baru",
-    back: "Kembali ke suite",
-    leave: "Ada perubahan yang belum disimpan. Tinggalkan halaman ini?",
-    saved: "Kasus tersimpan sebagai draf",
-    hint: "Indikator kelengkapan muncul setelah draf pertama disimpan.",
-  },
-  en: {
-    crumb: "Suites and cases",
-    heading: "New case",
-    back: "Back to the suite",
-    leave: "There are unsaved changes. Leave this page?",
-    saved: "Case saved as a draft",
-    hint: "The completeness indicator appears after the first draft is saved.",
-  },
-});
+const COPY = messages(both({
+  crumb: ["Suite dan kasus", "Suites and cases"],
+  heading: ["Kasus baru", "New case"],
+  back: ["Kembali ke suite", "Back to the suite"],
+  leave: ["Ada perubahan yang belum disimpan. Tinggalkan halaman ini?", "There are unsaved changes. Leave this page?"],
+  saved: ["Kasus tersimpan sebagai draf", "Case saved as a draft"],
+  hint: ["Indikator kelengkapan muncul setelah draf pertama disimpan.", "The completeness indicator appears after the first draft is saved."],
+}));
 
 export default function NewCasePage() {
   const copy = useText(COPY);

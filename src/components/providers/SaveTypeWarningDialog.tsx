@@ -4,26 +4,17 @@ import { useEffect, useRef } from "react";
 
 import { CHROME } from "@/lib/i18n/chrome";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 
 import type { MeasurementType } from "./MeasurementTypeField";
 
-const COPY = messages({
-  id: {
-    titleAutomatic: "Simpan sebagai produk Otomatis?",
-    titleManual: "Simpan sebagai produk Manual?",
-    body: "Jenis pengukuran tidak bisa diubah lagi setelah produk punya riwayat pengukuran. Uji koneksi tidak dihitung.",
-    switching: "Isian jenis sebelumnya akan hilang setelah disimpan.",
-    confirm: "Ya, simpan",
-  },
-  en: {
-    titleAutomatic: "Save as an Automatic product?",
-    titleManual: "Save as a Manual product?",
-    body: "The measurement type cannot be changed after the product has measurement history. A connection test does not count.",
-    switching: "The values from the previous type will be lost once this is saved.",
-    confirm: "Yes, save",
-  },
-});
+const COPY = messages(both({
+  titleAutomatic: ["Simpan sebagai produk Otomatis?", "Save as an Automatic product?"],
+  titleManual: ["Simpan sebagai produk Manual?", "Save as a Manual product?"],
+  body: ["Jenis pengukuran tidak bisa diubah lagi setelah produk punya riwayat pengukuran. Uji koneksi tidak dihitung.", "The measurement type cannot be changed after the product has measurement history. A connection test does not count."],
+  switching: ["Isian jenis sebelumnya akan hilang setelah disimpan.", "The values from the previous type will be lost once this is saved."],
+  confirm: ["Ya, simpan", "Yes, save"],
+}));
 
 /** AC3: peringatan sebelum produk baru pertama kali tersimpan. */
 export function SaveTypeWarningDialog({

@@ -4,31 +4,18 @@ import { useId, useState } from "react";
 import { isDevToTest, splitTagErrorMessage, splitTagLabel } from "@/lib/cases/splitTag";
 import { changeSplitTag } from "@/lib/cases/splitTagApi";
 import { CHROME } from "@/lib/i18n/chrome";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { CaseRead, SplitTag } from "@/types/case";
 
-const COPY = messages({
-  id: {
-    title: "Ubah tag {code}",
-    intro:
-      "Kasus ini sudah disetujui, jadi tagnya hanya bisa diubah Admin. Perubahan tercatat di log audit.",
-    legend: "Tag baru",
-    warning:
-      "Kasus ini sudah pernah dipakai sebagai dev set, jadi developer AI mungkin sudah melihatnya. Memindahkannya ke test bisa membuat skor resmi kurang objektif. Kasus akan ditandai \"pernah dev set\" selamanya.",
-    confirm: "Saya paham dan tetap ingin memindahkan kasus ini ke test.",
-    save: "Simpan tag",
-  },
-  en: {
-    title: "Change tag {code}",
-    intro: "This case is approved, so only an admin can change its tag. The change is written to the audit log.",
-    legend: "New tag",
-    warning:
-      "This case has already been used as a dev set, so an AI developer may have seen it. Moving it to test can make the official score less objective. The case will be marked \"former dev set\" forever.",
-    confirm: "I understand and still want to move this case to test.",
-    save: "Save tag",
-  },
-});
+const COPY = messages(both({
+  title: ["Ubah tag {code}", "Change tag {code}"],
+  intro: ["Kasus ini sudah disetujui, jadi tagnya hanya bisa diubah Admin. Perubahan tercatat di log audit.", "This case is approved, so only an admin can change its tag. The change is written to the audit log."],
+  legend: ["Tag baru", "New tag"],
+  warning: ["Kasus ini sudah pernah dipakai sebagai dev set, jadi developer AI mungkin sudah melihatnya. Memindahkannya ke test bisa membuat skor resmi kurang objektif. Kasus akan ditandai \"pernah dev set\" selamanya.", "This case has already been used as a dev set, so an AI developer may have seen it. Moving it to test can make the official score less objective. The case will be marked \"former dev set\" forever."],
+  confirm: ["Saya paham dan tetap ingin memindahkan kasus ini ke test.", "I understand and still want to move this case to test."],
+  save: ["Simpan tag", "Save tag"],
+}));
 
 type Props = {
   caseId: string;

@@ -9,21 +9,14 @@ import {
   mapSubmitError,
   submitBlockers,
 } from "@/lib/cases/submitErrors";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 
-const COPY = messages({
-  id: {
-    saveFirst: "Simpan perubahan dulu sebelum mengajukan.",
-    pending: "Mengajukan…",
-    submit: "Ajukan review",
-  },
-  en: {
-    saveFirst: "Save your changes before submitting.",
-    pending: "Submitting…",
-    submit: "Submit for review",
-  },
-});
+const COPY = messages(both({
+  saveFirst: ["Simpan perubahan dulu sebelum mengajukan.", "Save your changes before submitting."],
+  pending: ["Mengajukan…", "Submitting…"],
+  submit: ["Ajukan review", "Submit for review"],
+}));
 
 type Props = {
   caseId: string;

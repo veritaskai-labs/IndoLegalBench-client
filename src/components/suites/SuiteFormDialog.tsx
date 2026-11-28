@@ -4,32 +4,20 @@ import { useState } from "react";
 import { Button, FormField, Input } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/apiClient";
 import { CHROME } from "@/lib/i18n/chrome";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import type { Suite } from "@/types/suite";
 
-const COPY = messages({
-  id: {
-    edit: "Ubah suite",
-    create: "Buat suite",
-    nameRequired: "Nama wajib diisi.",
-    nameTaken: "Nama suite sudah dipakai. Pilih nama lain.",
-    saveFailed: "Gagal menyimpan suite. Coba lagi.",
-    name: "Nama",
-    description: "Deskripsi",
-    save: "Simpan",
-  },
-  en: {
-    edit: "Edit suite",
-    create: "Create suite",
-    nameRequired: "Name is required.",
-    nameTaken: "That suite name is already used. Choose another.",
-    saveFailed: "Could not save the suite. Try again.",
-    name: "Name",
-    description: "Description",
-    save: "Save",
-  },
-});
+const COPY = messages(both({
+  edit: ["Ubah suite", "Edit suite"],
+  create: ["Buat suite", "Create suite"],
+  nameRequired: ["Nama wajib diisi.", "Name is required."],
+  nameTaken: ["Nama suite sudah dipakai. Pilih nama lain.", "That suite name is already used. Choose another."],
+  saveFailed: ["Gagal menyimpan suite. Coba lagi.", "Could not save the suite. Try again."],
+  name: ["Nama", "Name"],
+  description: ["Deskripsi", "Description"],
+  save: ["Simpan", "Save"],
+}));
 
 type Props = {
   /** Tanpa suite berarti buat baru, dengan suite berarti ubah */

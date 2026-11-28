@@ -6,68 +6,37 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { fill, messages } from "@/lib/i18n/locale";
+import { both, fill, formatCount, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { discussionError, getDiscussion, sendReply, type CommentReply } from "@/lib/reviews/discussionApi";
 
-const COPY = messages({
-  id: {
-    loading: "Memuat diskusi…",
-    region: "Percakapan review",
-    title: "Diskusi komentar peninjau",
-    back: "Kembali ke dashboard",
-    round: "Putaran {round}",
-    refresh: "Perbarui diskusi",
-    intro: "Percakapan antara penulis dan peninjau terkait. Admin dapat membaca diskusi.",
-    initialNote: "Catatan awal peninjau",
-    conversation: "Percakapan",
-    oneReply: "{count} balasan",
-    replyCount: "{count} balasan",
-    repliesLabel: "Balasan diskusi",
-    noReplies: "Belum ada balasan.",
-    start: "Mulai dengan pertanyaan atau tanggapan atas catatan di atas.",
-    sent: "Balasan terkirim.",
-    opensAfter: "Diskusi dibuka setelah kedua penilaian selesai.",
-    onlyParties: "Hanya penulis kasus dan pemilik komentar yang dapat membalas.",
-    yourReply: "Balasan Anda",
-    limit: " / 5.000",
-    placeholder: "Tanyakan bagian yang perlu diperjelas atau tulis tanggapan Anda…",
-    hint: "Maksimal 5.000 karakter. Lawan bicara akan menerima notifikasi.",
-    sending: "Mengirim balasan…",
-    send: "Kirim balasan",
-    reviewerRole: "Peninjau",
-    authorRole: "Penulis",
-    youSuffix: " · Anda",
-  },
-  en: {
-    loading: "Loading discussion…",
-    region: "Review conversation",
-    title: "Reviewer comment discussion",
-    back: "Back to dashboard",
-    round: "Round {round}",
-    refresh: "Refresh discussion",
-    intro: "A conversation between the author and the reviewer involved. Admins can read the discussion.",
-    initialNote: "Initial reviewer note",
-    conversation: "Conversation",
-    oneReply: "{count} reply",
-    replyCount: "{count} replies",
-    repliesLabel: "Discussion replies",
-    noReplies: "No replies yet.",
-    start: "Start with a question or a response to the note above.",
-    sent: "Reply sent.",
-    opensAfter: "The discussion opens after both verdicts are in.",
-    onlyParties: "Only the case author and the comment's owner can reply.",
-    yourReply: "Your reply",
-    limit: " / 5,000",
-    placeholder: "Ask about a part that needs clarifying, or write your response…",
-    hint: "Maximum 5,000 characters. The other party will be notified.",
-    sending: "Sending reply…",
-    send: "Send reply",
-    reviewerRole: "Reviewer",
-    authorRole: "Author",
-    youSuffix: " · You",
-  },
-});
+const COPY = messages(both({
+  loading: ["Memuat diskusi…", "Loading discussion…"],
+  region: ["Percakapan review", "Review conversation"],
+  title: ["Diskusi komentar peninjau", "Reviewer comment discussion"],
+  back: ["Kembali ke dashboard", "Back to dashboard"],
+  round: ["Putaran {round}", "Round {round}"],
+  refresh: ["Perbarui diskusi", "Refresh discussion"],
+  intro: ["Percakapan antara penulis dan peninjau terkait. Admin dapat membaca diskusi.", "A conversation between the author and the reviewer involved. Admins can read the discussion."],
+  initialNote: ["Catatan awal peninjau", "Initial reviewer note"],
+  conversation: ["Percakapan", "Conversation"],
+  oneReply: ["{count} balasan", "{count} reply"],
+  replyCount: ["{count} balasan", "{count} replies"],
+  repliesLabel: ["Balasan diskusi", "Discussion replies"],
+  noReplies: ["Belum ada balasan.", "No replies yet."],
+  start: ["Mulai dengan pertanyaan atau tanggapan atas catatan di atas.", "Start with a question or a response to the note above."],
+  sent: ["Balasan terkirim.", "Reply sent."],
+  opensAfter: ["Diskusi dibuka setelah kedua penilaian selesai.", "The discussion opens after both verdicts are in."],
+  onlyParties: ["Hanya penulis kasus dan pemilik komentar yang dapat membalas.", "Only the case author and the comment's owner can reply."],
+  yourReply: ["Balasan Anda", "Your reply"],
+  placeholder: ["Tanyakan bagian yang perlu diperjelas atau tulis tanggapan Anda…", "Ask about a part that needs clarifying, or write your response…"],
+  hint: ["Maksimal 5.000 karakter. Lawan bicara akan menerima notifikasi.", "Maximum 5,000 characters. The other party will be notified."],
+  sending: ["Mengirim balasan…", "Sending reply…"],
+  send: ["Kirim balasan", "Send reply"],
+  reviewerRole: ["Peninjau", "Reviewer"],
+  authorRole: ["Penulis", "Author"],
+  youSuffix: [" · Anda", " · You"],
+}));
 
 type Copy = (typeof COPY)["id"];
 
@@ -109,7 +78,7 @@ function ReplyForm({ assignmentId, body, onChange, onSent, onBusyChange }: Reado
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <div className="flex items-center justify-between gap-3"><label htmlFor={id} className="text-sm font-semibold text-slate-900">{copy.yourReply}</label><span className="text-xs tabular-nums text-slate-400">{body.length.toLocaleString("id-ID")}{copy.limit}</span></div>
+      <div className="flex items-center justify-between gap-3"><label htmlFor={id} className="text-sm font-semibold text-slate-900">{copy.yourReply}</label><span className="text-xs tabular-nums text-slate-400">{formatCount(body.length, locale)} / {formatCount(5000, locale)}</span></div>
       <textarea id={id} value={body} onChange={(e) => onChange(e.target.value)} rows={3} placeholder={copy.placeholder}
         maxLength={5000} required disabled={pending} aria-describedby={`${id}-hint`}
         className="w-full resize-y rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:opacity-60" />

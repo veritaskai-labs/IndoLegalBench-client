@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { DiscussionDrawer } from "./DiscussionDrawer";
 
-const COPY = messages({
-  id: { reply: "Balas komentar" },
-  en: { reply: "Reply to comment" },
-});
+const COPY = messages(both({
+  reply: ["Balas komentar", "Reply to comment"],
+}));
 
 type Props = { assignmentId: string; label?: string; readOnlyNotice?: string | null };
 

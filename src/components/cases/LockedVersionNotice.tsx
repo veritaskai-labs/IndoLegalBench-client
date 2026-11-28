@@ -1,27 +1,16 @@
 "use client";
 
 import { ErrorState } from "@/components/ui/ErrorState";
-import { messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
-const COPY = messages({
-  id: {
-    region: "Versi terkunci",
-    approved:
-      "Kasus ini sudah disetujui, jadi tidak bisa diubah langsung. Mengedit akan membuat versi baru yang harus ditinjau ulang. Selama itu, versi yang disetujui tetap berlaku.",
-    inReview: "Kasus ini sedang ditinjau, jadi belum bisa diubah.",
-    pending: "Membuat versi baru…",
-    start: "Edit (buat versi baru)",
-  },
-  en: {
-    region: "Locked version",
-    approved:
-      "This case is approved, so it cannot be edited directly. Editing starts a new version that has to be reviewed again. Until then, the approved version stays in effect.",
-    inReview: "This case is in review, so it cannot be edited yet.",
-    pending: "Starting a new version…",
-    start: "Edit (start a new version)",
-  },
-});
+const COPY = messages(both({
+  region: ["Versi terkunci", "Locked version"],
+  approved: ["Kasus ini sudah disetujui, jadi tidak bisa diubah langsung. Mengedit akan membuat versi baru yang harus ditinjau ulang. Selama itu, versi yang disetujui tetap berlaku.", "This case is approved, so it cannot be edited directly. Editing starts a new version that has to be reviewed again. Until then, the approved version stays in effect."],
+  inReview: ["Kasus ini sedang ditinjau, jadi belum bisa diubah.", "This case is in review, so it cannot be edited yet."],
+  pending: ["Membuat versi baru…", "Starting a new version…"],
+  start: ["Edit (buat versi baru)", "Edit (start a new version)"],
+}));
 
 type Props = {
   /** Kasus berstatus disetujui; selain itu yang terkunci hanyalah kasus dalam tinjauan. */
