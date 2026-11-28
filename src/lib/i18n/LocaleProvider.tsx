@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
-import { DEFAULT_LOCALE, text, type Locale } from "./locale";
-import { mockLocale, setMockLocale } from "./localeMock";
+import { createContext, useContext, type ReactNode } from "react";
+import { text, type Locale } from "./locale";
+import { mockLocale } from "./localeMock";
 
 const LocaleContext = createContext<Locale | null>(null);
 
@@ -14,12 +14,6 @@ export function LocaleProvider({
   locale,
   children,
 }: Readonly<{ locale: Locale; children: ReactNode }>) {
-  const prior = useRef<Locale | null>(null);
-  if (prior.current === null) prior.current = mockLocale();
-  setMockLocale(locale);
-  useEffect(() => {
-    return () => setMockLocale(prior.current ?? DEFAULT_LOCALE);
-  }, []);
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }
 

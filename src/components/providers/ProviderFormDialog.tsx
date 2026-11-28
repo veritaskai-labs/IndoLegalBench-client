@@ -38,6 +38,12 @@ type Field =
   | "manual_params";
 type Errors = Partial<Record<Field, string>>;
 
+type SaveProblem = Readonly<{
+  field?: Field;
+  fallback: "immutable" | "fieldRejected" | "saveRejected" | "retry" | "nameTaken";
+  detail?: string | null;
+}>;
+
 const MIN_CREDENTIAL = 4;
 const PROVIDER_TYPES = Object.keys(PROVIDER_TYPE_LABEL) as ProviderType[];
 
@@ -174,8 +180,8 @@ export function ProviderFormDialog({
   const [confirming, setConfirming] = useState(false);
   /** AC4: terkunci sejak awal bila ada riwayat, atau setelah server menolak pergantian jenis. */
   const [typeLocked, setTypeLocked] = useState(initialTypeLocked);
-  const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [showValidation, setShowValidation] = useState(false);
+  const [saveProblem, setSaveProblem] = useState<SaveProblem | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<"ok" | "failed" | "error" | null>(null);
@@ -241,8 +247,8 @@ export function ProviderFormDialog({
   /** AC4: isian jenis lama dihapus, tapi jenis asal produk diisi ulang dari data tersimpan. */
   function changeMeasurementType(next: MeasurementType) {
     if (next === measurementType) return;
-    setErrors({});
-    setFormError(null);
+    setShowValidation(false);
+    setSaveProblem(null);
     setTestResult(null);
     setCredential("");
     if (product !== undefined && next === (product.measurement_type ?? "automatic")) {
@@ -265,10 +271,10 @@ export function ProviderFormDialog({
 
   /** AC4: produk baru dan pergantian jenis dikonfirmasi dulu. */
   function requestSave() {
-    setFormError(null);
-    const found = validate();
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    setSaveProblem(null);
+    const invalid = Object.keys(validate()).length > 0;
+    setShowValidation(invalid);
+    if (invalid) return;
     if (!editing || switchingType) {
       setConfirming(true);
       return;
@@ -318,8 +324,8 @@ export function ProviderFormDialog({
     setTypeLocked(true);
     setMeasurementType(saved.measurement_type ?? "automatic");
     fillFromProduct(saved);
-    setErrors({});
-    setFormError(copy.immutable);
+    setShowValidation(false);
+    setSaveProblem({ fallback: "immutable" });
   }
 
   /** Field server hanya dipetakan bila isiannya memang tampil untuk jenis ini. */
@@ -336,13 +342,10 @@ export function ProviderFormDialog({
   function showServerRefusal(error: ApiError) {
     const key = formFieldOf(error.field);
     if (key !== null) {
-      const found: Errors = {};
-      found[key] = error.serverMessage ?? copy.fieldRejected;
-      setFormError(null);
-      setErrors(found);
+      setSaveProblem({ field: key, fallback: "fieldRejected", detail: error.serverMessage });
       return;
     }
-    setFormError(error.status === 422 ? error.serverMessage ?? copy.saveRejected : copy.retry);
+    setSaveProblem(error.status === 422 ? { fallback: "saveRejected", detail: error.serverMessage } : { fallback: "retry" });
   }
 
   async function save() {
@@ -353,11 +356,11 @@ export function ProviderFormDialog({
       onSaved(saved);
     } catch (error) {
       if (!(error instanceof ApiError)) {
-        setFormError(copy.retry);
+        setSaveProblem({ fallback: "retry" });
       } else if (error.code === "MEASUREMENT_TYPE_IMMUTABLE" && product !== undefined) {
         lockTypeAfterRefusal(product);
       } else if (error.code === "AI_PRODUCT_NAME_TAKEN") {
-        setErrors({ name: copy.nameTaken });
+        setSaveProblem({ field: "name", fallback: "nameTaken" });
       } else {
         showServerRefusal(error);
       }
@@ -381,6 +384,10 @@ export function ProviderFormDialog({
     }
   }
 
+  const errors: Errors = showValidation ? validate() : {};
+  const problemText = saveProblem && (saveProblem.detail ?? copy[saveProblem.fallback]);
+  if (saveProblem?.field && problemText !== null) errors[saveProblem.field] = problemText;
+  const formError = saveProblem?.field ? null : problemText;
   const title = editing ? copy.editTitle : copy.createTitle;
 
   return (

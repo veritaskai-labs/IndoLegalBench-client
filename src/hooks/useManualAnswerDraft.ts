@@ -54,12 +54,12 @@ export function useManualAnswerDraft({
   const [draft, setDraft] = useState<AnswerDraft>(baseline);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ cause: unknown } | null>(null);
   const [confirming, setConfirming] = useState(false);
   // Ref, bukan state: klik kedua bisa masuk sebelum render ulang menonaktifkan tombol.
   const inFlight = useRef(false);
 
-  const errors: DraftErrors = showErrors ? validateDraft(draft) : {};
+  const errors: DraftErrors = showErrors ? validateDraft(draft, locale) : {};
 
   const setField = useCallback(<K extends keyof AnswerDraft>(key: K, value: AnswerDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -80,18 +80,18 @@ export function useManualAnswerDraft({
       if (inFlight.current) return;
       inFlight.current = true;
       setSaving(true);
-      setSaveError(null);
+      setFailure(null);
       let saved: ManualAnswerResponse | null = null;
       try {
         saved = await gateway.saveAnswer(sessionId, request);
         setBaseline(draft);
         setConfirming(false);
         setShowErrors(false);
-      } catch (failure) {
+      } catch (cause) {
         // Orang lain mengisi slot ini setelah halaman dimuat: server minta konfirmasi.
-        const needsConfirm = isConfirmationRequired(failure);
+        const needsConfirm = isConfirmationRequired(cause);
         setConfirming(needsConfirm);
-        if (!needsConfirm) setSaveError(answerErrorMessage(failure, fallback, locale));
+        if (!needsConfirm) setFailure({ cause });
       } finally {
         inFlight.current = false;
         setSaving(false);
@@ -99,7 +99,7 @@ export function useManualAnswerDraft({
       // Di luar try: galat di onSaved bukan kegagalan simpan.
       if (saved !== null) onSaved(saved);
     },
-    [draft, snapshotItemId, attemptNo, slot.filled, gateway, sessionId, onSaved, fallback, locale],
+    [draft, snapshotItemId, attemptNo, slot.filled, gateway, sessionId, onSaved],
   );
 
   const save = useCallback(() => attempt(false), [attempt]);
@@ -111,7 +111,7 @@ export function useManualAnswerDraft({
     dirty: isDirty(draft, baseline),
     errors,
     saving,
-    saveError,
+    saveError: failure && answerErrorMessage(failure.cause, fallback, locale),
     confirming,
     setField,
     save,

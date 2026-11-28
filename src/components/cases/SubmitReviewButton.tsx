@@ -40,16 +40,20 @@ export function SubmitReviewButton({
 
   const action = useCallback(() => submitForReview(caseId), [caseId]);
 
-  const toMessage = useCallback(
+  const handleFailure = useCallback(
     (failure: unknown) => {
       setBlockers(submitBlockers(failure));
       if (isStaleSubmit(failure)) onStale?.();
-      return mapSubmitError(failure, locale);
     },
-    [locale, onStale],
+    [onStale],
   );
 
-  const { run, pending, error } = useAsyncAction(action, onSubmitted, toMessage);
+  const { run, pending, error } = useAsyncAction(
+    action,
+    onSubmitted,
+    (failure) => mapSubmitError(failure, locale),
+    handleFailure,
+  );
 
   // Tombolnya tetap bisa difokus meski terhalang, supaya pengguna papan tunjuk
   // dan pembaca layar ikut mendengar alasannya; yang diabaikan kliknya, bukan fokusnya.

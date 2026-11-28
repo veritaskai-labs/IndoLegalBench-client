@@ -6,7 +6,6 @@ import { useManualAnswerDraft } from "@/hooks/useManualAnswerDraft";
 import { formatWib } from "@/lib/datetime/formatWib";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { both, fill, messages } from "@/lib/i18n/locale";
-import { validateDraft } from "@/lib/runs/manualAnswerRules";
 import { answerErrorMessage, type ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerResponse, ManualAttemptSlot } from "@/types/measurement";
 import { AnswerFields } from "./AnswerFields";
@@ -74,7 +73,6 @@ export function ManualAnswerBox({
   useEffect(() => () => onDirtyChange(attemptId, false), [attemptId, onDirtyChange]);
 
   const label = fill(copy.attempt, { n: slot.repetition_no });
-  const fieldErrors = Object.keys(answer.errors).length > 0 ? validateDraft(answer.draft, locale) : answer.errors;
   const headingId = useId();
 
   return (
@@ -98,7 +96,7 @@ export function ManualAnswerBox({
       <AnswerFields
         attemptNo={slot.repetition_no}
         draft={answer.draft}
-        errors={fieldErrors}
+        errors={answer.errors}
         disabled={!canEdit}
         onChange={answer.setField}
       />

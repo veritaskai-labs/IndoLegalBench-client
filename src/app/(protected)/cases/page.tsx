@@ -426,7 +426,7 @@ function CaseResults({ request, revision, onPageChange, onSortChange, onPreview,
   );
 
   if (resource.status === "error") return <ErrorState message={resource.message} onRetry={resource.reload} />;
-  if (shown === null || pastEnd) return <LoadingState label="Memuat kasus…" />;
+  if (shown === null || pastEnd) return <LoadingState label={labels.loading} />;
 
   const { items, total, page } = shown;
   const busy = resource.status === "loading";

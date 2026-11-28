@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useWatch, type Control } from "react-hook-form";
 import type { CaseFormValues } from "@/lib/cases/caseFormMapping";
 import {
@@ -24,6 +25,7 @@ export function useLegalRefPreview(
   caseId: string | null,
   enabled: boolean,
 ): PreviewState {
+  const locale = useLocale();
   const refs = useWatch({ control, name: "legal_refs" });
   const request = useMemo(() => buildPreviewRequest(refs), [refs]);
   const [result, setResult] = useState<PreviewResult | null>(null);
@@ -52,5 +54,5 @@ export function useLegalRefPreview(
   }, [request, caseId, enabled]);
 
   // Tanpa rujukan tidak ada pratinjau yang bisa gagal; kegagalan lama tidak ikut tampil.
-  return { previews: alignPreviews(refs, result), failed: failed && request.payload.length > 0 };
+  return { previews: alignPreviews(refs, result, locale), failed: failed && request.payload.length > 0 };
 }

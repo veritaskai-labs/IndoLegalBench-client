@@ -6,6 +6,7 @@
 // jadi hasil hanya ditampilkan di bawah rujukan yang isinya masih sama dengan
 // yang dikirim.
 
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import { toLegalRefPayload, type LegalRefPayload } from "./caseFormMapping";
 import type { LegalRefFormValues, LegalRefLinkFormValues } from "./legalRefForm";
 import type { LegalRefPreviewItem } from "./legalRefPreviewApi";
@@ -37,12 +38,13 @@ export function buildPreviewRequest(refs: readonly LegalRefFormValues[]): {
 export function alignPreviews(
   refs: readonly LegalRefFormValues[],
   result: PreviewResult | null,
+  locale: Locale = DEFAULT_LOCALE,
 ): (CitationPreview | null)[] {
   const { sent } = buildPreviewRequest(refs);
   return refs.map((ref, index) => {
     const item = result?.items[index];
     if (item === undefined || result?.sent[index] !== sent[index] || !hasInput(ref)) return null;
-    return toCitationPreview(ref, item);
+    return toCitationPreview(ref, item, locale);
   });
 }
 
@@ -76,14 +78,14 @@ function inEmptyLink(ref: LegalRefFormValues, field: string | null | undefined):
   return link !== undefined && !linkHasInput(link);
 }
 
-function toCitationPreview(ref: LegalRefFormValues, item: LegalRefPreviewItem): CitationPreview {
+function toCitationPreview(ref: LegalRefFormValues, item: LegalRefPreviewItem, locale: Locale): CitationPreview {
   return {
     // Teks Bebas tidak diberi pratinjau: isinya sama persis dengan yang diketik (keputusan PO 9).
     text: ref.kind === "free_text" ? null : item.display_text,
     error:
       item.error === null || inEmptyLink(ref, item.error.field)
         ? null
-        : mapServerFieldError(item.error.code, item.error.message, item.error.field),
+        : mapServerFieldError(item.error.code, item.error.message, item.error.field, locale),
   };
 }
 

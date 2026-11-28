@@ -12,9 +12,10 @@ import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { createCase } from "@/lib/cases/caseApi";
 import type { CaseWritePayload } from "@/lib/cases/caseFormMapping";
 import { caseEditPath } from "@/lib/cases/casePaths";
-import { mapSaveError, type FieldSaveError } from "@/lib/cases/saveError";
+import { useSaveErrorBanner } from "@/hooks/useSaveErrorBanner";
+import type { FieldSaveError } from "@/lib/cases/saveError";
 import { both, messages } from "@/lib/i18n/locale";
-import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { decodeRouteParam } from "@/lib/routeParams";
 
 const COPY = messages(both({
@@ -28,11 +29,10 @@ const COPY = messages(both({
 
 export default function NewCasePage() {
   const copy = useText(COPY);
-  const locale = useLocale();
   const suiteId = decodeRouteParam(useParams<{ id: string }>().id);
   const router = useRouter();
   const { showToast } = useToast();
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const saveError = useSaveErrorBanner();
   const suiteName = useSuiteName(suiteId);
   const suitePath = `/suites/${encodeURIComponent(suiteId)}`;
   const [dirty, setDirty] = useState(false);
@@ -46,17 +46,14 @@ export default function NewCasePage() {
   }
 
   async function handleSubmit(payload: CaseWritePayload): Promise<FieldSaveError | null> {
-    setSaveMessage(null);
+    saveError.clear();
     try {
       const created = await createCase(suiteId, payload);
       showToast(copy.saved);
       router.push(caseEditPath(created.id));
       return null;
     } catch (error) {
-      const mapped = mapSaveError(error, locale);
-      if (mapped.kind === "field") return mapped;
-      setSaveMessage(mapped.message);
-      return null;
+      return saveError.handle(error);
     }
   }
 
@@ -104,7 +101,7 @@ export default function NewCasePage() {
       </p>
 
       <div className="mt-6 space-y-6">
-        {saveMessage !== null && <ErrorState variant="banner" message={saveMessage} />}
+        {saveError.message !== null && <ErrorState variant="banner" message={saveError.message} />}
 
         <CaseEditorForm onSubmit={handleSubmit} onDirtyChange={setDirty} />
       </div>

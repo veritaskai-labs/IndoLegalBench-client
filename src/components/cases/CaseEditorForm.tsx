@@ -128,6 +128,15 @@ export function CaseEditorForm({
     };
   }, [subscribe, trigger]);
 
+  const previousLocale = useRef(locale);
+  useEffect(() => {
+    if (previousLocale.current === locale) return;
+    previousLocale.current = locale;
+    // Refresh only visible client errors. Server details and untouched fields stay as entered.
+    const paths = flattenErrors(formState.errors).map(({ path }) => path);
+    if (paths.length > 0) void trigger(paths);
+  }, [locale, formState.errors, trigger]);
+
   // Satu kali untuk seluruh bagian rujukan, bukan di tiap baris.
   const regulationTypes = useRegulationTypes();
   // Pratinjau dan error rujukan dari server saat mengetik; versi terkunci tidak perlu.

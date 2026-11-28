@@ -27,9 +27,10 @@ import { useCanStartNewVersion } from "@/hooks/useCanStartNewVersion";
 import { useCanSubmitForReview } from "@/hooks/useCanSubmitForReview";
 import { useCaseDetail } from "@/hooks/useCaseDetail";
 import { useOpenDraft } from "@/hooks/useOpenDraft";
-import { mapSaveError, type FieldSaveError } from "@/lib/cases/saveError";
+import { useSaveErrorBanner } from "@/hooks/useSaveErrorBanner";
+import type { FieldSaveError } from "@/lib/cases/saveError";
 import { both, messages } from "@/lib/i18n/locale";
-import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { useStartNewVersion } from "@/hooks/useStartNewVersion";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { updateCase } from "@/lib/cases/caseApi";
@@ -82,10 +83,9 @@ export default function EditCasePage() {
 
 function CaseEditor({ caseId }: Readonly<{ caseId: string }>) {
   const copy = useText(COPY);
-  const locale = useLocale();
   const detail = useCaseDetail(caseId);
   const { showToast } = useToast();
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const saveError = useSaveErrorBanner();
   const [dirty, setDirty] = useState(false);
   const [tab, setTab] = useState<CaseTab>("editor");
   const [changingTag, setChangingTag] = useState(false);
@@ -175,17 +175,14 @@ function CaseEditor({ caseId }: Readonly<{ caseId: string }>) {
   }
 
   async function handleSubmit(payload: CaseWritePayload): Promise<FieldSaveError | null> {
-    setSaveMessage(null);
+    saveError.clear();
     try {
       detail.replace(await updateCase(caseId, payload));
       setFormKey((key) => key + 1);
       showToast(copy.saved);
       return null;
     } catch (error) {
-      const mapped = mapSaveError(error, locale);
-      if (mapped.kind === "field") return mapped;
-      setSaveMessage(mapped.message);
-      return null;
+      return saveError.handle(error);
     }
   }
 
@@ -274,8 +271,8 @@ function CaseEditor({ caseId }: Readonly<{ caseId: string }>) {
           onRetry={completeness.reload}
         />
 
-        {saveMessage !== null && (
-          <ErrorState message={saveMessage} />
+        {saveError.message !== null && (
+          <ErrorState message={saveError.message} />
         )}
 
         {openDraft.status === "error" && (
