@@ -5,6 +5,10 @@ export const id: Messages = {
   language: {
     label: "Bahasa",
     saveFailed: "Pilihan bahasa gagal disimpan. Silakan coba lagi.",
+    unsavedTitle: "Ganti bahasa?",
+    unsavedBody: "Ada perubahan yang belum disimpan di halaman ini. Mengganti bahasa akan membuangnya.",
+    unsavedConfirm: "Ganti",
+    keepEditing: "Lanjut mengedit",
   },
   time: {
     justNow: "Baru saja",

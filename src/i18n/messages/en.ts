@@ -6,6 +6,10 @@ export const en = {
   language: {
     label: "Language",
     saveFailed: "Your language choice could not be saved. Please try again.",
+    unsavedTitle: "Switch language?",
+    unsavedBody: "You have unsaved changes on this page. Switching language will discard them.",
+    unsavedConfirm: "Switch",
+    keepEditing: "Keep editing",
   },
   time: {
     justNow: "Just now",
