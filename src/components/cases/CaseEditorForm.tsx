@@ -147,7 +147,11 @@ export function CaseEditorForm({
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  const errorFor: ErrorLookup = (path) => getFieldState(path, formState).error?.message;
+  const [serverError, setServerError] = useState<FieldSaveError | null>(null);
+  const errorFor: ErrorLookup = (path) => {
+    const error = getFieldState(path, formState).error;
+    return error?.type === "server" && serverError ? fieldErrorText(serverError, locale) : error?.message;
+  };
   const rowHasError = (row: string) => get(formState.errors, row) !== undefined;
   const sectionProps = { register, errorFor };
   // Ringkasan ikut tampil begitu ada error, sebelum Simpan ditekan (UAT TC_29).
@@ -156,9 +160,10 @@ export function CaseEditorForm({
   const submit = handleSubmit(async (values) => {
     const fieldError = await onSubmit(toCaseWritePayload(values));
     if (fieldError) {
+      setServerError(fieldError);
       setError(
         fieldError.path,
-        { type: "server", message: fieldErrorText(fieldError) },
+        { type: "server" },
         { shouldFocus: true },
       );
     }

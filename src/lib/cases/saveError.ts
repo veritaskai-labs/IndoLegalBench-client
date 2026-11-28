@@ -8,7 +8,7 @@ import { versionLockedMessage } from "./versionErrors";
 export type CaseFieldPath = FieldPath<CaseFormValues>;
 
 export type SaveError =
-  | { kind: "field"; path: CaseFieldPath; message: string; detail: string | null }
+  | { kind: "field"; path: CaseFieldPath; message: string; detail: string | null; fallbackKey?: "codeTaken" | "codeLocked" | "invalid" }
   | { kind: "form"; message: string };
 
 export type FieldSaveError = Extract<SaveError, { kind: "field" }>;
@@ -88,21 +88,9 @@ export function mapSaveError(error: unknown, locale: Locale = DEFAULT_LOCALE): S
   const copy = text(SAVE_COPY, locale);
   if (!(error instanceof ApiError)) return { kind: "form", message: copy.generic };
 
-  if (error.code === "CASE_CODE_TAKEN") {
-    return {
-      kind: "field",
-      path: "case_code",
-      message: error.serverMessage ?? copy.codeTaken,
-      detail: null,
-    };
-  }
-  if (error.code === "CASE_CODE_LOCKED") {
-    return {
-      kind: "field",
-      path: "case_code",
-      message: error.serverMessage ?? copy.codeLocked,
-      detail: null,
-    };
+  if (error.code === "CASE_CODE_TAKEN" || error.code === "CASE_CODE_LOCKED") {
+    const key = error.code === "CASE_CODE_TAKEN" ? "codeTaken" : "codeLocked";
+    return fieldRejection("case_code", error.serverMessage, key, locale);
   }
   if (error.code === "SPLIT_TAG_LOCKED") {
     // 409 dari server #53: tag dikunci setelah disetujui dan biasanya baru saja diubah Admin
@@ -141,13 +129,24 @@ export function mapServerFieldError(
     return { kind: "form", message: message ?? copy.generic };
   }
   // Pesan VALIDATION_ERROR berasal dari Pydantic; kalimat klien diterjemahkan, detail server tetap.
-  if (code === "VALIDATION_ERROR") {
-    return { kind: "field", path, message: copy.invalid, detail: message };
-  }
-  return { kind: "field", path, message: message ?? copy.invalid, detail: null };
+  return code === "VALIDATION_ERROR"
+    ? fieldRejection(path, null, "invalid", locale, message)
+    : fieldRejection(path, message, "invalid", locale);
+}
+
+function fieldRejection(
+  path: CaseFieldPath,
+  serverMessage: string | null,
+  fallbackKey: NonNullable<FieldSaveError["fallbackKey"]>,
+  locale: Locale,
+  detail: string | null = null,
+): FieldSaveError {
+  if (serverMessage !== null) return { kind: "field", path, message: serverMessage, detail };
+  return { kind: "field", path, fallbackKey, message: SAVE_COPY[locale][fallbackKey], detail };
 }
 
 /** Teks yang tampil di bawah field: pesan, lalu detail server dalam kurung bila ada. */
-export function fieldErrorText({ message, detail }: FieldSaveError): string {
-  return detail === null ? message : `${message} (${detail})`;
+export function fieldErrorText(error: FieldSaveError, locale?: Locale): string {
+  const message = error.fallbackKey && locale ? SAVE_COPY[locale][error.fallbackKey] : error.message;
+  return error.detail === null ? message : `${message} (${error.detail})`;
 }
