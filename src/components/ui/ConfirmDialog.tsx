@@ -26,6 +26,7 @@ export function openAsModal(dialog: HTMLDialogElement | null) {
  */
 export function ConfirmDialog<T>({
   title,
+  ariaLabel,
   children,
   confirmLabel,
   busyLabel,
@@ -38,6 +39,7 @@ export function ConfirmDialog<T>({
   onClose,
 }: Readonly<{
   title: string;
+  ariaLabel?: string;
   children: ReactNode;
   confirmLabel: string;
   busyLabel: string;
@@ -86,7 +88,8 @@ export function ConfirmDialog<T>({
         event.preventDefault();
         close();
       }}
-      aria-labelledby={titleId}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabel ? undefined : titleId}
       className="m-auto w-[calc(100%-2rem)] max-w-[520px] rounded-dialog bg-paper p-6 text-ink shadow-dialog backdrop:bg-ink/40"
     >
       <h2 id={titleId} className="font-serif text-[22px] font-medium leading-7">
