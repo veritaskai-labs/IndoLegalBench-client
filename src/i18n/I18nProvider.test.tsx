@@ -196,3 +196,70 @@ describe("I18nProvider default save", () => {
     expect(saveLanguage).toHaveBeenCalledWith("id" satisfies Language);
   });
 });
+
+describe("I18nProvider edges outside the browser flow", () => {
+  // Edge: a switch rendered outside the provider (a test, a page left out of the layout) must not crash and
+  // must not change anything, because nothing would save it.
+  it("ignores actions when there is no provider", async () => {
+    // Arrange
+    render(<Probe />);
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "to id" }));
+    await userEvent.click(screen.getByRole("button", { name: "account id" }));
+
+    // Assert
+    expect(shown()).toBe("en");
+    expect(screen.getByTestId("failures")).toHaveTextContent("0");
+  });
+
+  // Edge: the server has no localStorage and no /me, so it must render the AC1 default whatever the store holds.
+  // Rendering anything else makes the first browser paint differ from the server HTML (hydration error).
+  it("renders English on the server whatever the store holds", async () => {
+    // Arrange
+    const { renderToString } = await import("react-dom/server");
+    setLanguage("id");
+
+    // Act
+    const html = renderToString(
+      <I18nProvider save={vi.fn()}>
+        <Probe />
+      </I18nProvider>,
+    );
+
+    // Assert
+    expect(html).toContain("5 minutes ago");
+  });
+
+  // Edge: mock login (NEXT_PUBLIC_MOCK_AUTH) has no server. A switch still works on screen and sends no request.
+  it("sends no request in mock login mode", async () => {
+    // Arrange
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_MOCK_AUTH", "true");
+    vi.resetModules();
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+    const fresh = await import("./I18nProvider");
+    const store = await import("./languageStore");
+    function MockProbe() {
+      const { language, changeLanguage } = fresh.useI18n();
+      return <button onClick={() => changeLanguage("id")}>{language}</button>;
+    }
+    render(
+      <fresh.I18nProvider>
+        <MockProbe />
+      </fresh.I18nProvider>,
+    );
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "en" }));
+    await act(async () => {});
+
+    // Assert
+    expect(screen.getByRole("button")).toHaveTextContent("id");
+    expect(store.getLanguage()).toBe("id");
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+});
