@@ -15,11 +15,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { useSuites } from "@/hooks/useSuites";
 import {
   DEFAULT_CASE_SORT,
+  isCaseSortColumn,
   listDirectoryCases,
   type CaseDirectoryQuery,
   type CaseDirectoryRow,
   type CaseDirectorySort,
-  type CaseSortColumn,
 } from "@/lib/cases/caseDirectory";
 import { caseEditPath } from "@/lib/cases/casePaths";
 import { CASE_STATUS_LABEL } from "@/lib/cases/caseStatus";
@@ -64,7 +64,9 @@ function CaseDirectory() {
   }, []);
   // The server sorts, so a new sort asks for page one of the new order; keyword and filters stay.
   const changeSort = useCallback((next: SortState) => {
-    setRequest((current) => ({ ...current, sort: { key: next.key as CaseSortColumn, direction: next.direction }, page: 1 }));
+    const { key, direction } = next;
+    if (!isCaseSortColumn(key)) return;
+    setRequest((current) => ({ ...current, sort: { key, direction }, page: 1 }));
   }, []);
 
   useEffect(() => {

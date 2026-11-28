@@ -22,6 +22,11 @@ export const SORT_KEY_OF = {
 
 export type CaseSortColumn = keyof typeof SORT_KEY_OF;
 
+/** True only for a column that has a server sort key; keeps a column without one from being sent as sort=undefined. */
+export function isCaseSortColumn(key: string): key is CaseSortColumn {
+  return Object.hasOwn(SORT_KEY_OF, key);
+}
+
 export type CaseDirectorySort = { key: CaseSortColumn; direction: "asc" | "desc" };
 
 /** Daftar dibuka dengan perubahan terbaru di atas, sama dengan bawaan server. */
