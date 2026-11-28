@@ -1,8 +1,33 @@
+import type { Language } from "@/i18n/language";
+import { getLanguage } from "@/i18n/languageStore";
+
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-
 const pad2 = (value: number) => String(value).padStart(2, "0");
+
+type WibRules = {
+  months: readonly string[];
+  date: (day: number, month: string, year: number) => string;
+  clockSeparator: string;
+};
+
+/**
+ * Cara menulis tanggal dan jam per bahasa (PBI-26 AC5). Indonesia tetap persis seperti sebelum SCRUM-356
+ * ("03 Okt 2026, 14.05"); Inggris mengikuti tanggal Inggris dari server dan en-US di browser ("Oct 3, 2026, 14:05").
+ * Bahasa baru cukup satu entri di sini.
+ */
+const WIB_RULES: Readonly<Record<Language, WibRules>> = {
+  id: {
+    months: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+    date: (day, month, year) => `${pad2(day)} ${month} ${year}`,
+    clockSeparator: ".",
+  },
+  en: {
+    months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    date: (day, month, year) => `${month} ${day}, ${year}`,
+    clockSeparator: ":",
+  },
+};
 
 /** Geser ke WIB dan baca bagian UTC; null untuk teks yang bukan tanggal. */
 function toWib(iso: string): Date | null {
@@ -10,12 +35,18 @@ function toWib(iso: string): Date | null {
   return Number.isNaN(time) ? null : new Date(time + WIB_OFFSET_MS);
 }
 
+/** Bahasa dibaca saat dipanggil, bukan saat modul dimuat, supaya pergantian bahasa langsung terlihat. */
 function dayMonthYear(wib: Date): string {
-  return `${pad2(wib.getUTCDate())} ${MONTHS[wib.getUTCMonth()]} ${wib.getUTCFullYear()}`;
+  const rules = WIB_RULES[getLanguage()];
+  return rules.date(wib.getUTCDate(), rules.months[wib.getUTCMonth()], wib.getUTCFullYear());
+}
+
+function clock(wib: Date): string {
+  return `${pad2(wib.getUTCHours())}${WIB_RULES[getLanguage()].clockSeparator}${pad2(wib.getUTCMinutes())}`;
 }
 
 /**
- * Tampilkan waktu ISO dalam WIB, misalnya "03 Okt 2026, 14.05 WIB".
+ * Tampilkan waktu ISO dalam WIB, misalnya "03 Okt 2026, 14.05 WIB" atau "Oct 3, 2026, 14:05 WIB".
  * WIB tetap UTC+7 sepanjang tahun, jadi cukup geser 7 jam dan baca bagian UTC;
  * hasilnya tidak bergantung pada zona waktu browser. Teks yang bukan tanggal dikembalikan apa adanya.
  */
@@ -23,8 +54,7 @@ export function formatWib(iso: string): string {
   const wib = toWib(iso);
   if (wib === null) return iso;
 
-  const clock = `${pad2(wib.getUTCHours())}.${pad2(wib.getUTCMinutes())}`;
-  return `${dayMonthYear(wib)}, ${clock} WIB`;
+  return `${dayMonthYear(wib)}, ${clock(wib)} WIB`;
 }
 
 /**
@@ -42,9 +72,7 @@ export function formatWibDate(iso: string): string {
  */
 export function formatWibClock(iso: string): string {
   const wib = toWib(iso);
-  if (wib === null) return "";
-
-  return `${pad2(wib.getUTCHours())}.${pad2(wib.getUTCMinutes())}`;
+  return wib === null ? "" : clock(wib);
 }
 
 const MINUTE_MS = 60 * 1000;
