@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ import { useManualSessions } from "@/hooks/useManualSessions";
  * Dapat diakses oleh Admin dan Kontributor, termasuk sesi milik orang lain.
  */
 export default function ManualRunsPage() {
+  useLanguage();
   const auth = useAuth();
   const router = useRouter();
   const sessions = useManualSessions();

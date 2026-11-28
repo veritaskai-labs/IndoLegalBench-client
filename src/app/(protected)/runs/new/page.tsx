@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -8,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { CreateMeasurementForm } from "@/components/measurements/CreateMeasurementForm";
 
 export default function NewMeasurementPage() {
+  useLanguage();
   const auth = useAuth();
   const router = useRouter();
 

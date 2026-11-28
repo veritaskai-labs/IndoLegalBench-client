@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -73,6 +74,7 @@ function ReportTable({ reports }: Readonly<{ reports: readonly ReportSummary[] }
  * (PBI-17 SCRUM-335). Kolom Produk menggantikan kolom bahasa (SCRUM-364, AC9 dan AC10).
  */
 export function SavedReportList({ gateway = httpReportsGateway }: Readonly<{ gateway?: ReportsGateway }>) {
+  useLanguage();
   const reports = useReports(gateway);
 
   return (

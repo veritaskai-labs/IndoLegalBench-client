@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -38,6 +39,7 @@ export function replaySidebarIntro() {
 }
 
 export function Sidebar() {
+  useLanguage();
   const auth = useAuth();
   const pathname = usePathname();
   const menu = useMobileNav();

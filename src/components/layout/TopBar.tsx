@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { MOBILE_NAV_ID, SIDEBAR_ID, useMobileNav } from "@/components/layout/MobileNav";
@@ -33,6 +34,7 @@ const ICON_BUTTON = "place-items-center rounded-control text-ink hover:bg-surfac
 const SMOOTH = "duration-200 ease-out motion-reduce:transition-none";
 
 export function TopBar() {
+  useLanguage();
   const auth = useAuth();
   const menu = useMobileNav();
   // SCRUM-347: at the very top the bar is full height; once the page scrolls it stays on top, compact.

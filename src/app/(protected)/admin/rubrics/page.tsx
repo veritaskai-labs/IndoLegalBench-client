@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 
 import { RubricVersionList } from "@/components/rubrics/RubricVersionList";
@@ -12,6 +13,7 @@ import { useRubricVersions } from "@/hooks/useRubricVersions";
  * tetap ada saat daftar gagal dimuat, supaya versi pertama tetap bisa ditulis.
  */
 export default function RubricsPage() {
+  useLanguage();
   const versions = useRubricVersions();
 
   return (

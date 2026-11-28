@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 
@@ -25,6 +26,7 @@ const SCENARIOS: Readonly<Record<string, () => Scenario>> = {
  * selalu 404. Tombol PDF tidak ditampilkan karena PDF dibuat server.
  */
 export default function ReportPreviewPage() {
+  useLanguage();
   const { scenario } = useParams<{ scenario: string }>();
   if (process.env.NODE_ENV !== "development" || !Object.hasOwn(SCENARIOS, scenario)) notFound();
   const { report, language } = SCENARIOS[scenario]();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useId } from "react";
 
@@ -14,6 +15,7 @@ import { canSeeGradedSessions } from "@/lib/grading/gradingRules";
  * Kontributor (PBI-14 AC8, PBI-24 AC10), karena server menolaknya untuk Developer AI.
  */
 export function ReportsOverview() {
+  useLanguage();
   const auth = useAuth();
   if (auth.status === "loading") return <LoadingState />;
   if (auth.status !== "authenticated") return null;

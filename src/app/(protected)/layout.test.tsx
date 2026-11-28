@@ -26,6 +26,8 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 import { setLanguage } from "@/i18n/languageStore";
 import { useLanguage } from "@/i18n/useLanguage";
 import { formatWibDate } from "@/lib/datetime/formatWib";
+import { DataTable, type Column } from "@/components/ui/DataTable";
+import { useMemo } from "react";
 import type { Me } from "@/types";
 import ProtectedLayout from "./layout";
 
@@ -158,6 +160,18 @@ function DatedPage() {
   );
 }
 
+type Row = { id: string; updated_at: string };
+
+// Like the suite, case and drill-down tables: the columns are memoized, and the cell formats a date.
+function TablePage() {
+  useLanguage();
+  const columns = useMemo<Column<Row>[]>(
+    () => [{ key: "updated_at", header: "Updated", cell: (row) => formatWibDate(row.updated_at) }],
+    [],
+  );
+  return <DataTable columns={columns} rows={[{ id: "r1", updated_at: "2026-10-03T07:05:00Z" }]} rowKey={(row) => row.id} />;
+}
+
 describe("ProtectedLayout, language (PBI-26 AC5, AC7)", () => {
   beforeEach(() => {
     setLanguage("en");
@@ -210,5 +224,26 @@ describe("ProtectedLayout, language (PBI-26 AC5, AC7)", () => {
       "Your language choice could not be saved. Please try again.",
     );
     expect(screen.getByTestId("dated")).toHaveTextContent("Oct 3, 2026");
+  });
+  // Adra on #142 asked whether a useMemo of columns keeps old text. It does not: the memo holds cell functions,
+  // and DataTable calls them on every render, so a page re-render formats the cells again. No language dependency
+  // is needed (react-hooks/exhaustive-deps also rejects one that the callback does not read).
+  it("re-formats table cells whose columns are memoized", async () => {
+    // Arrange
+    useAuthMock.mockReturnValue({ status: "authenticated", user: PENGGUNA });
+    render(
+      <I18nProvider save={vi.fn().mockResolvedValue(undefined)}>
+        <ProtectedLayout>
+          <TablePage />
+        </ProtectedLayout>
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("cell", { name: "Oct 3, 2026" })).toBeInTheDocument();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Bahasa Indonesia" }));
+
+    // Assert
+    expect(screen.getByRole("cell", { name: "03 Okt 2026" })).toBeInTheDocument();
   });
 });

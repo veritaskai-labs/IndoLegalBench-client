@@ -1,12 +1,11 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/Toast";
 import type { Me } from "@/types";
 import { I18nProvider, useI18n } from "./I18nProvider";
 import { getLanguage, setLanguage } from "./languageStore";
-import { AccountLanguageSync, LanguageBoundary, LanguageSaveFailureToast } from "./LanguageSync";
+import { AccountLanguageSync, LanguageSaveFailureToast } from "./LanguageSync";
 
 const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: useAuthMock }));
@@ -106,52 +105,5 @@ describe("LanguageSaveFailureToast", () => {
     // Assert
     // The live region is always there (so screen readers hear new messages); it must stay empty.
     expect(screen.getByRole("status", { name: "Notifikasi" })).toBeEmptyDOMElement();
-  });
-});
-
-/** Local state that a remount throws away, to see whether the boundary remounted. */
-function Counter() {
-  const [count, setCount] = useState(0);
-  return <button onClick={() => setCount((n) => n + 1)}>{`count ${count}`}</button>;
-}
-
-describe("LanguageBoundary", () => {
-  // Positive: AC5 without touching 45 call sites. A switch remounts the pages, so every plain formatter call
-  // renders again in the new language.
-  it("remounts its children when the language changes", async () => {
-    // Arrange
-    render(
-      <LanguageBoundary>
-        <Counter />
-      </LanguageBoundary>,
-    );
-    await userEvent.click(screen.getByRole("button", { name: "count 0" }));
-
-    // Act
-    act(() => setLanguage("id"));
-
-    // Assert
-    expect(screen.getByRole("button", { name: "count 0" })).toBeInTheDocument();
-  });
-
-  // Edge: anything else that re-renders the boundary keeps the pages (and unsaved form input).
-  it("keeps its children while the language stays", async () => {
-    // Arrange
-    const { rerender } = render(
-      <LanguageBoundary>
-        <Counter />
-      </LanguageBoundary>,
-    );
-    await userEvent.click(screen.getByRole("button", { name: "count 0" }));
-
-    // Act
-    rerender(
-      <LanguageBoundary>
-        <Counter />
-      </LanguageBoundary>,
-    );
-
-    // Assert
-    expect(screen.getByRole("button", { name: "count 1" })).toBeInTheDocument();
   });
 });

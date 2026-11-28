@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -289,6 +290,7 @@ function buildSuiteCaseColumns(
 }
 
 export default function SuiteDetailPage({ params }: Readonly<PageProps>) {
+  useLanguage();
   const { id: suiteId } = use(params);
   const router = useRouter();
   const auth = useAuth();

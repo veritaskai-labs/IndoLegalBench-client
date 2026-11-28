@@ -7,16 +7,16 @@ import {
   useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { MOCK_ENABLED } from "@/lib/mockAuth";
-import { DEFAULT_LANGUAGE, isLanguage, type Language } from "./language";
+import { isLanguage, type Language } from "./language";
 import { saveLanguage } from "./languageApi";
 import { createLanguageSaver } from "./languageSaver";
-import { getLanguage, setLanguage, subscribeLanguage } from "./languageStore";
+import { getLanguage, setLanguage } from "./languageStore";
 import { MESSAGES, type MessageKey } from "./messages";
 import { translate, type MessageVars } from "./translate";
+import { useLanguage } from "./useLanguage";
 
 export type SaveLanguage = (language: Language) => Promise<unknown>;
 
@@ -67,7 +67,7 @@ const DEFAULT_SAVE: SaveLanguage = MOCK_ENABLED ? () => Promise.resolve() : (lan
  * the saver (one request in flight, roll back to what the account holds).
  */
 export function I18nProvider({ children, save = DEFAULT_SAVE }: Readonly<{ children: ReactNode; save?: SaveLanguage }>) {
-  const language = useSyncExternalStore(subscribeLanguage, getLanguage, () => DEFAULT_LANGUAGE);
+  const language = useLanguage();
   const [saveFailures, setSaveFailures] = useState(0);
 
   const [saver] = useState(() =>
@@ -107,7 +107,7 @@ export function I18nProvider({ children, save = DEFAULT_SAVE }: Readonly<{ child
  */
 export function useI18n(): I18n {
   const actions = useContext(I18nContext);
-  const language = useSyncExternalStore(subscribeLanguage, getLanguage, () => DEFAULT_LANGUAGE);
+  const language = useLanguage();
   const t = useCallback(
     (key: MessageKey, vars?: MessageVars) => translate(MESSAGES[language], key, vars),
     [language],

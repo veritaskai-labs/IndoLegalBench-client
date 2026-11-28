@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { CaseCountCards } from "@/components/dashboard/CaseCountCards";
 import { NeedsReassignmentCard } from "@/components/dashboard/NeedsReassignmentCard";
 import { ReviewQueue } from "@/components/dashboard/ReviewQueue";
@@ -17,6 +18,7 @@ import { formatWibClock } from "@/lib/datetime/formatWib";
  * Peran selain Kontributor dan Admin dijawab 403 oleh server, jadi dasbornya tidak dipanggil sama sekali.
  */
 export default function DashboardPage() {
+  useLanguage();
   const auth = useAuth();
   const user = auth.status === "authenticated" ? auth.user : null;
   const firstName = user === null ? "" : user.name.split(" ")[0];

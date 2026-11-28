@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useState } from "react";
 
 import { TrendFilters } from "@/components/reports/trend/TrendFilters";
@@ -31,6 +32,7 @@ export function TrendView({
   trendGateway = httpTrendGateway,
   reportsGateway = httpReportsGateway,
 }: Readonly<Partial<Gateways>>) {
+  useLanguage();
   const auth = useAuth();
   if (auth.status === "loading") return <LoadingState />;
   if (auth.status !== "authenticated") return null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -55,6 +56,7 @@ function PublishedTable({ items }: Readonly<{ items: readonly PublishedReportLis
  * tetapi tetap tersimpan dan bisa dibuka dari Laporan perbandingan (status Digantikan).
  */
 export function PublishedReportList({ gateway = httpPublicationGateway }: Readonly<{ gateway?: PublicationGateway }>) {
+  useLanguage();
   const published = useAsyncResource<PublishedReportListItem[]>(
     "published-reports",
     () => gateway.listPublished(),

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "./I18nProvider";
@@ -19,8 +19,8 @@ export function AccountLanguageSync() {
 }
 
 /**
- * Tells the user when a choice could not be saved. It must sit above LanguageBoundary: the roll back changes the
- * language, which remounts everything inside the boundary, and a watcher there would forget the failure.
+ * Tells the user when a choice could not be saved (the screen has already gone back to the saved language).
+ * It lives in the layout, outside any page, so it reports once whatever page is open.
  */
 export function LanguageSaveFailureToast() {
   const { saveFailures, t } = useI18n();
@@ -34,14 +34,4 @@ export function LanguageSaveFailureToast() {
   }, [saveFailures, showToast, t]);
 
   return null;
-}
-
-/**
- * Remounts its children when the language changes, so every plain formatter call (formatWib, formatScore, ...)
- * renders again in the new language without each of them subscribing. Cost: unsaved form input inside is lost
- * on a switch, and the pages fetch their data again once.
- */
-export function LanguageBoundary({ children }: Readonly<{ children: ReactNode }>) {
-  const { language } = useI18n();
-  return <Fragment key={language}>{children}</Fragment>;
 }
