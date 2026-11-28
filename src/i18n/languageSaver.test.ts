@@ -166,6 +166,21 @@ describe("language saver", () => {
     expect(shown).toEqual(["id"]);
   });
 
+  // Edge: the most common load. /me says the same language the page already shows (from localStorage), so
+  // nothing is applied again: a second apply would remount the pages for no change.
+  it("applies nothing when the account language is the one already shown", async () => {
+    // Arrange
+    const { saver, save, shown } = setup("id");
+
+    // Act
+    saver.reset("id");
+    await saver.idle();
+
+    // Assert
+    expect(shown).toEqual([]);
+    expect(save).not.toHaveBeenCalled();
+  });
+
   // Positive: the account language from /me becomes the saved value, so choosing it again sends nothing.
   it("takes the account language from reset as already saved", async () => {
     // Arrange

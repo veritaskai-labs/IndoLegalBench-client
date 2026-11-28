@@ -18,6 +18,59 @@ export type LanguageSaver = {
   idle: () => Promise<void>;
 };
 
-export function createLanguageSaver(_ports: LanguageSaverPorts, _initial: Language): LanguageSaver {
-  return { reset: () => {}, choose: () => {}, idle: () => Promise.resolve() };
+/**
+ * Optimistic language switch that keeps screen and account the same (PBI-26 AC7).
+ *
+ * Only one request is in flight. Later clicks change `wanted` and bump `version`; when the open request ends,
+ * the loop sends `wanted` if it still differs from what the account holds. So the server never gets two
+ * choices out of order. A failure rolls back only when no newer click came after it, and it rolls back to
+ * `saved` (what the account holds), not to the previous click.
+ */
+export function createLanguageSaver(ports: LanguageSaverPorts, initial: Language): LanguageSaver {
+  let saved = initial;
+  let wanted = initial;
+  let version = 0;
+  let running: Promise<void> | null = null;
+
+  async function run(): Promise<void> {
+    while (wanted !== saved) {
+      const target = wanted;
+      const sentAt = version;
+      try {
+        await ports.save(target);
+        saved = target;
+      } catch {
+        if (sentAt === version) {
+          wanted = saved;
+          ports.apply(saved);
+          ports.onFailure();
+        }
+      }
+    }
+  }
+
+  function start(): void {
+    running ??= run().finally(() => {
+      running = null;
+    });
+  }
+
+  return {
+    reset(language) {
+      // A choice is being saved: its answer decides what the account holds, so a late /me must not undo it.
+      if (running) return;
+      saved = language;
+      if (wanted === language) return;
+      wanted = language;
+      ports.apply(language);
+    },
+    choose(language) {
+      if (language === wanted) return;
+      wanted = language;
+      version += 1;
+      ports.apply(language);
+      start();
+    },
+    idle: () => running ?? Promise.resolve(),
+  };
 }
