@@ -352,6 +352,11 @@ function CaseResults({ request, revision, onPageChange, onSortChange, onPreview,
     () => listDirectoryCases(request),
     () => "Gagal memuat daftar kasus.",
   );
+  // Keep the last rows that loaded, so a new sort or page keeps the table (and the focus on its header) on screen.
+  const [shown, setShown] = useState<Awaited<ReturnType<typeof listDirectoryCases>> | null>(null);
+  if (resource.status === "ready" && resource.data !== shown) setShown(resource.data);
+  if (resource.status === "error" && shown !== null) setShown(null);
+
   const lastPage = resource.status === "ready" ? Math.max(1, Math.ceil(resource.data.total / resource.data.size)) : 1;
   const pastEnd = resource.status === "ready" && request.page > lastPage;
   useEffect(() => {
@@ -363,10 +368,11 @@ function CaseResults({ request, revision, onPageChange, onSortChange, onPreview,
     [onDuplicate, onPreview],
   );
 
-  if (resource.status === "loading" || pastEnd) return <LoadingState label="Memuat kasus…" />;
   if (resource.status === "error") return <ErrorState message={resource.message} onRetry={resource.reload} />;
+  if (shown === null || pastEnd) return <LoadingState label="Memuat kasus…" />;
 
-  const { items, total, page } = resource.data;
+  const { items, total, page } = shown;
+  const busy = resource.status === "loading";
   const filtered = Boolean(request.q || request.status || request.suiteId);
 
   return (
@@ -388,6 +394,7 @@ function CaseResults({ request, revision, onPageChange, onSortChange, onPreview,
             caption="Daftar kasus"
             controlledSort={request.sort}
             onSortChange={onSortChange}
+            busy={busy}
           />
         </div>
       )}
