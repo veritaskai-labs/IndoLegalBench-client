@@ -134,6 +134,22 @@ function isHttpUrl(value: string): boolean {
 }
 
 /**
+ * Pesan penolakan server mengikuti bahasa saat ini. Field yang disebut server
+ * menempel di isian itu; penolakan tanpa field tampil di spanduk atas.
+ */
+function presentedSaveState(
+  showValidation: boolean,
+  fieldErrors: () => Errors,
+  saveProblem: SaveProblem | null,
+  fallbackOf: (problem: SaveProblem) => string,
+): { errors: Errors; formError: string | null } {
+  const errors = showValidation ? fieldErrors() : {};
+  const problemText = saveProblem === null ? null : (saveProblem.detail ?? fallbackOf(saveProblem));
+  if (saveProblem?.field && problemText !== null) errors[saveProblem.field] = problemText;
+  return { errors, formError: saveProblem?.field ? null : problemText };
+}
+
+/**
  * Form daftar/ubah produk AI (SCRUM-117, AC1 dan AC2). Kredensial write-only:
  * saat ubah, field-nya kosong dan hanya dikirim bila diisi.
  */
@@ -384,10 +400,12 @@ export function ProviderFormDialog({
     }
   }
 
-  const errors: Errors = showValidation ? validate() : {};
-  const problemText = saveProblem && (saveProblem.detail ?? copy[saveProblem.fallback]);
-  if (saveProblem?.field && problemText !== null) errors[saveProblem.field] = problemText;
-  const formError = saveProblem?.field ? null : problemText;
+  const { errors, formError } = presentedSaveState(
+    showValidation,
+    validate,
+    saveProblem,
+    (problem) => copy[problem.fallback],
+  );
   const title = editing ? copy.editTitle : copy.createTitle;
 
   return (
