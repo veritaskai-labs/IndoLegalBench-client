@@ -58,6 +58,15 @@ const SERVER_ACTIONS = [
 ];
 
 describe("auditActionSentence", () => {
+  it.each([
+    ["review.reviewer_assigned", { source: "admin" }, "Admin assigned a reviewer"],
+    ["review.reviewer_assigned", null, "Reviewer assigned automatically"],
+    ["case.approved", null, "Case approved"],
+    ["constructor", null, "constructor"],
+  ] as const)("reports %s in English with the recorded attribution", (action, after, expected) => {
+    expect(auditActionSentence(entry({ actor_role: "admin", action, after }), "en")).toBe(expected);
+  });
+
   // K-07: the example from the UAT feedback.
   it("reads a reviewer replaced by an admin as a sentence with the actor's role", () => {
     // Arrange / Act

@@ -55,6 +55,7 @@ describe("CaseAuditHistory", () => {
         "Time", "Actor", "Action", "Object",
       ]);
       expect(screen.getByText("Case ILB-1")).toBeVisible();
+      expect(screen.getByText("Oct 6, 2026, 10:30 WIB")).toBeVisible();
       await userEvent.setup().click(screen.getByText("Contributor replied to the review discussion"));
       const detail = within(screen.getByRole("dialog", { name: "Audit record details" }));
       expect(detail.getByRole("link", { name: "Open comment discussion" })).toBeVisible();

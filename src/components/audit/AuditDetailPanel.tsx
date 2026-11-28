@@ -7,18 +7,31 @@ import { auditActionSentence, auditObjectLabel } from "@/lib/audit/auditSentence
 import { actorIdentity } from "@/lib/audit/actorLabel";
 import { formatWib } from "@/lib/audit/formatWib";
 import type { AuditEntry } from "@/types/audit";
+import { both } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { CHROME } from "@/lib/i18n/chrome";
+
+const DETAIL = both({
+  title: ["Detail catatan audit", "Audit record details"],
+  discussion: ["Buka diskusi komentar", "Open comment discussion"],
+  before: ["Sebelum", "Before"],
+  after: ["Sesudah", "After"],
+  none: ["Tidak ada", "None"],
+  reason: ["Alasan", "Reason"],
+  noReason: ["Tanpa alasan", "No reason given"],
+});
 
 type Props = {
   entry: AuditEntry;
   onClose: () => void;
 };
 
-function ValueBlock({ label, value }: Readonly<{ label: string; value: Record<string, unknown> | null }>) {
+function ValueBlock({ label, value, none }: Readonly<{ label: string; none: string; value: Record<string, unknown> | null }>) {
   return (
     <div className="min-w-0">
       <p className="text-xs font-medium text-slate-700">{label}</p>
       <pre className="mt-1 whitespace-pre-wrap break-words rounded-md bg-slate-50 p-3 text-xs text-slate-700">
-        {value === null ? "Tidak ada" : JSON.stringify(value, null, 2)}
+        {value === null ? none : JSON.stringify(value, null, 2)}
       </pre>
     </div>
   );
@@ -86,7 +99,9 @@ export function AuditDetailPanel({ entry, onClose }: Props) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
   useDialogKeyboard(onClose, closeButton, root);
-  const { primary, secondary } = actorIdentity(entry);
+  const locale = useLocale();
+  const copy = DETAIL[locale];
+  const { primary, secondary } = actorIdentity(entry, locale);
 
   return createPortal(
     <div ref={root} className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -101,19 +116,19 @@ export function AuditDetailPanel({ entry, onClose }: Props) {
       <dialog
         open
         aria-modal="true"
-        aria-label="Detail catatan audit"
+        aria-label={copy.title}
         className="relative m-0 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white p-6 text-slate-900 shadow-lg"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-slate-900">
-              {auditActionSentence(entry)}
+              {auditActionSentence(entry, locale)}
             </h2>
             <p className="mt-1 font-mono text-xs text-slate-500">{entry.action}</p>
             <p className="mt-1 break-words text-xs text-slate-500">
-              {formatWib(entry.occurred_at)} · {primary}
+              {formatWib(entry.occurred_at, locale)} · {primary}
               {secondary && ` (${secondary})`} ·{" "}
-              {entry.entity_label && `${auditObjectLabel(entry)} · `}
+              {entry.entity_label && `${auditObjectLabel(entry, locale)} · `}
               {entry.entity_id}
             </p>
           </div>
@@ -123,25 +138,25 @@ export function AuditDetailPanel({ entry, onClose }: Props) {
             onClick={onClose}
             className="shrink-0 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
           >
-            Tutup
+            {CHROME[locale].close}
           </button>
         </div>
 
         {entry.action === "review.comment_replied" && entry.entity_type === "review" && (
           <Link href={`/reviews/${encodeURIComponent(entry.entity_id)}/discussion`} target="_blank" rel="noopener noreferrer"
             className="mt-4 inline-block text-sm text-indigo-600 underline">
-            Buka diskusi komentar
+            {copy.discussion}
           </Link>
         )}
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <ValueBlock label="Sebelum" value={entry.before} />
-          <ValueBlock label="Sesudah" value={entry.after} />
+          <ValueBlock label={copy.before} none={copy.none} value={entry.before} />
+          <ValueBlock label={copy.after} none={copy.none} value={entry.after} />
         </div>
 
         <div className="mt-4">
-          <p className="text-xs font-medium text-slate-700">Alasan</p>
-          <p className="mt-1 text-sm text-slate-600">{entry.reason ?? "Tanpa alasan"}</p>
+          <p className="text-xs font-medium text-slate-700">{copy.reason}</p>
+          <p className="mt-1 text-sm text-slate-600">{entry.reason ?? copy.noReason}</p>
         </div>
       </dialog>
     </div>,

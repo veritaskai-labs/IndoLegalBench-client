@@ -4,14 +4,23 @@ import { actorIdentity } from "@/lib/audit/actorLabel";
 import { auditActionSentence, auditObjectNoun } from "@/lib/audit/auditSentence";
 import { formatWib } from "@/lib/audit/formatWib";
 import type { AuditEntry } from "@/types/audit";
+import { both, type Locale } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+
+const HEADINGS = both({
+  time: ["Waktu", "Time"],
+  actor: ["Pelaku", "Actor"],
+  action: ["Aksi", "Action"],
+  object: ["Objek", "Object"],
+});
 
 type Props = {
   entries: AuditEntry[];
   onRowClick: (entry: AuditEntry) => void;
 };
 
-function ActorCell({ entry }: Readonly<{ entry: AuditEntry }>) {
-  const { primary, secondary } = actorIdentity(entry);
+function ActorCell({ entry, locale }: Readonly<{ entry: AuditEntry; locale: Locale }>) {
+  const { primary, secondary } = actorIdentity(entry, locale);
   return (
     <>
       <span className="break-all">{primary}</span>
@@ -21,14 +30,16 @@ function ActorCell({ entry }: Readonly<{ entry: AuditEntry }>) {
 }
 
 export function AuditTable({ entries, onRowClick }: Readonly<Props>) {
+  const locale = useLocale();
+  const headings = HEADINGS[locale];
   return (
-        <table className="w-full text-left text-sm">
+    <table className="w-full text-left text-sm">
       <thead className="bg-surface text-sm font-medium text-ink-soft">
         <tr>
-          <th className="py-3 px-4">Waktu</th>
-          <th className="py-3 px-4">Pelaku</th>
-          <th className="py-3 px-4">Aksi</th>
-          <th className="py-3 px-4">Objek</th>
+          <th className="py-3 px-4">{headings.time}</th>
+          <th className="py-3 px-4">{headings.actor}</th>
+          <th className="py-3 px-4">{headings.action}</th>
+          <th className="py-3 px-4">{headings.object}</th>
         </tr>
       </thead>
       <tbody>
@@ -38,13 +49,13 @@ export function AuditTable({ entries, onRowClick }: Readonly<Props>) {
             onClick={() => onRowClick(item)}
             className="cursor-pointer border-b border-slate-100 hover:bg-slate-50"
           >
-            <td className="py-3 px-4 text-slate-600">{formatWib(item.occurred_at)}</td>
+            <td className="py-3 px-4 text-slate-600">{formatWib(item.occurred_at, locale)}</td>
             <td className="py-3 px-4 text-slate-900">
-              <ActorCell entry={item} />
+              <ActorCell entry={item} locale={locale} />
             </td>
-            <td className="py-3 px-4 text-slate-700">{auditActionSentence(item)}</td>
+            <td className="py-3 px-4 text-slate-700">{auditActionSentence(item, locale)}</td>
             <td className="py-3 px-4 text-slate-700">
-              {auditObjectNoun(item.entity_type)}{" "}
+              {auditObjectNoun(item.entity_type, locale)}{" "}
               {item.entity_label ?? (
                 <span className="font-mono text-xs text-slate-500">{item.entity_id}</span>
               )}

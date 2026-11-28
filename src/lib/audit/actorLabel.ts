@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import type { AuditActor } from "@/lib/audit/auditApi";
 import type { AuditEntry } from "@/types/audit";
 
@@ -11,7 +12,7 @@ export type ActorIdentity = {
 type ActorFields = Pick<AuditEntry, "actor_user_id" | "actor_name"> &
   Partial<Pick<AuditEntry, "actor_email">>;
 
-const SYSTEM = "Sistem";
+const SYSTEM = { id: "Sistem", en: "System" } as const;
 
 /** Trimmed text, or null when it is missing or only spaces. */
 function nonBlank(value: string | null | undefined): string | null {
@@ -20,13 +21,13 @@ function nonBlank(value: string | null | undefined): string | null {
 }
 
 /** One place decides how an audit actor reads, for the table and the log detail. */
-export function actorIdentity(entry: ActorFields): ActorIdentity {
+export function actorIdentity(entry: ActorFields, locale: Locale = DEFAULT_LOCALE): ActorIdentity {
   const email = nonBlank(entry.actor_email);
   const name = nonBlank(entry.actor_name);
   if (email) {
     return { primary: email, secondary: name && name !== email ? name : null };
   }
-  return { primary: name ?? SYSTEM, secondary: null };
+  return { primary: name ?? SYSTEM[locale], secondary: null };
 }
 
 /** Option text in the actor filter: the email tells apart users who share a name. */
