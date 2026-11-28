@@ -102,6 +102,10 @@ describe("errorSummaryText (PBI-12 AC4)", () => {
     expect(errorSummaryText(1)).toBe("1 panggilan gagal karena masalah teknis");
   });
 
+  it("groups the thousands in English", () => {
+    expect(errorSummaryText(1500, "en")).toBe("1,500 calls failed because of a technical problem");
+  });
+
   it("groups the thousands the Indonesian way", () => {
     expect(errorSummaryText(1500)).toBe("1.500 panggilan gagal karena masalah teknis");
   });

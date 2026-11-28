@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { useRegulationTypes } from "@/hooks/useRegulationTypes";
 import type { CaseFormValues, CaseWritePayload } from "@/lib/cases/caseFormMapping";
-import type { FieldSaveError } from "@/lib/cases/saveError";
+import { ApiError } from "@/lib/apiClient";
+import { mapSaveError, type FieldSaveError } from "@/lib/cases/saveError";
 import { CASE_HELP } from "@/lib/cases/caseHelpText";
 import { emptyLink, type LegalRefFormValues } from "@/lib/cases/legalRefForm";
 import { previewLegalRefs } from "@/lib/cases/legalRefPreviewApi";
@@ -373,6 +374,23 @@ describe("CaseEditorForm unsaved changes", () => {
 });
 
 describe("CaseEditorForm server errors", () => {
+  it.each([
+    [null, "This case ID is already used in another suite."],
+    ["Kode dipakai di Perburuhan", "Kode dipakai di Perburuhan"],
+  ])("updates the duplicate-ID fallback and preserves server text (%s)", async (serverText, expected) => {
+    const rejection = mapSaveError(new ApiError(409, "CASE_CODE_TAKEN", serverText), "id");
+    if (rejection.kind !== "field") throw new Error("Expected a field rejection");
+    const onSubmit = rejectingWith(rejection);
+    const form = <CaseEditorForm defaultValues={filled} onSubmit={onSubmit} />;
+    const view = render(<LocaleProvider locale="id">{form}</LocaleProvider>);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Simpan draf" }));
+    expect(screen.getByLabelText("ID kasus")).toHaveAccessibleDescription(serverText ?? "ID kasus sudah dipakai di suite lain.");
+    view.rerender(<LocaleProvider locale="en">{form}</LocaleProvider>);
+    expect(screen.getByLabelText("Case ID")).toHaveAccessibleDescription(expected);
+    expect(screen.getByLabelText("Case ID")).toHaveValue(filled.case_code);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   // onSubmit resolves with the field error the page mapped from the server
   // (mapSaveError). The form starts valid, so the browser checks pass and
   // only the server's answer decides what is shown.
