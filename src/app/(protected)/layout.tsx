@@ -8,9 +8,9 @@ import { AccountLanguageSync, LanguageBoundary, LanguageSaveFailureToast } from 
 
 export default function ProtectedLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   // SCRUM-356: the account language is applied once /me answers. The failure message sits above the boundary,
   // because a roll back remounts everything inside it.
   return (
