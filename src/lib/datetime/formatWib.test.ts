@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLanguage } from "@/i18n/languageStore";
-import { formatRelativeTime, formatWib, formatWibClock, formatWibDate } from "./formatWib";
+import { formatLastModified, formatRelativeTime, formatWib, formatWibClock, formatWibDate } from "./formatWib";
 
 
 describe("formatWib", () => {
@@ -299,5 +299,113 @@ describe("formatRelativeTime in English (PBI-26 AC5)", () => {
   it("shows the WIB date for a time in the future", () => {
     // Act / Assert
     expect(formatRelativeTime("2026-11-28T12:05:00Z")).toBe("Nov 28, 2026");
+  });
+});
+
+describe("formatLastModified (SCRUM-381, kolom Terakhir Kali Diubah)", () => {
+  // Fixed clock: 28 Nov 2026 12:00 UTC is 19.00 WIB.
+  const NOW = "2026-11-28T12:00:00Z";
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(NOW));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // Positive: the ticket's own examples and the boundaries between each band.
+  it.each([
+    ["2026-11-28T11:59:40Z", "Baru saja"],
+    ["2026-11-28T11:20:00Z", "40 menit lalu"],
+    ["2026-11-28T11:01:00Z", "59 menit lalu"],
+    ["2026-11-28T11:00:00Z", "1 jam lalu"],
+    ["2026-11-28T07:00:00Z", "5 jam lalu"],
+    ["2026-11-27T17:00:00Z", "19 jam lalu"],
+    ["2026-11-27T16:59:00Z", "Kemarin"],
+    ["2026-11-27T12:01:00Z", "Kemarin"],
+    ["2026-11-26T12:01:00Z", "2 hari lalu"],
+    ["2026-11-25T12:00:00Z", "3 hari lalu"],
+    ["2026-11-22T12:00:00Z", "6 hari lalu"],
+  ])("shows %s as %s", (iso, expected) => {
+    // Arrange / Act
+    const text = formatLastModified(iso);
+
+    // Assert
+    expect(text).toBe(expected);
+  });
+
+  // Positive: from one week on, the date and the WIB time, so a reader can tell two edits on the same day apart.
+  it.each([
+    ["2026-11-21T12:00:00Z", "21 Nov 2026, 19.00 WIB"],
+    ["2026-11-21T16:59:00Z", "21 Nov 2026, 23.59 WIB"],
+    ["2026-10-03T07:05:00Z", "03 Okt 2026, 14.05 WIB"],
+  ])("shows %s as the WIB date and time after a week", (iso, expected) => {
+    // Arrange / Act
+    const text = formatLastModified(iso);
+
+    // Assert
+    expect(text).toBe(expected);
+  });
+
+  // Edge (review of PR 140): "Kemarin" is yesterday's calendar date in WIB, not 24 to 47 hours ago.
+  // Clock: Wednesday 25 Nov 2026 08:00 WIB (01:00 UTC).
+  it.each([
+    ["2026-11-25T00:30:00Z", "30 menit lalu"],
+    ["2026-11-24T23:30:00Z", "1 jam lalu"],
+    ["2026-11-24T16:59:00Z", "Kemarin"],
+    ["2026-11-24T16:00:00Z", "Kemarin"],
+    ["2026-11-24T00:30:00Z", "Kemarin"],
+    ["2026-11-23T02:00:00Z", "2 hari lalu"],
+    ["2026-11-23T16:59:00Z", "2 hari lalu"],
+  ])("with the clock on Wednesday 08.00 WIB, shows %s as %s", (iso, expected) => {
+    // Arrange
+    vi.setSystemTime(new Date("2026-11-25T01:00:00Z"));
+
+    // Act
+    const text = formatLastModified(iso);
+
+    // Assert
+    expect(text).toBe(expected);
+  });
+
+  // Edge: less than an hour ago but across midnight WIB is still counted in minutes, not as "Kemarin".
+  it("counts minutes across midnight WIB when the edit is under an hour old", () => {
+    // Arrange: 00.20 WIB on 28 Nov
+    vi.setSystemTime(new Date("2026-11-27T17:20:00Z"));
+
+    // Act
+    const text = formatLastModified("2026-11-27T16:50:00Z");
+
+    // Assert
+    expect(text).toBe("30 menit lalu");
+  });
+
+  // Edge: a timestamp slightly ahead of this browser's clock must not read as "dalam X menit" or crash.
+  it("shows a time in the future as the WIB date and time", () => {
+    // Arrange / Act
+    const text = formatLastModified("2026-11-28T12:05:00Z");
+
+    // Assert
+    expect(text).toBe("28 Nov 2026, 19.05 WIB");
+  });
+
+  // Negative: text that is not a date is shown as it came.
+  it("returns non-date strings unchanged", () => {
+    // Arrange / Act
+    const text = formatLastModified("bukan tanggal");
+
+    // Assert
+    expect(text).toBe("bukan tanggal");
+  });
+
+  // Edge: the existing formatRelativeTime (SuiteList, suite page) keeps its own wording.
+  it("leaves formatRelativeTime unchanged", () => {
+    // Arrange / Act
+    const text = formatRelativeTime("2026-11-28T11:20:00Z");
+
+    // Assert
+    expect(text).toBe("40 menit yang lalu");
   });
 });
