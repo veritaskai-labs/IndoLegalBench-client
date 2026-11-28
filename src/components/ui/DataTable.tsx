@@ -47,6 +47,8 @@ type Props<T> = {
   controlledSort?: SortState | null;
   /** Told about every sort the user picks, so a page can keep it (for example in the address). */
   onSortChange?: (sort: SortState) => void;
+  /** The page is loading new rows and still shows the old ones: marks the table aria-busy and dims it a little. */
+  busy?: boolean;
   /** Reset to page 1 when rows change (default true). Set false to stay on the current page across reloads. */
   resetPageOnDataChange?: boolean;
   /** Optional row click handler; clicks originating from interactive controls inside the row are ignored. */
@@ -93,6 +95,7 @@ export function DataTable<T>({
   initialSort = null,
   controlledSort,
   onSortChange,
+  busy = false,
   resetPageOnDataChange = true,
   onRowClick,
 }: Readonly<Props<T>>) {
@@ -136,7 +139,10 @@ export function DataTable<T>({
   return (
     <div className="flex flex-col gap-3">
       <div className="overflow-x-auto rounded-control border border-line bg-paper">
-        <table className="w-full border-separate border-spacing-0 text-[13px] leading-[19.5px]">
+        <table
+          aria-busy={busy || undefined}
+          className={`w-full border-separate border-spacing-0 text-[13px] leading-[19.5px] transition-opacity${busy ? " opacity-60" : ""}`}
+        >
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
             <tr>
