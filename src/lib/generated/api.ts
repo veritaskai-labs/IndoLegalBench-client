@@ -1579,7 +1579,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Unduh laporan sebagai PDF */
+        /**
+         * Unduh laporan sebagai PDF
+         * @description PDF laporan; bahasanya dicatat di nama berkas dan di bagian atas PDF (PBI-26).
+         */
         get: operations["download_report_pdf_reports__report_id__pdf_get"];
         put?: never;
         post?: never;
@@ -11322,8 +11325,8 @@ export interface operations {
     download_trend_pdf_reports_trend_pdf_get: {
         parameters: {
             query: {
-                /** @description Bahasa PDF: `en` (bawaan) atau `id`. Disiapkan untuk PBI-26. */
-                language?: components["schemas"]["ReportLanguage"];
+                /** @description Bahasa PDF: `en` atau `id`. Tanpa parameter: Inggris (PBI-26 AC1). */
+                language?: components["schemas"]["ReportLanguage"] | null;
                 /** @description Produk AI yang trennya dilihat. */
                 product_id: string;
                 /** @description Jenis kasus: `test` (bawaan, skor resmi), `dev`, atau `dev_test` (All). `dev` dan `dev_test` hanya untuk Admin dan Developer AI. */
@@ -11419,7 +11422,10 @@ export interface operations {
     };
     download_report_pdf_reports__report_id__pdf_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Bahasa PDF: `en` atau `id`. Tanpa parameter: bahasa yang tercatat di laporan. */
+                language?: components["schemas"]["ReportLanguage"] | null;
+            };
             header?: never;
             path: {
                 report_id: string;
@@ -11777,7 +11783,10 @@ export interface operations {
     };
     download_session_score_file_reports_sessions__session_id__csv_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Bahasa berkas: `en` atau `id`. Tanpa parameter: Inggris (PBI-26 AC1). Berkas tiap bahasa disimpan sendiri, bahasanya tercatat di nama berkas. */
+                language?: components["schemas"]["ReportLanguage"] | null;
+            };
             header?: never;
             path: {
                 session_id: string;
