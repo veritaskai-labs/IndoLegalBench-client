@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n/I18nProvider";
+import { markUnsavedWork } from "@/hooks/unsavedWork";
 import { getLanguage, setLanguage } from "@/i18n/languageStore";
 import { LanguageSwitch } from "./LanguageSwitch";
 
@@ -68,5 +69,71 @@ describe("LanguageSwitch (PBI-26 AC1)", () => {
 
     // Assert
     expect(save).not.toHaveBeenCalled();
+  });
+});
+
+// Adra's review point on #141: a switch remounts the page, which would throw away a half-written case or manual
+// answer. With unsaved work on screen the switch asks first.
+describe("LanguageSwitch with unsaved work", () => {
+  let release: () => void = () => {};
+  beforeEach(() => {
+    release = markUnsavedWork();
+  });
+  afterEach(() => release());
+
+  // Positive: the question names the consequence, and nothing switches yet.
+  it("asks before switching", async () => {
+    // Arrange
+    const save = renderSwitch();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Bahasa Indonesia" }));
+
+    // Assert
+    const dialog = screen.getByRole("dialog", { name: "Switch language?" });
+    expect(dialog).toHaveTextContent("You have unsaved changes on this page. Switching language will discard them.");
+    expect(getLanguage()).toBe("en");
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  // Negative: keep editing means nothing changes.
+  it("keeps the page when the user keeps editing", async () => {
+    // Arrange
+    const save = renderSwitch();
+    await userEvent.click(screen.getByRole("button", { name: "Bahasa Indonesia" }));
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(getLanguage()).toBe("en");
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  // Positive: the user accepts losing the changes.
+  it("switches when the user confirms", async () => {
+    // Arrange
+    const save = renderSwitch();
+    await userEvent.click(screen.getByRole("button", { name: "Bahasa Indonesia" }));
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Switch" }));
+
+    // Assert
+    expect(getLanguage()).toBe("id");
+    expect(save).toHaveBeenCalledWith("id");
+  });
+
+  // Edge: the pressed language changes nothing, so there is nothing to ask about.
+  it("does not ask for the language already in use", async () => {
+    // Arrange
+    renderSwitch();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "English" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
