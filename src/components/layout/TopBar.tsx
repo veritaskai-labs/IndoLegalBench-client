@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { MOBILE_NAV_ID, SIDEBAR_ID, useMobileNav } from "@/components/layout/MobileNav";
 import { replaySidebarIntro } from "@/components/layout/Sidebar";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { GlobalSearch } from "@/components/search/GlobalSearch";
 import { Icon } from "@/components/ui/Icon";
@@ -90,6 +91,7 @@ export function TopBar() {
 
         {user !== null && (
           <div className="flex items-center gap-2">
+            <LanguageSwitch />
             <NotificationBell />
             <span
               title={`${user.name} · ${ROLE_LABEL[user.role]}`}
