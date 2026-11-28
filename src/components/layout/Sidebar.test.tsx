@@ -16,6 +16,7 @@ function signedInAs(role: Role) {
     name: "Rina Hapsari",
     email: "rina@veritask.id",
     role,
+    language: "en",
   };
   useAuthMock.mockReturnValue({ status: "authenticated", user });
 }

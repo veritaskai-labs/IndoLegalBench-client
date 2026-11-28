@@ -112,6 +112,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Simpan bahasa antarmuka pengguna yang sedang login */
+        patch: operations["update_my_language_me_language_patch"];
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -294,7 +311,7 @@ export interface paths {
         };
         /**
          * Daftar kasus lintas suite dengan pencarian dan filter
-         * @description List the cases of every suite, newest update first (PBI-4 AC3, SCRUM-339).
+         * @description List the cases of every suite, newest update first unless sorted (PBI-4 AC3, SCRUM-339/379).
          *
          *     Contributor and Admin only: rows are not masked, so Developer AI keeps the
          *     per-suite list that hides test cases.
@@ -2871,6 +2888,12 @@ export interface components {
             case_code: string;
         };
         /**
+         * CaseSortKey
+         * @description Kolom daftar kasus yang bermakna untuk diurutkan. Kolom Aksi dan hitungan tidak termasuk.
+         * @enum {string}
+         */
+        CaseSortKey: "case_code" | "title" | "status" | "suite" | "split_tag" | "updated_at";
+        /**
          * CaseStatus
          * @description Server-owned lifecycle. Clients do not send this on create or update.
          * @enum {string}
@@ -3791,6 +3814,12 @@ export interface components {
             monthly_budget_idr?: number | string | null;
         };
         /**
+         * Language
+         * @description Bahasa yang didukung. Bawaan Inggris (PBI-26 AC1).
+         * @enum {string}
+         */
+        Language: "en" | "id";
+        /**
          * LastTestStatus
          * @enum {string}
          */
@@ -4387,6 +4416,7 @@ export interface components {
             /** Email */
             email: string;
             role: components["schemas"]["Role"];
+            language: components["schemas"]["Language"];
         };
         /**
          * MeasurementFilter
@@ -6471,6 +6501,11 @@ export interface components {
          */
         SessionValidity: "all" | "valid" | "invalid";
         /**
+         * SortOrder
+         * @enum {string}
+         */
+        SortOrder: "asc" | "desc";
+        /**
          * SplitTag
          * @description Dataset split stored on a version. Only dev and test are valid.
          * @enum {string}
@@ -6806,6 +6841,10 @@ export interface components {
             name: string;
             role: components["schemas"]["Role"];
         };
+        /** UserLanguageUpdateRequest */
+        UserLanguageUpdateRequest: {
+            language: components["schemas"]["Language"];
+        };
         /** UserResponse */
         UserResponse: {
             /**
@@ -7140,6 +7179,48 @@ export interface operations {
                     "X-Veritask-Idle-Deadline"?: string;
                     /** @description sessions.expires_at, set at login and not extended by requests. */
                     "X-Veritask-Absolute-Expires-At"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Tidak ada sesi aktif (`UNAUTHENTICATED`), atau sesi sudah melewati batas idle (`SESSION_EXPIRED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_my_language_me_language_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserLanguageUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {
@@ -7715,6 +7796,10 @@ export interface operations {
                 status?: components["schemas"]["CaseStatus"] | null;
                 /** @description Satu suite. Suite yang tidak ada memberi daftar kosong. */
                 suite_id?: string | null;
+                /** @description Kolom urutan. Hanya kolom data yang diizinkan; kolom Aksi dan hitungan (completeness_pct) ditolak 422. Kode kasus menjadi kunci kedua. */
+                sort?: components["schemas"]["CaseSortKey"];
+                /** @description Arah urutan. Kosong: waktu diubah dari yang terbaru, kolom lain naik. */
+                order?: components["schemas"]["SortOrder"] | null;
                 page?: number;
                 size?: number;
             };

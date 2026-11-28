@@ -37,7 +37,7 @@ const AUTHOR: User = {
 };
 
 function signedInAs(role: Role) {
-  const user: Me = { id: ADMIN_ID, name: "Ani Admin", email: "ani@veritask.ai", role };
+  const user: Me = { id: ADMIN_ID, name: "Ani Admin", email: "ani@veritask.ai", role, language: "en" };
   useAuthMock.mockReturnValue({ status: "authenticated", user });
 }
 

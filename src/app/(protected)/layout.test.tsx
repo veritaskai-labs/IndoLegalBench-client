@@ -44,6 +44,7 @@ const PENGGUNA: Me = {
   name: "Rina Author",
   email: "rina@veritask.ai",
   role: "contributor",
+  language: "en",
 };
 
 const ISI_HALAMAN = "isi halaman yang dilindungi";
