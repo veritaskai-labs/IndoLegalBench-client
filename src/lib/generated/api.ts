@@ -112,6 +112,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Simpan bahasa antarmuka pengguna yang sedang login */
+        patch: operations["update_my_language_me_language_patch"];
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -1562,7 +1579,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Unduh laporan sebagai PDF */
+        /**
+         * Unduh laporan sebagai PDF
+         * @description PDF laporan; bahasanya dicatat di nama berkas dan di bagian atas PDF (PBI-26).
+         */
         get: operations["download_report_pdf_reports__report_id__pdf_get"];
         put?: never;
         post?: never;
@@ -3797,6 +3817,12 @@ export interface components {
             monthly_budget_idr?: number | string | null;
         };
         /**
+         * Language
+         * @description Bahasa yang didukung. Bawaan Inggris (PBI-26 AC1).
+         * @enum {string}
+         */
+        Language: "en" | "id";
+        /**
          * LastTestStatus
          * @enum {string}
          */
@@ -4393,6 +4419,7 @@ export interface components {
             /** Email */
             email: string;
             role: components["schemas"]["Role"];
+            language: components["schemas"]["Language"];
         };
         /**
          * MeasurementFilter
@@ -6817,6 +6844,10 @@ export interface components {
             name: string;
             role: components["schemas"]["Role"];
         };
+        /** UserLanguageUpdateRequest */
+        UserLanguageUpdateRequest: {
+            language: components["schemas"]["Language"];
+        };
         /** UserResponse */
         UserResponse: {
             /**
@@ -7151,6 +7182,48 @@ export interface operations {
                     "X-Veritask-Idle-Deadline"?: string;
                     /** @description sessions.expires_at, set at login and not extended by requests. */
                     "X-Veritask-Absolute-Expires-At"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Tidak ada sesi aktif (`UNAUTHENTICATED`), atau sesi sudah melewati batas idle (`SESSION_EXPIRED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_my_language_me_language_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserLanguageUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {
@@ -11252,8 +11325,8 @@ export interface operations {
     download_trend_pdf_reports_trend_pdf_get: {
         parameters: {
             query: {
-                /** @description Bahasa PDF: `en` (bawaan) atau `id`. Disiapkan untuk PBI-26. */
-                language?: components["schemas"]["ReportLanguage"];
+                /** @description Bahasa PDF: `en` atau `id`. Tanpa parameter: Inggris (PBI-26 AC1). */
+                language?: components["schemas"]["ReportLanguage"] | null;
                 /** @description Produk AI yang trennya dilihat. */
                 product_id: string;
                 /** @description Jenis kasus: `test` (bawaan, skor resmi), `dev`, atau `dev_test` (All). `dev` dan `dev_test` hanya untuk Admin dan Developer AI. */
@@ -11349,7 +11422,10 @@ export interface operations {
     };
     download_report_pdf_reports__report_id__pdf_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Bahasa PDF: `en` atau `id`. Tanpa parameter: bahasa yang tercatat di laporan. */
+                language?: components["schemas"]["ReportLanguage"] | null;
+            };
             header?: never;
             path: {
                 report_id: string;
@@ -11707,7 +11783,10 @@ export interface operations {
     };
     download_session_score_file_reports_sessions__session_id__csv_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Bahasa berkas: `en` atau `id`. Tanpa parameter: Inggris (PBI-26 AC1). Berkas tiap bahasa disimpan sendiri, bahasanya tercatat di nama berkas. */
+                language?: components["schemas"]["ReportLanguage"] | null;
+            };
             header?: never;
             path: {
                 session_id: string;

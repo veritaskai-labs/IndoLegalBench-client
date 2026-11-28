@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useCallback, useEffect, useState } from "react";
 import { DeleteProductDialog } from "@/components/providers/DeleteProductDialog";
 import { ProviderFormDialog } from "@/components/providers/ProviderFormDialog";
@@ -57,6 +58,7 @@ function emptyTitle(active: boolean, type: TypeFilter): string {
  * dan tautan sidebar; tiket menulis /admin/ai-products.
  */
 export default function ProvidersPage() {
+  useLanguage();
   const { showToast } = useToast();
   const [active, setActive] = useState(true);
   const [type, setType] = useState<TypeFilter>("all");

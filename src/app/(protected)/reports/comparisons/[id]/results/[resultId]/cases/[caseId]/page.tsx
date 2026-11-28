@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
@@ -22,6 +23,7 @@ function ResultCaseView() {
 
 /** Satu kasus di balik angka laporan, sampai jawaban asli (PBI-16 AC2, D6 langkah 4–7). Suspense untuk useSearchParams. */
 export default function ResultCasePage() {
+  useLanguage();
   return (
     <Suspense>
       <ResultCaseView />

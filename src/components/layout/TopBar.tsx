@@ -1,9 +1,11 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { MOBILE_NAV_ID, SIDEBAR_ID, useMobileNav } from "@/components/layout/MobileNav";
 import { replaySidebarIntro } from "@/components/layout/Sidebar";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { GlobalSearch } from "@/components/search/GlobalSearch";
 import { Icon } from "@/components/ui/Icon";
@@ -32,6 +34,7 @@ const ICON_BUTTON = "place-items-center rounded-control text-ink hover:bg-surfac
 const SMOOTH = "duration-200 ease-out motion-reduce:transition-none";
 
 export function TopBar() {
+  useLanguage();
   const auth = useAuth();
   const menu = useMobileNav();
   // SCRUM-347: at the very top the bar is full height; once the page scrolls it stays on top, compact.
@@ -90,6 +93,10 @@ export function TopBar() {
 
         {user !== null && (
           <div className="flex items-center gap-2">
+            {/* SCRUM-356: no room at 375 px; phones get the switch in the menu panel. */}
+            <div className="hidden sm:block">
+              <LanguageSwitch />
+            </div>
             <NotificationBell />
             <span
               title={`${user.name} · ${ROLE_LABEL[user.role]}`}

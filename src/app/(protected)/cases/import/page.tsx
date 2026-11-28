@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ImportGuide } from "@/components/cases/import/ImportGuide";
@@ -98,6 +99,7 @@ function ImportWorkspace() {
  * /forbidden. Ini hanya tampilan: server tetap menjawab 403 untuk peran lain.
  */
 export default function CaseImportPage() {
+  useLanguage();
   const auth = useAuth();
   const router = useRouter();
   const isAuthenticated = auth.status === "authenticated";

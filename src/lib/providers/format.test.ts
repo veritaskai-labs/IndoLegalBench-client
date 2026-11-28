@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 
 import {
   formatDate,
@@ -81,5 +82,46 @@ describe("formatDate and formatDateTime", () => {
   it("returns a value that is not a date unchanged", () => {
     expect(formatDate("kemarin")).toBe("kemarin");
     expect(formatDateTime("kemarin")).toBe("kemarin");
+  });
+});
+
+describe("provider amounts and dates follow the language (PBI-26 AC5)", () => {
+  // Positive: English uses the currency code and comma thousands, like en-US.
+  it("shows rupiah the English way", () => {
+    // Arrange
+    setLanguage("en");
+
+    // Act / Assert
+    expect(plain(formatRupiah("1500000.00"))).toBe("IDR 1,500,000");
+    expect(plain(formatRupiahDown("1500000.75"))).toBe("IDR 1,500,000");
+  });
+
+  // Edge: rounding down still goes away from zero for a negative remainder with cents, in English too.
+  it("still rounds a negative remainder down in English", () => {
+    // Arrange
+    setLanguage("en");
+
+    // Act / Assert
+    expect(plain(formatRupiahDown("-0.50"))).toBe("-IDR 1");
+  });
+
+  it("shows provider dates the English way", () => {
+    // Arrange
+    setLanguage("en");
+
+    // Act / Assert
+    expect(formatDate("2026-09-29T01:00:00Z")).toMatch(/Sep 29, 2026/);
+    expect(formatDateTime("2026-09-29T01:00:00Z")).toMatch(/Sep 29, 2026/);
+  });
+
+  // Edge: the budget field is an input mask, not a display. The same keystrokes must mean the same amount in
+  // both languages, or "1.500" would be 1500 in Indonesian and 1.5 in English. It keeps dot thousands.
+  it("keeps the budget input mask the same in English", () => {
+    // Arrange
+    setLanguage("en");
+
+    // Act / Assert
+    expect(formatRupiahInput("1500000")).toBe("1.500.000");
+    expect(parseRupiahInput("1.500.000")).toBe(1500000);
   });
 });

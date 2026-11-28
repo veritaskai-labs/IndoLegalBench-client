@@ -16,6 +16,7 @@ const user: Me = {
   name: "Rina Hapsari",
   email: "rina@veritask.id",
   role: "contributor",
+  language: "en",
 };
 
 /** Tampilkan state auth sebagai teks supaya gampang dicek */

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useParams } from "next/navigation";
 
 import { GradingResultsBody } from "@/components/grading/GradingResultsBody";
@@ -17,6 +18,7 @@ const GENERAL_TITLE = "Hasil penilaian sesi";
  * Nama sesi dan produk datang bersama hasilnya (server#114); tanpa keduanya, judul umum dipakai.
  */
 export default function SessionResultsReportPage() {
+  useLanguage();
   const sessionId = decodeRouteParam(useParams<{ id: string }>().id);
   const results = useSessionResults(sessionId);
 

@@ -4,16 +4,21 @@ import { MobileNavProvider } from "@/components/layout/MobileNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { ToastProvider } from "@/components/ui/Toast";
+import { AccountLanguageSync, LanguageSaveFailureToast } from "@/i18n/LanguageSync";
 
 export default function ProtectedLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // SCRUM-356: the account language is applied once /me answers. A switch re-renders the pages (each page calls
+  // useLanguage), it never remounts them, so unsaved input survives.
   return (
     <AuthProvider>
+      <AccountLanguageSync />
       <AuthGuard>
         <ToastProvider>
+          <LanguageSaveFailureToast />
           <MobileNavProvider>
             <div className="flex min-h-screen flex-col">
               <TopBar />

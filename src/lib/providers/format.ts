@@ -1,3 +1,5 @@
+import type { Language } from "@/i18n/language";
+import { getLanguage } from "@/i18n/languageStore";
 import type { MeasurementType, ProviderType } from "@/types/provider";
 
 export const PROVIDER_TYPE_LABEL: Record<ProviderType, string> = {
@@ -11,16 +13,23 @@ export const MEASUREMENT_TYPE_LABEL: Record<MeasurementType, string> = {
   manual: "Manual",
 };
 
-const RUPIAH = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
+/** Kode lokal Intl per bahasa. Rupiah tetap IDR; hanya cara menulisnya yang ikut bahasa (PBI-26 AC5). */
+const INTL_LOCALE: Readonly<Record<Language, string>> = { id: "id-ID", en: "en-US" };
+
+const RUPIAH_OPTIONS = { style: "currency", currency: "IDR", maximumFractionDigits: 0 } as const;
+
+/** Dibuat sekali per bahasa karena pembuatan Intl.NumberFormat mahal. */
+const RUPIAH: Readonly<Record<Language, Intl.NumberFormat>> = {
+  id: new Intl.NumberFormat(INTL_LOCALE.id, RUPIAH_OPTIONS),
+  en: new Intl.NumberFormat(INTL_LOCALE.en, RUPIAH_OPTIONS),
+};
+
+const rupiah = () => RUPIAH[getLanguage()];
 
 /** Server mengirim Decimal sebagai string ("1500000.00"). */
 export function formatRupiah(value: string | number): string {
   const amount = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(amount) ? RUPIAH.format(amount) : String(value);
+  return Number.isFinite(amount) ? rupiah().format(amount) : String(value);
 }
 
 const DECIMAL = /^(-?)(\d+)(?:\.(\d+))?$/;
@@ -34,11 +43,11 @@ export function formatRupiahDown(value: string): string {
   const match = DECIMAL.exec(value);
   if (!match) return value;
   const [, sign, whole, fraction = ""] = match;
-  const rupiah = BigInt(whole);
-  if (sign !== "-") return RUPIAH.format(rupiah);
+  const amount = BigInt(whole);
+  if (sign !== "-") return rupiah().format(amount);
   // Negatif: ke bawah berarti menjauh dari nol bila ada sen (-0,50 menjadi -1).
   const hasCents = /[1-9]/.test(fraction);
-  return RUPIAH.format(-rupiah - BigInt(hasCents ? 1 : 0));
+  return rupiah().format(-amount - BigInt(hasCents ? 1 : 0));
 }
 
 /** Ambil angka dari isian "1.500.000" atau "Rp 1.500.000". Kosong berarti null. */
@@ -47,7 +56,10 @@ export function parseRupiahInput(text: string): number | null {
   return digits === "" ? null : Number(digits);
 }
 
-/** Tampilkan isian budget dengan titik ribuan saat diketik. */
+/**
+ * Tampilkan isian budget dengan titik ribuan saat diketik. Sengaja tidak ikut bahasa: ini masker isian, bukan
+ * tampilan, jadi ketikan yang sama harus berarti angka yang sama di kedua bahasa.
+ */
 export function formatRupiahInput(text: string): string {
   const amount = parseRupiahInput(text);
   return amount === null ? "" : new Intl.NumberFormat("id-ID").format(amount);
@@ -55,12 +67,12 @@ export function formatRupiahInput(text: string): string {
 
 export function formatDate(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(date);
+  return Number.isNaN(date.getTime()) ? iso : new Intl.DateTimeFormat(INTL_LOCALE[getLanguage()], { dateStyle: "medium" }).format(date);
 }
 
 export function formatDateTime(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? iso
-    : new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(date);
+    : new Intl.DateTimeFormat(INTL_LOCALE[getLanguage()], { dateStyle: "medium", timeStyle: "short" }).format(date);
 }

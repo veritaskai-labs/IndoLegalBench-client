@@ -16,6 +16,7 @@ function signedInAs(role: Role) {
     name: "Rina Hapsari",
     email: "rina@veritask.id",
     role,
+    language: "en",
   };
   useAuthMock.mockReturnValue({ status: "authenticated", user });
 }
@@ -233,6 +234,20 @@ describe("Sidebar", () => {
     const panel = screen.getByRole("dialog", { name: "Menu navigasi" });
     expect(within(panel).getByText("Rina Hapsari")).toBeInTheDocument();
     expect(within(panel).getByText("Kontributor")).toBeInTheDocument();
+  });
+
+  // SCRUM-356: below sm the top bar has no room for the language switch (375 px), so the phone panel offers it,
+  // the same way it shows the name the bar leaves out.
+  it("offers the language switch in the phone panel", async () => {
+    signedInAs("contributor");
+    renderWithMenu();
+
+    await userEvent.click(screen.getByRole("button", { name: "menu" }));
+
+    const panel = screen.getByRole("dialog", { name: "Menu navigasi" });
+    const group = within(panel).getByRole("group", { name: "Bahasa" });
+    expect(within(group).getByRole("button", { name: "English" })).toBeInTheDocument();
+    expect(within(group).getByRole("button", { name: "Bahasa Indonesia" })).toBeInTheDocument();
   });
 
   it("closes the panel when the backdrop is tapped", async () => {

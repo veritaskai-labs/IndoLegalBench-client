@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useState, useEffect, type ReactNode } from "react";
 import { AuditDetailPanel } from "@/components/audit/AuditDetailPanel";
 import { AuditPager } from "@/components/audit/AuditPager";
@@ -14,6 +15,7 @@ import { clampDateRange } from "@/lib/audit/dateRange";
 
 
 export default function AuditPage() {
+  useLanguage();
   const { state, query, range, page, setFilter, setPage, reload } = useAuditLog(new Date());
   const [selected, setSelected] = useState<AuditEntry | null>(null);
   

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -38,6 +39,7 @@ function fetchUsers(status: StatusFilter): Promise<User[]> {
 }
 
 export default function AdminMembersPage() {
+  useLanguage();
   const auth = useAuth();
   const router = useRouter();
 

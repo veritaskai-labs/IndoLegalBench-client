@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -23,6 +24,7 @@ import { decodeRouteParam } from "@/lib/routeParams";
  * Peran lain tetap memakai editor.
  */
 export default function CaseReadPage() {
+  useLanguage();
   const caseId = decodeRouteParam(useParams<{ id: string }>().id);
   const auth = useAuth();
   const router = useRouter();

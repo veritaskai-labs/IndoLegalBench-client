@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useRouter } from "next/navigation";
 
 import { RubricVersionForm } from "@/components/rubrics/RubricVersionForm";
@@ -15,6 +16,7 @@ const LIST = "/admin/rubrics";
  * Setelah tersimpan Admin kembali ke daftar, dan pesannya memakai nomor dari jawaban server.
  */
 export default function NewRubricVersionPage() {
+  useLanguage();
   const router = useRouter();
   const { showToast } = useToast();
   const versions = useRubricVersions();
