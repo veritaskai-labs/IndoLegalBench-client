@@ -24,6 +24,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useToast } from "@/components/ui/Toast";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { setLanguage } from "@/i18n/languageStore";
+import { useLanguage } from "@/i18n/useLanguage";
 import { formatWibDate } from "@/lib/datetime/formatWib";
 import type { Me } from "@/types";
 import ProtectedLayout from "./layout";
@@ -145,8 +146,16 @@ describe("ProtectedLayout, toast", () => {
 });
 
 // SCRUM-356: the language switch sits in the chrome, and a switch re-renders the page in the new language.
+// Like every protected page, it subscribes once (guarded by src/i18n/pageSubscription.test.ts), and it holds an
+// input so the test can see that a switch keeps what was typed.
 function DatedPage() {
-  return <p data-testid="dated">{formatWibDate("2026-10-03T07:05:00Z")}</p>;
+  useLanguage();
+  return (
+    <>
+      <p data-testid="dated">{formatWibDate("2026-10-03T07:05:00Z")}</p>
+      <input aria-label="draft" />
+    </>
+  );
 }
 
 describe("ProtectedLayout, language (PBI-26 AC5, AC7)", () => {
@@ -170,11 +179,14 @@ describe("ProtectedLayout, language (PBI-26 AC5, AC7)", () => {
     );
     expect(screen.getByTestId("dated")).toHaveTextContent("Oct 3, 2026");
 
+    await userEvent.type(screen.getByRole("textbox", { name: "draft" }), "half-written");
+
     // Act
     await userEvent.click(screen.getByRole("button", { name: "Bahasa Indonesia" }));
 
-    // Assert
+    // Assert: the page shows the new language and keeps the input (no remount, Adra on #142).
     expect(screen.getByTestId("dated")).toHaveTextContent("03 Okt 2026");
+    expect(screen.getByRole("textbox", { name: "draft" })).toHaveValue("half-written");
     expect(save).toHaveBeenCalledWith("id");
   });
 
