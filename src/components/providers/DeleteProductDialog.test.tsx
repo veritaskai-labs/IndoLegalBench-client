@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
@@ -70,6 +70,21 @@ describe("DeleteProductDialog (SCRUM-134 #2)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Produk ini sudah tidak ada, mungkin sudah dihapus admin lain. Muat ulang halaman untuk melihat daftar terbaru.",
     );
+  });
+
+  it("locks dismissal and accepts only one delete while confirmation is pending", () => {
+    const onClose = vi.fn();
+    remove.mockReturnValue(new Promise(() => undefined));
+    render(<DeleteProductDialog product={product} onClose={onClose} onDone={vi.fn()} />);
+    const confirm = screen.getByRole("button", { name: "Hapus produk" });
+    act(() => {
+      fireEvent.click(confirm);
+      fireEvent.click(confirm);
+    });
+    expect(screen.getByRole("button", { name: "Batal" })).toBeDisabled();
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(remove).toHaveBeenCalledExactlyOnceWith(product.id);
   });
 
   it("locks the confirm button while the request runs, so it is not sent twice", async () => {
