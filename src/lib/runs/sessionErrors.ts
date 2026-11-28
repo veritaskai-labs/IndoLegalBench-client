@@ -1,7 +1,5 @@
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, DEFAULT_LOCALE, fill, formatCount, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { SessionCaseResult, AttemptResult } from "@/types/measurement";
-
-const COUNT = new Intl.NumberFormat("id-ID");
 
 const SUMMARY = messages(both({
   none: ["Tidak ada panggilan yang gagal", "No calls failed"],
@@ -58,7 +56,7 @@ export function failedAttempts(cases: readonly SessionCaseResult[]): FailedAttem
 export function errorSummaryText(count: number, locale: Locale = DEFAULT_LOCALE): string {
   const copy = text(SUMMARY, locale);
   if (count === 0) return copy.none;
-  return fill(count === 1 ? copy.one : copy.some, { count: COUNT.format(count) });
+  return fill(count === 1 ? copy.one : copy.some, { count: formatCount(count, locale) });
 }
 
 /** model_version null: produk menjawab tanpa menyebut versinya, atau gagal sebelum sempat. */
