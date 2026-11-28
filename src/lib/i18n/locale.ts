@@ -46,6 +46,16 @@ const COUNT = {
   en: new Intl.NumberFormat("en-US"),
 } as const;
 
+const ONE_DECIMAL_OPTIONS = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+const ONE_DECIMAL: Record<Locale, Intl.NumberFormat> = {
+  id: new Intl.NumberFormat("id-ID", ONE_DECIMAL_OPTIONS),
+  en: new Intl.NumberFormat("en-US", ONE_DECIMAL_OPTIONS),
+};
+
+export function formatOneDecimal(value: number, locale: Locale = getLanguage()): string {
+  return ONE_DECIMAL[locale].format(value);
+}
+
 /**
  * A whole number in the active language: 1000 is "1.000" in Indonesian and "1,000" in English.
  */

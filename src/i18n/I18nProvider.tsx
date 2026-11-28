@@ -93,9 +93,15 @@ export function I18nProvider({ children, save = DEFAULT_SAVE }: Readonly<{ child
     document.documentElement.lang = language;
   }, [language]);
 
+  const applyAccountLanguage = useCallback((next: Language) => {
+    // An already-current account preference still supersedes a stale browser cache on mount.
+    if (next === getLanguage()) writeStored(next);
+    saver.reset(next);
+  }, [saver]);
+
   const actions = useMemo<Actions>(
-    () => ({ changeLanguage: saver.choose, applyAccountLanguage: saver.reset, saveFailures }),
-    [saver, saveFailures],
+    () => ({ changeLanguage: saver.choose, applyAccountLanguage, saveFailures }),
+    [saver, applyAccountLanguage, saveFailures],
   );
 
   return <I18nContext.Provider value={actions}>{children}</I18nContext.Provider>;

@@ -1,12 +1,7 @@
 import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, fill, formatOneDecimal, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CallAttemptLog } from "@/types/measurement";
-
-const DETIK = new Intl.NumberFormat("id-ID", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 
 const TRY_LABEL = messages(both({
   attempt: ["Upaya ke-{n}", "Attempt {n}"],
@@ -52,7 +47,7 @@ export function durationText(ms: number, locale: Locale = getLanguage()): string
 
   if (ms < 1000) return `${Math.round(ms)} ms`;
 
-  return fill(text(SECONDS, locale), { seconds: DETIK.format(ms / 1000) });
+  return fill(text(SECONDS, locale), { seconds: formatOneDecimal(ms / 1000, locale) });
 }
 
 export function callResultText(

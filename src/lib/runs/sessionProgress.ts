@@ -7,9 +7,7 @@
 
 import { getLanguage } from "@/i18n/languageStore";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
-
-const COUNT = new Intl.NumberFormat("id-ID");
+import { both, fill, formatCount, formatOneDecimal, messages, text, type Locale } from "@/lib/i18n/locale";
 
 const OF_TOTAL = messages({
   id: "{completed} dari {total}",
@@ -52,9 +50,6 @@ const NOT_STARTED = messages({
   en: "Not started",
 });
 
-/** Satu desimal, sama dengan yang dibulatkan server (progress._percent). */
-const PERCENT = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
 /**
  * "240 dari 300" (AC5). Total 0 di panel berarti snapshot belum ada. Daftar sesi
  * sengaja berbeda di kasus ini: lihat formatProgress di sessionRules.
@@ -69,14 +64,14 @@ export function callCountText(completed: number, total: number, locale: Locale =
  * dan daftar sesi, supaya satu sesi terbaca sama di kedua halaman.
  */
 export function countOfTotal(completed: number, total: number, locale: Locale = getLanguage()): string {
-  return fill(text(OF_TOTAL, locale), { completed: COUNT.format(completed), total: COUNT.format(total) });
+  return fill(text(OF_TOTAL, locale), { completed: formatCount(completed, locale), total: formatCount(total, locale) });
 }
 
 /** "80,0%". Bukan angka berarti agregasinya rusak, jadi tanda hubung, bukan "NaN%". */
-export function percentText(value: string | number): string {
+export function percentText(value: string | number, locale: Locale = getLanguage()): string {
   const percent = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(percent)) return "–";
-  return `${PERCENT.format(percent)}%`;
+  return `${formatOneDecimal(percent, locale)}%`;
 }
 
 /**
@@ -91,7 +86,7 @@ export function failedText(
   locale: Locale = getLanguage(),
 ): string {
   if (failed === 0) return text(FAILURES_NONE, locale);
-  return `${countOfTotal(failed, completedCalls, locale)} (${percentText(percentFailed)})`;
+  return `${countOfTotal(failed, completedCalls, locale)} (${percentText(percentFailed, locale)})`;
 }
 
 /**
@@ -117,7 +112,7 @@ export function remainingTimeText(seconds: number | null, locale: Locale = getLa
  * kolomnya nullable di kontrak (server SCRUM-215), mengikuti measurement_sessions.
  */
 export function startedAtText(iso: string | null, locale: Locale = getLanguage()): string {
-  return iso === null ? text(NOT_STARTED, locale) : formatWib(iso);
+  return iso === null ? text(NOT_STARTED, locale) : formatWib(iso, locale);
 }
 
 /**
