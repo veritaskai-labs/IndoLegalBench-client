@@ -25,10 +25,11 @@ export function LanguageSwitch() {
 
   return (
     <>
-      <div
-        role="group"
+      {/* A native fieldset carries the group role itself (Sonar S6819); the label stays an aria-label because a
+          legend would add visible text to a bar that has no room for it. */}
+      <fieldset
         aria-label={t("language.label")}
-        className="inline-flex h-8 shrink-0 items-center rounded-control border border-line-soft p-0.5 text-xs font-semibold"
+        className="m-0 inline-flex h-8 min-w-0 shrink-0 items-center rounded-control border border-line-soft p-0.5 text-xs font-semibold"
       >
         {LANGUAGES.map((option) => {
           const active = option === language;
@@ -49,7 +50,7 @@ export function LanguageSwitch() {
             </button>
           );
         })}
-      </div>
+      </fieldset>
       {pending !== null && (
         <ConfirmDialog
           title={t("language.unsavedTitle")}
