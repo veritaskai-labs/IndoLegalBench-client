@@ -6,7 +6,8 @@
 // jadi hasil hanya ditampilkan di bawah rujukan yang isinya masih sama dengan
 // yang dikirim.
 
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { type Locale } from "@/lib/i18n/locale";
 import { toLegalRefPayload, type LegalRefPayload } from "./caseFormMapping";
 import type { LegalRefFormValues, LegalRefLinkFormValues } from "./legalRefForm";
 import type { LegalRefPreviewItem } from "./legalRefPreviewApi";
@@ -38,7 +39,7 @@ export function buildPreviewRequest(refs: readonly LegalRefFormValues[]): {
 export function alignPreviews(
   refs: readonly LegalRefFormValues[],
   result: PreviewResult | null,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): (CitationPreview | null)[] {
   const { sent } = buildPreviewRequest(refs);
   return refs.map((ref, index) => {

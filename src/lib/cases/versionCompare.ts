@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { VersionCompare, VersionSections } from "@/types/caseVersion";
 import { SECTION_KEYS, sectionLabel, sectionLines, visibleChanged } from "./versionSections";
 
@@ -22,7 +23,7 @@ const SUMMARY_COPY = messages(both({
  * mengikuti tabel, bukan urutan dari server. Nama yang belum dikenal client tetap disebut di akhir
  * supaya perubahan dari server yang lebih baru tidak hilang diam-diam.
  */
-export function changeSummary(changed: readonly string[], locale: Locale = DEFAULT_LOCALE): string {
+export function changeSummary(changed: readonly string[], locale: Locale = getLanguage()): string {
   const names = new Set(visibleChanged(changed));
   const known = COMPARE_SECTION_KEYS.filter((key) => names.has(key));
   const unknown = [...names].filter((name) => name !== "case_code" && !SECTION_KEYS.includes(name as SectionKey));
@@ -67,7 +68,7 @@ const unmarked = (lines: string[]): MarkedLine[] => lines.map((text) => ({ text,
 export function markedSectionLines(
   key: SectionKey,
   result: VersionCompare,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): { a: MarkedLine[]; b: MarkedLine[] } {
   const a = sectionLines(key, result.a.sections, locale);
   const b = sectionLines(key, result.b.sections, locale);

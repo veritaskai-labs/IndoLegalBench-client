@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CaseStatus } from "@/types/case";
 
 /**
@@ -15,7 +16,7 @@ const CASE_STATUS_TEXT = messages(both({
 /** Indonesian names. Dashboard cards still read this until SCRUM-358. */
 export const CASE_STATUS_LABEL: Record<CaseStatus, string> = CASE_STATUS_TEXT.id;
 
-export function caseStatusLabel(status: CaseStatus, locale: Locale = DEFAULT_LOCALE): string {
+export function caseStatusLabel(status: CaseStatus, locale: Locale = getLanguage()): string {
   return text(CASE_STATUS_TEXT, locale)[status];
 }
 

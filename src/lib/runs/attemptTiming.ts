@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 
 const TIMING = messages(both({
   notStarted: ["Belum dimulai", "Not started"],
@@ -18,7 +19,7 @@ type AttemptStamps = { started_at: string | null; finished_at: string | null };
  * Server mengirim keduanya sebagai ISO UTC dan null untuk data lama, percobaan yang belum jalan,
  * atau percobaan yang dibuka lagi lewat coba ulang; tampilan ke WIB dikerjakan di sini.
  */
-export function describeAttemptTiming(attempt: AttemptStamps, locale: Locale = DEFAULT_LOCALE): AttemptTiming {
+export function describeAttemptTiming(attempt: AttemptStamps, locale: Locale = getLanguage()): AttemptTiming {
   const copy = text(TIMING, locale);
   return {
     started: attempt.started_at === null ? copy.notStarted : formatWib(attempt.started_at),

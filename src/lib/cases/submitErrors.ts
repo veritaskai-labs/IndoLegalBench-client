@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError, type MissingSection } from "@/lib/apiClient";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 const SUBMIT_COPY = messages(both({
   notSubmittable: ["Versi ini sedang ditinjau atau sudah disetujui.", "This version is in review or already approved."],
@@ -11,7 +12,7 @@ const SUBMIT_COPY = messages(both({
   fallback: ["Gagal mengajukan kasus. Coba lagi.", "Could not submit the case. Try again."],
 }));
 
-export function mapSubmitError(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function mapSubmitError(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(SUBMIT_COPY, locale);
   if (!(error instanceof ApiError)) return copy.fallback;
 

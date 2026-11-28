@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ModelParams } from "@/types/provider";
 
 /**
@@ -29,7 +30,7 @@ function isObject(value: unknown): value is ModelParams {
 }
 
 /** Teks kosong dan {} berarti default penyedia, jadi dikirim sebagai null. */
-export function parseModelParams(input: string, locale: Locale = DEFAULT_LOCALE): ParsedModelParams {
+export function parseModelParams(input: string, locale: Locale = getLanguage()): ParsedModelParams {
   if (input.trim() === "") return { params: null, error: null };
 
   const errors = text(MODEL_PARAMS_ERRORS, locale);

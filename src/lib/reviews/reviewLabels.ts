@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { RoundDecision, VerdictDecision } from "@/types/review";
 import type { AssignmentStatus, RoundStatus, VerdictView } from "@/types/reviewAdmin";
 import type { ReviewBlocker } from "./verdictRules";
@@ -78,47 +79,47 @@ export const VERDICT_DECISION_LABEL: Record<VerdictDecision, string> = VERDICT_D
 
 export const ROUND_DECISION_LABEL: Record<RoundDecision, string> = ROUND_DECISIONS.id;
 
-export function verdictFormLabel(decision: VerdictDecision, locale: Locale = DEFAULT_LOCALE): string {
+export function verdictFormLabel(decision: VerdictDecision, locale: Locale = getLanguage()): string {
   return text(VERDICT_FORM, locale)[decision];
 }
 
-export function verdictHint(decision: VerdictDecision, locale: Locale = DEFAULT_LOCALE): string {
+export function verdictHint(decision: VerdictDecision, locale: Locale = getLanguage()): string {
   return text(VERDICT_HINTS, locale)[decision];
 }
 
-export function roundOutcomeLabel(decision: RoundDecision, locale: Locale = DEFAULT_LOCALE): string {
+export function roundOutcomeLabel(decision: RoundDecision, locale: Locale = getLanguage()): string {
   return text(ROUND_OUTCOMES, locale)[decision];
 }
 
-export function blockerMessage(blocker: ReviewBlocker, locale: Locale = DEFAULT_LOCALE): string {
+export function blockerMessage(blocker: ReviewBlocker, locale: Locale = getLanguage()): string {
   return text(BLOCKERS, locale)[blocker];
 }
 
-export function roundStatusLabel(status: RoundStatus, locale: Locale = DEFAULT_LOCALE): string {
+export function roundStatusLabel(status: RoundStatus, locale: Locale = getLanguage()): string {
   return text(ROUND_STATUSES, locale)[status];
 }
 
-export function assignmentStatusLabel(status: AssignmentStatus, locale: Locale = DEFAULT_LOCALE): string {
+export function assignmentStatusLabel(status: AssignmentStatus, locale: Locale = getLanguage()): string {
   return text(ASSIGNMENT_STATUSES, locale)[status];
 }
 
-export function verdictDecisionLabel(decision: VerdictDecision, locale: Locale = DEFAULT_LOCALE): string {
+export function verdictDecisionLabel(decision: VerdictDecision, locale: Locale = getLanguage()): string {
   return text(VERDICT_DECISIONS, locale)[decision];
 }
 
-export function roundDecisionLabel(decision: RoundDecision, locale: Locale = DEFAULT_LOCALE): string {
+export function roundDecisionLabel(decision: RoundDecision, locale: Locale = getLanguage()): string {
   return text(ROUND_DECISIONS, locale)[decision];
 }
 
 /** AC3 meminta status penilaian sudah atau belum, jadi null pun punya kata-katanya sendiri. */
 export function verdictLabel(
   verdict: VerdictView | null | undefined,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   return verdict ? verdictDecisionLabel(verdict.decision, locale) : text(NOT_YET_REVIEWED, locale);
 }
 
 /** F-02: versi baru kasus yang sudah disetujui. Versi lama tetap berlaku sampai versi ini diputuskan. */
-export function newVersionLabel(version: number | null, locale: Locale = DEFAULT_LOCALE): string | null {
+export function newVersionLabel(version: number | null, locale: Locale = getLanguage()): string | null {
   return version === null ? null : fill(text(NEW_VERSION, locale), { version });
 }

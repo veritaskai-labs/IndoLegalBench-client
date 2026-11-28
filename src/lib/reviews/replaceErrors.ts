@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 const DEFAULT_MESSAGE = messages({
   id: "Gagal mengganti reviewer. Coba lagi.",
@@ -31,7 +32,7 @@ function known(map: Record<string, string>, key: string): string | undefined {
   return Object.hasOwn(map, key) ? map[key] : undefined;
 }
 
-export function mapReplaceError(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function mapReplaceError(error: unknown, locale: Locale = getLanguage()): string {
   const fallback = text(DEFAULT_MESSAGE, locale);
   if (!(error instanceof ApiError)) return fallback;
   return (

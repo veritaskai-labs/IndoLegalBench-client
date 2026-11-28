@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 /** Satu syarat isian: nama yang ditampilkan ke pengguna dan apakah sudah terpenuhi. */
 export type Requirement = readonly [label: string, met: boolean];
@@ -12,7 +13,7 @@ const COPY = messages(both({
 /** Kalimat alasan tombol mati dari syarat yang belum terpenuhi, atau null bila semuanya terpenuhi. */
 export function missingRequirementsText(
   requirements: readonly Requirement[],
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string | null {
   const missing = requirements.filter(([, met]) => !met).map(([label]) => label);
   if (missing.length === 0) return null;

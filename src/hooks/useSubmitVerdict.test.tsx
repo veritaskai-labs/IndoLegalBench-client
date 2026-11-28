@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import { submitVerdict } from "@/lib/reviews/reviewApi";
 import { ASSIGNMENT_ID, makeVerdictResult } from "@/test/reviewFixtures";
 import { useSubmitVerdict } from "./useSubmitVerdict";
@@ -15,10 +15,6 @@ const REVISE = { decision: "revise", comment: "Pasal salah" } as const;
 
 beforeEach(() => {
   submitMock.mockReset();
-});
-
-afterEach(() => {
-  resetMockLocale();
 });
 
 describe("useSubmitVerdict", () => {
@@ -84,7 +80,7 @@ describe("useSubmitVerdict", () => {
   });
 
   it("maps a missing verdict in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     const { result } = renderHook(() => useSubmitVerdict(ASSIGNMENT_ID, null, vi.fn()));
 
     await act(async () => result.current.submit());
@@ -97,7 +93,7 @@ describe("useSubmitVerdict", () => {
     const { result, rerender } = renderHook(() => useSubmitVerdict(ASSIGNMENT_ID, APPROVE, vi.fn()));
     await act(async () => result.current.submit());
     expect(result.current.error).toBe("Gagal mengirim penilaian. Coba lagi.");
-    setMockLocale("en");
+    setLanguage("en");
     rerender();
     expect(result.current.error).toBe("Could not submit the verdict. Try again.");
     expect(submitMock).toHaveBeenCalledTimes(1);

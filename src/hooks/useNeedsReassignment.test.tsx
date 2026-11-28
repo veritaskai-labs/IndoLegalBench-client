@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 
 vi.mock("@/lib/reviews/reviewApi", () => ({ listNeedsReassignment: vi.fn() }));
 
@@ -33,10 +33,6 @@ function rejectedWith(error: unknown) {
 describe("useNeedsReassignment", () => {
   beforeEach(() => {
     listMock.mockReset();
-  });
-
-  afterEach(() => {
-    resetMockLocale();
   });
 
   // Positif
@@ -75,7 +71,7 @@ describe("useNeedsReassignment", () => {
   });
 
   it("keeps the general message in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     listMock.mockReturnValue(rejectedWith(new Error("offline")));
 
     const { result } = renderHook(() => useNeedsReassignment());

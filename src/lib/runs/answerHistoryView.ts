@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ManualAnswerHistoryEntry } from "@/types/measurement";
 
 const ACTOR = messages(both({
@@ -34,7 +35,7 @@ export type HistoryVersion = {
 export function actorLabel(
   actorId: string | null,
   currentUserId: string | null,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   const copy = text(ACTOR, locale);
   if (actorId === null) return copy.unknown;
@@ -45,7 +46,7 @@ export function actorLabel(
 export function toHistoryVersions(
   entries: readonly ManualAnswerHistoryEntry[],
   currentUserId: string | null,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): HistoryVersion[] {
   return entries.map((entry, index) => ({
     key: entry.id,

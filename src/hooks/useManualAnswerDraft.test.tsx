@@ -1,14 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import type { ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerResponse, ManualAttemptSlot } from "@/types/measurement";
 import { useManualAnswerDraft } from "./useManualAnswerDraft";
-
-afterEach(() => {
-  resetMockLocale();
-});
 
 const NOW = new Date("2026-11-08T03:30:00Z");
 const RESPONSE = { attempt_id: "att-1", session_status: "partially_filled" } as ManualAnswerResponse;
@@ -89,7 +85,7 @@ describe("editing", () => {
     await act(async () => result.current.save());
     expect(result.current.errors.note).toMatch(/Catatan wajib/);
 
-    setMockLocale("en");
+    setLanguage("en");
     rerender();
     expect(result.current.errors.note).toBe("A note is required when the platform refused to answer.");
     expect(result.current.draft.answerMd).toBe("Jawaban yang saya tulis");
@@ -215,7 +211,7 @@ describe("save on an unfilled slot (AC4, AC6)", () => {
   });
 
   it("uses the English fallback when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     const save = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
     const { result } = setup(slot(), fakeGateway(save));
     act(() => result.current.setField("answerMd", "Jawaban"));

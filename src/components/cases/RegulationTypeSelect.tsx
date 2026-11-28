@@ -1,5 +1,6 @@
 "use client";
 
+import { getLanguage } from "@/i18n/languageStore";
 import {
   useCallback,
   useEffect,
@@ -10,7 +11,7 @@ import {
   type Ref,
 } from "react";
 import { searchRegulationTypes } from "@/lib/cases/regulationTypeSearch";
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { RegulationType } from "@/types/regulationType";
 
@@ -52,7 +53,7 @@ function stepActive(key: "ArrowDown" | "ArrowUp", current: number, count: number
 export function regulationTypeStatusMessage(
   total: number,
   matches: number,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string | undefined {
   const copy = text(COPY, locale);
   if (total === 0) return copy.empty;

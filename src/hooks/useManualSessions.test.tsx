@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 import { useManualSessions } from "./useManualSessions";
 import { listManualSessions } from "@/lib/runs/manualRunsApi";
 import type { SessionListItem } from "@/types/measurement";
@@ -31,10 +31,6 @@ const MOCK_ROWS: SessionListItem[] = [
 describe("useManualSessions (PBI-22 AC8, AC11)", () => {
   beforeEach(() => {
     mockList.mockReset();
-  });
-
-  afterEach(() => {
-    resetMockLocale();
   });
 
   it("loads manual session list successfully", async () => {
@@ -74,7 +70,7 @@ describe("useManualSessions (PBI-22 AC8, AC11)", () => {
   });
 
   it("explains a failed load in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     mockList.mockRejectedValue(new Error("Network Error"));
 
     const { result } = renderHook(() => useManualSessions());

@@ -9,8 +9,9 @@
 // Daftar field per bentuk hanya mengatur apa yang tampil. Server tetap yang
 // memutuskan isian mana yang sah.
 
+import { getLanguage } from "@/i18n/languageStore";
 import type { components } from "@/lib/generated/api";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 export type LinkForm = components["schemas"]["LegalRefLinkWrite"]["form"];
 export type LinkConnector = components["schemas"]["LegalRefLinkWrite"]["connector"];
@@ -59,7 +60,7 @@ const FORM_OPTION_COPY = messages(both({
 }));
 
 export function linkFormOptions(
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): readonly { value: LinkForm; label: string }[] {
   const copy = text(FORM_OPTION_COPY, locale);
   return [
@@ -70,16 +71,16 @@ export function linkFormOptions(
 }
 
 /** Indonesian labels. Existing imports keep reading this. */
-export const LINK_FORM_OPTIONS: readonly { value: LinkForm; label: string }[] = linkFormOptions();
+export const LINK_FORM_OPTIONS: readonly { value: LinkForm; label: string }[] = linkFormOptions("id");
 
 /** Pilihan di link pertama: empat bentuk AC4, Teks Bebas terakhir. */
 export function refModeOptions(
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): readonly { value: RefMode; label: string }[] {
   return [...linkFormOptions(locale), { value: "free_text", label: text(FORM_OPTION_COPY, locale).freeText }];
 }
 
-export const REF_MODE_OPTIONS: readonly { value: RefMode; label: string }[] = refModeOptions();
+export const REF_MODE_OPTIONS: readonly { value: RefMode; label: string }[] = refModeOptions("id");
 
 const DEFAULT_FORM: LinkForm = "pasal";
 

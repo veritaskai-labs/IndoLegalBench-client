@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CallAttemptLog } from "@/types/measurement";
 
 const DETIK = new Intl.NumberFormat("id-ID", {
@@ -40,13 +41,13 @@ const EMPTY_CALLS = messages({
 
 export function tryLabel(
   call: Pick<CallAttemptLog, "try_no" | "is_manual_retry">,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   const copy = text(TRY_LABEL, locale);
   return fill(call.is_manual_retry ? copy.retry : copy.attempt, { n: call.try_no });
 }
 
-export function durationText(ms: number, locale: Locale = DEFAULT_LOCALE): string {
+export function durationText(ms: number, locale: Locale = getLanguage()): string {
   if (!Number.isFinite(ms) || ms < 0) return "–";
 
   if (ms < 1000) return `${Math.round(ms)} ms`;
@@ -56,7 +57,7 @@ export function durationText(ms: number, locale: Locale = DEFAULT_LOCALE): strin
 
 export function callResultText(
   call: Pick<CallAttemptLog, "result" | "failure_kind">,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   if (call.result === "ok") return text(RESULT_OK, locale);
 
@@ -86,15 +87,15 @@ export function rawResponseText(
 }
 
 
-export function maskedNotice(locale: Locale = DEFAULT_LOCALE): string {
+export function maskedNotice(locale: Locale = getLanguage()): string {
   return text(MASKED, locale);
 }
 
-export function emptyCallsText(locale: Locale = DEFAULT_LOCALE): string {
+export function emptyCallsText(locale: Locale = getLanguage()): string {
   return text(EMPTY_CALLS, locale);
 }
 
-export function mapCallDetailError(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function mapCallDetailError(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(CALL_ERRORS, locale);
   if (!(error instanceof ApiError)) return copy.load;
   if (error.code === "ATTEMPT_NOT_FOUND") return copy.attempt;

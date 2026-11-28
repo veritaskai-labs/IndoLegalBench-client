@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { apiFetch, apiFetchBlob, ApiError } from "@/lib/apiClient";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { messages, text, type Locale } from "@/lib/i18n/locale";
 import { EVIDENCE_LIMIT_MESSAGE, type EvidenceInput } from "@/lib/runs/manualEvidenceRules";
 import type {
   EvidenceRead,
@@ -94,7 +95,7 @@ const ERROR_MESSAGES = messages({
 });
 
 /** Pesan server dipakai dulu (sudah spesifik); kode dikenal memakai tabel; sisanya cadangan. */
-export function answerErrorMessage(error: unknown, fallback?: string, locale: Locale = DEFAULT_LOCALE): string {
+export function answerErrorMessage(error: unknown, fallback?: string, locale: Locale = getLanguage()): string {
   const copy = text(ERROR_MESSAGES, locale);
   const fallbackText = fallback ?? copy.fallback;
   if (error instanceof ApiError) {

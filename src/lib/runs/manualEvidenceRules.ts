@@ -1,4 +1,5 @@
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { messages, text, type Locale } from "@/lib/i18n/locale";
 
 /** Batas bukti per jawaban (AC7). Server memeriksa lagi dengan 409 EVIDENCE_LIMIT_REACHED. */
 export const MAX_EVIDENCE_PER_ANSWER = 3;
@@ -22,7 +23,7 @@ const EVIDENCE_TEXT = messages({
 
 export const EVIDENCE_LIMIT_MESSAGE = EVIDENCE_TEXT.id.limit;
 
-export function evidenceMessage(issue: keyof typeof EVIDENCE_TEXT.id, locale: Locale = DEFAULT_LOCALE): string {
+export function evidenceMessage(issue: keyof typeof EVIDENCE_TEXT.id, locale: Locale = getLanguage()): string {
   return text(EVIDENCE_TEXT, locale)[issue];
 }
 
@@ -59,7 +60,7 @@ export function canAddEvidence(count: number | null): boolean {
 }
 
 /** Pesan galat untuk bukti yang akan ditambah, atau null bila boleh dikirim ke server. */
-export function validateEvidence(input: EvidenceInput, currentCount: number, locale: Locale = DEFAULT_LOCALE): string | null {
+export function validateEvidence(input: EvidenceInput, currentCount: number, locale: Locale = getLanguage()): string | null {
   if (!canAddEvidence(currentCount)) return evidenceMessage("limit", locale);
   const rule = KIND_RULES[input.kind] as (value: EvidenceInput) => EvidenceIssue | null;
   const issue = rule(input);

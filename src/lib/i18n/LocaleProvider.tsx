@@ -2,14 +2,11 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { text, type Locale } from "./locale";
-import { mockLocale } from "./localeMock";
+import { useLanguage } from "@/i18n/useLanguage";
 
 const LocaleContext = createContext<Locale | null>(null);
 
-/**
- * Test stand-in that pins the language mock for the tree under it.
- * Production does not mount this. SCRUM-356's real source will replace the mock.
- */
+/** Override the language for an isolated component tree. */
 export function LocaleProvider({
   locale,
   children,
@@ -17,9 +14,10 @@ export function LocaleProvider({
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }
 
-/** The mock language, or the language a test pinned on this tree. */
+/** Prefer a subtree override when provided. Otherwise follow the account language store. */
 export function useLocale(): Locale {
-  return useContext(LocaleContext) ?? mockLocale();
+  const language = useLanguage();
+  return useContext(LocaleContext) ?? language;
 }
 
 /** The catalog entry for the language on screen. */

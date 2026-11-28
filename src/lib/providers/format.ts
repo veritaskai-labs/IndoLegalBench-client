@@ -1,6 +1,6 @@
 import type { Language } from "@/i18n/language";
 import { getLanguage } from "@/i18n/languageStore";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text } from "@/lib/i18n/locale";
 import type { MeasurementType, ProviderType } from "@/types/provider";
 
 export const PROVIDER_TYPE_LABEL: Record<ProviderType, string> = {
@@ -20,7 +20,7 @@ export const MEASUREMENT_TYPE_LABEL: Record<MeasurementType, string> = {
   manual: MEASUREMENT_TYPE_COPY.id.manual,
 };
 
-export function measurementTypeLabel(type: MeasurementType, locale: Locale = DEFAULT_LOCALE): string {
+export function measurementTypeLabel(type: MeasurementType, locale: Language = getLanguage()): string {
   return text(MEASUREMENT_TYPE_COPY, locale)[type];
 }
 

@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Role } from "@/types";
 import type { SessionDetail } from "@/types/measurement";
 
@@ -49,7 +50,7 @@ const ACCEPT_ERRORS = messages({
   },
 });
 
-export function acceptErrorMessage(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function acceptErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(ACCEPT_ERRORS, locale);
   const known =
     error instanceof ApiError && error.code !== "fallback" && Object.hasOwn(copy, error.code)

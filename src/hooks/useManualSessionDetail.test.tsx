@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 import { useManualSessionDetail } from "./useManualSessionDetail";
 import { getManualSession } from "@/lib/runs/manualRunsApi";
 import { ApiError } from "@/lib/apiClient";
@@ -38,10 +38,6 @@ const MOCK_DETAIL: ManualSessionDetail = {
 describe("useManualSessionDetail (PBI-22 AC8, AC11)", () => {
   beforeEach(() => {
     mockGet.mockReset();
-  });
-
-  afterEach(() => {
-    resetMockLocale();
   });
 
   it("loads session detail without unfilled filter", async () => {
@@ -93,7 +89,7 @@ describe("useManualSessionDetail (PBI-22 AC8, AC11)", () => {
   });
 
   it("explains a failed load in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     mockGet.mockRejectedValue(new Error("Network failure"));
 
     const { result } = renderHook(() => useManualSessionDetail("s-123"));

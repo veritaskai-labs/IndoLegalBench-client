@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { isReasonWritten } from "@/lib/runs/sessionAccept";
 import type { SessionDetail, SessionStatus } from "@/types/measurement";
 
@@ -75,7 +76,7 @@ function closedForReport(session: ScoreDownloadSession): boolean {
 export function scoreDownloadDecision(
   session: ScoreDownloadSession,
   grading: ScoreGrading,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): ScoreDownloadDecision {
   const reason = text(SCORE_DOWNLOAD_TEXT, locale);
   if (typeof session.archived_at === "string" && session.archived_at !== "") {

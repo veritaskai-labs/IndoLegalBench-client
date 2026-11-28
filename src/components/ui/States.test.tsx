@@ -1,15 +1,11 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { LoadingSkeleton } from "./LoadingSkeleton";
 import { EmptyState } from "./EmptyState";
 import { ErrorState } from "./ErrorState";
 import { LoadingState } from "./LoadingState";
-
-afterEach(() => {
-  resetMockLocale();
-});
 
 describe("Reusable States UI Components", () => {
   describe("LoadingSkeleton", () => {
@@ -44,7 +40,7 @@ describe("Reusable States UI Components", () => {
     });
 
     it("announces the table in English when the language mock is English", () => {
-      setMockLocale("en");
+      setLanguage("en");
       render(
         <table>
           <tbody>

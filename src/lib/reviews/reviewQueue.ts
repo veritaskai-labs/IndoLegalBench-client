@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type {
   ReassignmentAssignment,
   ReassignmentRow,
@@ -18,7 +19,7 @@ const REASONS = messages(both({
 }));
 
 /** Kode void yang belum dikenal atau null memakai alasan netral (AC8). */
-export function voidReason(assignment: ReassignmentAssignment, locale: Locale = DEFAULT_LOCALE): string {
+export function voidReason(assignment: ReassignmentAssignment, locale: Locale = getLanguage()): string {
   const copy = text(REASONS, locale);
   const reason = assignment.void_reason ?? "";
   if (reason === "deactivated" || reason === "role_changed") return copy[reason];
@@ -38,7 +39,7 @@ export function activeAssignments(
  * informatif: reviewer yang hilang dulu, baru kekurangan jumlahnya. Bila
  * beberapa penugasan void beralasan beda, alasan penugasan void pertama dipakai.
  */
-export function reassignmentReason(row: ReassignmentRow, locale: Locale = DEFAULT_LOCALE): string {
+export function reassignmentReason(row: ReassignmentRow, locale: Locale = getLanguage()): string {
   const copy = text(REASONS, locale);
   const [firstVoid] = row.void_assignments;
   if (firstVoid) return voidReason(firstVoid, locale);
@@ -51,6 +52,6 @@ export function reassignmentReason(row: ReassignmentRow, locale: Locale = DEFAUL
 }
 
 /** reviewer_name boleh null di kontrak, jadi tabel tidak pernah menampilkan sel kosong. */
-export function reviewerName(assignment: ReassignmentAssignment, locale: Locale = DEFAULT_LOCALE): string {
+export function reviewerName(assignment: ReassignmentAssignment, locale: Locale = getLanguage()): string {
   return assignment.reviewer_name ?? text(REASONS, locale).unknownReviewer;
 }

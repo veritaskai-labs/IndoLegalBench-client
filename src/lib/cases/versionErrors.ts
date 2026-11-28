@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 export type VersionAction = "fork" | "history" | "compare" | "open";
 
@@ -23,7 +24,7 @@ const VERSION_COPY = messages(both({
 /** Dipakai juga oleh pesan simpan kasus, supaya kalimatnya satu. Indonesian, for existing imports. */
 export const VERSION_LOCKED_MESSAGE = VERSION_COPY.id.locked;
 
-export function versionLockedMessage(locale: Locale = DEFAULT_LOCALE): string {
+export function versionLockedMessage(locale: Locale = getLanguage()): string {
   return text(VERSION_COPY, locale).locked;
 }
 
@@ -34,7 +35,7 @@ export function versionLockedMessage(locale: Locale = DEFAULT_LOCALE): string {
 export function mapVersionError(
   error: unknown,
   action: VersionAction,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   const copy = text(VERSION_COPY, locale);
   const forbidden = {

@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 
 vi.mock("@/lib/reviews/reviewApi", () => ({ replaceReviewer: vi.fn() }));
 
@@ -32,10 +32,6 @@ const REPLACED: ReplacedAssignment = {
 describe("useReplaceReviewer", () => {
   beforeEach(() => {
     replaceMock.mockReset();
-  });
-
-  afterEach(() => {
-    resetMockLocale();
   });
 
   // Positif
@@ -72,7 +68,7 @@ describe("useReplaceReviewer", () => {
   });
 
   it("names the author rule in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     replaceMock.mockRejectedValue(new ApiError(422, "CANNOT_ASSIGN_AUTHOR"));
 
     const { result } = renderHook(() => useReplaceReviewer(vi.fn()));

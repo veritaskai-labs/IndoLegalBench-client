@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Me, Role } from "@/types";
 import type { RetrySelection } from "@/lib/runs/sessionControlApi";
 import type { AttemptStatus, SessionCaseResult, SessionDetail, SessionStatus } from "@/types/measurement";
@@ -129,7 +130,7 @@ const CONTROL_ERRORS = messages({
   },
 });
 
-export function controlErrorMessage(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function controlErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(CONTROL_ERRORS, locale);
   const known =
     error instanceof ApiError && error.code !== "fallback" && Object.hasOwn(copy, error.code)

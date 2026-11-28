@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { describe, expect, it } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 import { CredentialHint } from "./CredentialHint";
 import { SecretInput } from "./SecretInput";
 
@@ -10,10 +10,6 @@ function Controlled({ hint, error }: { hint?: string; error?: string }) {
   const [value, setValue] = useState("");
   return <SecretInput label="Kredensial" value={value} onChange={setValue} hint={hint} error={error} />;
 }
-
-afterEach(() => {
-  resetMockLocale();
-});
 
 describe("SecretInput", () => {
   // Positive
@@ -41,7 +37,7 @@ describe("SecretInput", () => {
   });
 
   it("names show and hide in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     const user = userEvent.setup();
     render(<Controlled />);
 
@@ -77,7 +73,7 @@ describe("CredentialHint", () => {
   });
 
   it("reads the ending in English when the language mock is English", () => {
-    setMockLocale("en");
+    setLanguage("en");
     render(<CredentialHint hint="a1b2" />);
 
     expect(screen.getByText("••••a1b2")).toBeInTheDocument();

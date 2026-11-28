@@ -1,17 +1,13 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import { saveBlob } from "@/lib/browserDownload";
 import type { ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { EvidenceRead } from "@/types/measurement";
 import { useManualEvidence } from "./useManualEvidence";
 
 vi.mock("@/lib/browserDownload", () => ({ saveBlob: vi.fn() }));
-
-afterEach(() => {
-  resetMockLocale();
-});
 
 function item(id: string, overrides: Partial<EvidenceRead> = {}): EvidenceRead {
   return {
@@ -95,7 +91,7 @@ describe("loading the evidence of an answer (AC7)", () => {
   });
 
   it("uses the English evidence fallback when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     const gateway = fake([]);
     gateway.listEvidence.mockRejectedValue(new TypeError("Failed to fetch"));
 

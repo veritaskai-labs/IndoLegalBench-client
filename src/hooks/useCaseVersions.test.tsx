@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import { listCaseVersions } from "@/lib/cases/versionApi";
 import type { VersionSummary } from "@/types/caseVersion";
 import { useCaseVersions } from "./useCaseVersions";
@@ -28,10 +28,6 @@ function deferred() {
   });
   return { promise, resolve };
 }
-
-afterEach(() => {
-  resetMockLocale();
-});
 
 beforeEach(() => {
   listMock.mockReset();
@@ -102,7 +98,7 @@ describe("useCaseVersions", () => {
   });
 
   it("reports the mapped message in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     listMock.mockRejectedValue(new ApiError(403, "FORBIDDEN"));
 
     const { result } = renderHook(() => useCaseVersions("case-1"));

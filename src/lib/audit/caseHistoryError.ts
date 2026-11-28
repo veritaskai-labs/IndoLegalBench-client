@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 export type CaseHistoryError = { message: string; canRetry: boolean };
 
@@ -10,7 +11,7 @@ const COPY = messages(both({
 
 export function describeCaseHistoryError(
   status: number | undefined,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): CaseHistoryError {
   const copy = text(COPY, locale);
   return status === 403

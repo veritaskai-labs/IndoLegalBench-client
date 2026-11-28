@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, type Locale } from "@/lib/i18n/locale";
 import type { AuditEntityType } from "@/types/audit";
 
 const ENTITIES = both({
@@ -17,6 +18,6 @@ const ENTITIES = both({
 
 export const ENTITY_LABEL: Record<AuditEntityType, string> = ENTITIES.id;
 
-export function entityLabel(type: string, locale: Locale = DEFAULT_LOCALE): string {
+export function entityLabel(type: string, locale: Locale = getLanguage()): string {
   return Object.hasOwn(ENTITIES[locale], type) ? ENTITIES[locale][type as AuditEntityType] : type;
 }

@@ -1,7 +1,8 @@
+import { getLanguage } from "@/i18n/languageStore";
 import type { FieldErrors, Resolver } from "react-hook-form";
 import type { z } from "zod";
 import { CaseWriteSchema } from "@/lib/generated/caseSchema";
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import { toCaseWritePayload, type CaseFormValues } from "./caseFormMapping";
 import type { CaseFieldPath } from "./saveError";
 
@@ -171,7 +172,7 @@ function blankToNull(value: unknown, key = ""): unknown {
 /** Semua isian yang akan ditolak server, satu pesan per field, urut sesuai form. */
 export function validateCaseForm(
   values: CaseFormValues,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): FieldIssue[] {
   const data = blankToNull(trimmed(toCaseWritePayload(values)));
   const result = CaseWriteSchema.safeParse(data);
@@ -199,7 +200,7 @@ function place(errors: Record<string, unknown>, path: string, message: string): 
   node[keys.at(-1) as string] = { type: "client", message };
 }
 
-export function createCaseFormResolver(locale: Locale = DEFAULT_LOCALE): Resolver<CaseFormValues> {
+export function createCaseFormResolver(locale?: Locale): Resolver<CaseFormValues> {
   return (values) => {
     const issues = validateCaseForm(values, locale);
     if (issues.length === 0) return { values, errors: {} };

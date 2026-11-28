@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import { findCaseReview } from "@/lib/reviews/reviewApi";
 import { CASE_ID, makeCaseReview } from "@/test/reviewFixtures";
 import { useFoundCaseReview } from "./useFoundCaseReview";
@@ -12,10 +12,6 @@ const findMock = vi.mocked(findCaseReview);
 
 beforeEach(() => {
   findMock.mockReset();
-});
-
-afterEach(() => {
-  resetMockLocale();
 });
 
 describe("useFoundCaseReview", () => {
@@ -65,7 +61,7 @@ describe("useFoundCaseReview", () => {
   });
 
   it("maps a failure in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     findMock.mockRejectedValue(new ApiError(500, "INTERNAL"));
 
     const { result } = renderHook(() => useFoundCaseReview(CASE_ID));

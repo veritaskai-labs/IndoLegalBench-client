@@ -98,7 +98,7 @@ describe("/runs/new across a language switch (PBI-26 AC5, Adra on #142)", () => 
     // ...and what the user entered is still there.
     expect(getMeasurementSummary).toHaveBeenCalledTimes(1);
     expect(listProductOptions).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText("Session name")).toHaveValue("Evaluasi Perdata v1.2");
+    expect(screen.getByRole("textbox", { name: /^Session name\b/ })).toHaveValue("Evaluasi Perdata v1.2");
     expect(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" })).toBeChecked();
   });
 });

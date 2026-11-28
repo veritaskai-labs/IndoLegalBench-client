@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CaseStatus } from "@/types/case";
 
 export type FeedbackPresentation = {
@@ -17,7 +18,7 @@ const COPY = messages(both({
 }));
 
 /** status null berarti kasus belum dimuat. */
-export function feedbackPresentation(status: CaseStatus | null, locale: Locale = DEFAULT_LOCALE): FeedbackPresentation {
+export function feedbackPresentation(status: CaseStatus | null, locale: Locale = getLanguage()): FeedbackPresentation {
   const copy = text(COPY, locale);
   if (status === "needs_revision") return { commentInDrawer: false, launcherLabel: copy.reply, readOnlyNotice: null };
   if (status === "approved") {

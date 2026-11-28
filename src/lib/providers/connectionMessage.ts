@@ -1,4 +1,5 @@
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ConnectionErrorCategory } from "@/types/provider";
 
 export type ConnectionFailure = { title: string; hint: string | null };
@@ -71,7 +72,7 @@ function isKnownCategory(code: string): code is ConnectionErrorCategory {
 
 export function describeConnectionFailure(
   code: string | null | undefined,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): ConnectionFailure {
   const copy = text(COPY, locale);
   return code && isKnownCategory(code) ? copy[code] : copy.fallback;

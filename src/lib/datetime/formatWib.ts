@@ -1,7 +1,6 @@
 import type { Language } from "@/i18n/language";
 import { getLanguage } from "@/i18n/languageStore";
 import { t, type MessageKey } from "@/i18n/messages";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
@@ -38,13 +37,13 @@ function toWib(iso: string): Date | null {
 }
 
 /** Bahasa dibaca saat dipanggil, bukan saat modul dimuat, supaya pergantian bahasa langsung terlihat. */
-function dayMonthYear(wib: Date): string {
-  const rules = WIB_RULES[getLanguage()];
+function dayMonthYear(wib: Date, language: Language = getLanguage()): string {
+  const rules = WIB_RULES[language];
   return rules.date(wib.getUTCDate(), rules.months[wib.getUTCMonth()], wib.getUTCFullYear());
 }
 
-function clock(wib: Date): string {
-  return `${pad2(wib.getUTCHours())}${WIB_RULES[getLanguage()].clockSeparator}${pad2(wib.getUTCMinutes())}`;
+function clock(wib: Date, language: Language = getLanguage()): string {
+  return `${pad2(wib.getUTCHours())}${WIB_RULES[language].clockSeparator}${pad2(wib.getUTCMinutes())}`;
 }
 
 /**
@@ -52,11 +51,11 @@ function clock(wib: Date): string {
  * WIB tetap UTC+7 sepanjang tahun, jadi cukup geser 7 jam dan baca bagian UTC;
  * hasilnya tidak bergantung pada zona waktu browser. Teks yang bukan tanggal dikembalikan apa adanya.
  */
-export function formatWib(iso: string): string {
+export function formatWib(iso: string, language: Language = getLanguage()): string {
   const wib = toWib(iso);
   if (wib === null) return iso;
 
-  return `${dayMonthYear(wib)}, ${clock(wib)} WIB`;
+  return `${dayMonthYear(wib, language)}, ${clock(wib, language)} WIB`;
 }
 
 /**
@@ -108,7 +107,7 @@ function countAgo(n: number, one: MessageKey, many: MessageKey): string {
 const wibDayNumber = (ms: number) => Math.floor((ms + WIB_OFFSET_MS) / DAY_MS);
 
 const LAST_MODIFIED_UNITS = { minute: "menit", hour: "jam", day: "hari" } as const;
-function lastModifiedAgo(count: number, unit: keyof typeof LAST_MODIFIED_UNITS, locale: Locale): string {
+function lastModifiedAgo(count: number, unit: keyof typeof LAST_MODIFIED_UNITS, locale: Language): string {
   if (locale === "id") return `${count} ${LAST_MODIFIED_UNITS[unit]} lalu`;
   return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
 }
@@ -120,13 +119,13 @@ function lastModifiedAgo(count: number, unit: keyof typeof LAST_MODIFIED_UNITS, 
  * karena SuiteList dan halaman suite memakai kata dan batas yang berbeda. Waktu di depan jam browser
  * ditampilkan sebagai tanggal dan jam, bukan hitungan mundur. Teks yang bukan tanggal dikembalikan apa adanya.
  */
-export function formatLastModified(iso: string, locale: Locale = DEFAULT_LOCALE): string {
+export function formatLastModified(iso: string, locale: Language = getLanguage()): string {
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return iso;
 
   const now = Date.now();
   const diffMs = now - time;
-  if (diffMs < 0) return formatWib(iso);
+  if (diffMs < 0) return formatWib(iso, locale);
   if (diffMs < MINUTE_MS) return locale === "en" ? "Just now" : "Baru saja";
   if (diffMs < HOUR_MS) return lastModifiedAgo(Math.floor(diffMs / MINUTE_MS), "minute", locale);
 
@@ -136,5 +135,5 @@ export function formatLastModified(iso: string, locale: Locale = DEFAULT_LOCALE)
   if (days === 1) return locale === "en" ? "Yesterday" : "Kemarin";
   if (days < 7) return lastModifiedAgo(days, "day", locale);
 
-  return formatWib(iso);
+  return formatWib(iso, locale);
 }

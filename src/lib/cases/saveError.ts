@@ -1,6 +1,7 @@
+import { getLanguage } from "@/i18n/languageStore";
 import type { FieldPath } from "react-hook-form";
 import { ApiError } from "@/lib/apiClient";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CaseFormValues } from "./caseFormMapping";
 import type { LegalRefFormValues, LegalRefLinkFormValues } from "./legalRefForm";
 import { versionLockedMessage } from "./versionErrors";
@@ -84,7 +85,7 @@ function toFormPath(field: string): CaseFieldPath | null {
  * Terjemahkan error simpan menjadi error field atau pesan di atas form.
  * Server tetap yang memutuskan valid atau tidak; fungsi ini hanya memilih tempat dan teks.
  */
-export function mapSaveError(error: unknown, locale: Locale = DEFAULT_LOCALE): SaveError {
+export function mapSaveError(error: unknown, locale: Locale = getLanguage()): SaveError {
   const copy = text(SAVE_COPY, locale);
   if (!(error instanceof ApiError)) return { kind: "form", message: copy.generic };
 
@@ -121,7 +122,7 @@ export function mapServerFieldError(
   code: string,
   message: string | null,
   field: string | null | undefined,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): SaveError {
   const copy = text(SAVE_COPY, locale);
   const path = field ? toFormPath(field) : null;

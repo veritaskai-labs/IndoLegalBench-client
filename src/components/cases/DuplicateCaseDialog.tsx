@@ -1,10 +1,11 @@
 "use client";
 
+import { getLanguage } from "@/i18n/languageStore";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ApiError } from "@/lib/apiClient";
 import { duplicateCase } from "@/lib/cases/caseApi";
 import type { CaseDirectoryRow } from "@/lib/cases/caseDirectory";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 
 const COPY = messages(both({
@@ -21,7 +22,7 @@ const COPY = messages(both({
   fallback: ["Gagal mengonfirmasi salinan. Periksa daftar kasus sebelum mencoba lagi.", "Could not confirm the copy. Check the case list before trying again."],
 }));
 
-export function duplicateErrorMessage(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function duplicateErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(COPY, locale);
   if (error instanceof ApiError) {
     if (error.code === "SUITE_NOT_ACTIVE") return copy.archived;

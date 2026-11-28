@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import { startCaseVersion } from "@/lib/cases/versionApi";
 import type { CaseRead } from "@/types/case";
 import { useStartNewVersion } from "./useStartNewVersion";
@@ -31,10 +31,6 @@ function draftCase(): CaseRead {
 
 beforeEach(() => {
   startMock.mockReset();
-});
-
-afterEach(() => {
-  resetMockLocale();
 });
 
 describe("useStartNewVersion", () => {
@@ -100,7 +96,7 @@ describe("useStartNewVersion", () => {
   });
 
   it("uses the English message when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     startMock.mockRejectedValue(new TypeError("Failed to fetch"));
     const { result } = renderHook(() => useStartNewVersion("case-1", vi.fn()));
 

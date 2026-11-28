@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import { getOpenCaseVersion } from "@/lib/cases/versionApi";
 import type { CaseRead } from "@/types/case";
 import { useOpenDraft } from "./useOpenDraft";
@@ -17,10 +17,6 @@ const onFound = vi.fn();
 beforeEach(() => {
   openMock.mockReset();
   onFound.mockReset();
-});
-
-afterEach(() => {
-  resetMockLocale();
 });
 
 describe("useOpenDraft", () => {
@@ -80,7 +76,7 @@ describe("useOpenDraft", () => {
   });
 
   it("shows the English message when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     openMock.mockRejectedValue(new ApiError(500, "INTERNAL_ERROR"));
 
     const { result } = renderHook(() => useOpenDraft("case-1", true, onFound));

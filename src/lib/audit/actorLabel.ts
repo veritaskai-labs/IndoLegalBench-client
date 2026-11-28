@@ -1,4 +1,5 @@
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { type Locale } from "@/lib/i18n/locale";
 import type { AuditActor } from "@/lib/audit/auditApi";
 import type { AuditEntry } from "@/types/audit";
 
@@ -21,7 +22,7 @@ function nonBlank(value: string | null | undefined): string | null {
 }
 
 /** One place decides how an audit actor reads, for the table and the log detail. */
-export function actorIdentity(entry: ActorFields, locale: Locale = DEFAULT_LOCALE): ActorIdentity {
+export function actorIdentity(entry: ActorFields, locale: Locale = getLanguage()): ActorIdentity {
   const email = nonBlank(entry.actor_email);
   const name = nonBlank(entry.actor_name);
   if (email) {

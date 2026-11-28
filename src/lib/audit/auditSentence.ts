@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, type Locale } from "@/lib/i18n/locale";
 import { entityLabel } from "@/lib/audit/entityLabels";
 import type { AuditEntityType, AuditEntry } from "@/types/audit";
 
@@ -90,7 +91,7 @@ function assignedByAdmin(entry: Entry): boolean {
 }
 
 /** Kalimat untuk kolom Aksi dan judul detail. Kode yang belum dikenal tampil apa adanya. */
-export function auditActionSentence(entry: Entry, locale: Locale = DEFAULT_LOCALE): string {
+export function auditActionSentence(entry: Entry, locale: Locale = getLanguage()): string {
   const { action } = entry;
   if (action === ASSIGNED) {
     return assignedByAdmin(entry)
@@ -110,11 +111,11 @@ const ABOUT_A_CASE: ReadonlySet<string> = new Set<AuditEntityType>(["case", "cas
  * Isi kolom Objek: "Kasus ILB-PT-0142", "Suite Ketenagakerjaan 2026", "Pengguna Rina".
  * Tanpa nama (objek sudah tidak ada, atau server lama), id-nya yang tampil.
  */
-export function auditObjectLabel(entry: Pick<AuditEntry, "entity_type" | "entity_id" | "entity_label">, locale: Locale = DEFAULT_LOCALE): string {
+export function auditObjectLabel(entry: Pick<AuditEntry, "entity_type" | "entity_id" | "entity_label">, locale: Locale = getLanguage()): string {
   return `${auditObjectNoun(entry.entity_type, locale)} ${entry.entity_label ?? entry.entity_id}`;
 }
 
 /** Kata benda di depan nama objek. Catatan kasus, versi, dan review semuanya "Kasus". */
-export function auditObjectNoun(type: string, locale: Locale = DEFAULT_LOCALE): string {
+export function auditObjectNoun(type: string, locale: Locale = getLanguage()): string {
   return entityLabel(ABOUT_A_CASE.has(type) ? "case" : type, locale);
 }

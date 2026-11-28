@@ -2,7 +2,7 @@ import { renderHook, waitFor, act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError, apiFetch } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import { PROGRESS_POLL_MS, useMeasurementProgress } from "./useMeasurementProgress";
 
 vi.mock("@/lib/apiClient", async (importOriginal) => ({
@@ -24,7 +24,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  resetMockLocale();
+
 });
 
 describe("useMeasurementProgress (PBI-12 AC5, AC6)", () => {
@@ -146,7 +146,7 @@ it("reloads progress after a failed first request even when polling is off", asy
   });
 
   it("says the session is missing in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     apiFetchMock.mockRejectedValue(new ApiError(404, "MEASUREMENT_NOT_FOUND"));
 
     const { result } = renderHook(() => useMeasurementProgress("s-1", { poll: false }));

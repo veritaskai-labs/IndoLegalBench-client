@@ -5,8 +5,9 @@
  * diuji tanpa merender panel dan tanpa menunggu polling.
  */
 
+import { getLanguage } from "@/i18n/languageStore";
 import { formatWib } from "@/lib/datetime/formatWib";
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 
 const COUNT = new Intl.NumberFormat("id-ID");
 
@@ -58,7 +59,7 @@ const PERCENT = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maxim
  * "240 dari 300" (AC5). Total 0 di panel berarti snapshot belum ada. Daftar sesi
  * sengaja berbeda di kasus ini: lihat formatProgress di sessionRules.
  */
-export function callCountText(completed: number, total: number, locale: Locale = DEFAULT_LOCALE): string {
+export function callCountText(completed: number, total: number, locale: Locale = getLanguage()): string {
   if (total === 0) return text(CALLS_NONE, locale);
   return countOfTotal(completed, total, locale);
 }
@@ -67,7 +68,7 @@ export function callCountText(completed: number, total: number, locale: Locale =
  * "1.200 dari 1.500". Satu-satunya tempat angka ini diformat, dipakai panel progres
  * dan daftar sesi, supaya satu sesi terbaca sama di kedua halaman.
  */
-export function countOfTotal(completed: number, total: number, locale: Locale = DEFAULT_LOCALE): string {
+export function countOfTotal(completed: number, total: number, locale: Locale = getLanguage()): string {
   return fill(text(OF_TOTAL, locale), { completed: COUNT.format(completed), total: COUNT.format(total) });
 }
 
@@ -87,7 +88,7 @@ export function failedText(
   failed: number,
   completedCalls: number,
   percentFailed: string | number,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   if (failed === 0) return text(FAILURES_NONE, locale);
   return `${countOfTotal(failed, completedCalls, locale)} (${percentText(percentFailed)})`;
@@ -98,7 +99,7 @@ export function failedText(
  * jadi kecepatannya belum diketahui. Menit dibulatkan ke atas dengan alasan yang
  * sama seperti di server: lebih baik terlalu lama daripada menjanjikan terlalu cepat.
  */
-export function remainingTimeText(seconds: number | null, locale: Locale = DEFAULT_LOCALE): string {
+export function remainingTimeText(seconds: number | null, locale: Locale = getLanguage()): string {
   const copy = text(REMAINING, locale);
   if (seconds === null) return copy.unknown;
   if (seconds <= 0) return copy.done;
@@ -115,7 +116,7 @@ export function remainingTimeText(seconds: number | null, locale: Locale = DEFAU
  * Waktu mulai sesi (AC5). null berarti sesi masih antre dan belum berjalan:
  * kolomnya nullable di kontrak (server SCRUM-215), mengikuti measurement_sessions.
  */
-export function startedAtText(iso: string | null, locale: Locale = DEFAULT_LOCALE): string {
+export function startedAtText(iso: string | null, locale: Locale = getLanguage()): string {
   return iso === null ? text(NOT_STARTED, locale) : formatWib(iso);
 }
 
@@ -132,7 +133,7 @@ export function budgetExhausted(remainingBudgetIdr: string): boolean {
  * "7 dari 20 (35%)" di bawah label Kasus selesai (SCRUM-266 K3). Kasus dihitung selesai oleh server
  * (SCRUM-265): semua pengulangannya sudah diproses. Total 0 berarti snapshot belum ada.
  */
-export function casesDoneText(completed: number, total: number, percent: number, locale: Locale = DEFAULT_LOCALE): string {
+export function casesDoneText(completed: number, total: number, percent: number, locale: Locale = getLanguage()): string {
   if (total === 0) return text(CASES_NONE, locale);
   return `${countOfTotal(completed, total, locale)} (${wholePercentText(percent)})`;
 }
@@ -156,7 +157,7 @@ export function wholePercentText(value: number): string {
  * Kolom Progres daftar sesi (SCRUM-266): "7 dari 20 kasus · 35%". Tanpa teks "Belum ada"
  * supaya setiap baris punya bentuk yang sama; sesi antre ditangani formatProgress.
  */
-export function casesDoneSummary(completed: number, total: number, percent: number, locale: Locale = DEFAULT_LOCALE): string {
+export function casesDoneSummary(completed: number, total: number, percent: number, locale: Locale = getLanguage()): string {
   return fill(text(CASES_SUMMARY, locale), {
     count: countOfTotal(completed, total, locale),
     percent: wholePercentText(percent),

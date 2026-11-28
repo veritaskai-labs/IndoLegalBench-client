@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { apiFetch, ApiError } from "@/lib/apiClient";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { isManualStatus } from "@/lib/runs/sessionRules";
 import type {
   ManualFinalizeResponse,
@@ -73,7 +74,7 @@ const ERROR_MESSAGES = messages(both({
   fallback: ["Terjadi kesalahan. Coba lagi.", "Something went wrong. Try again."],
 }));
 
-export function manualErrorMessage(error: unknown, fallback?: string, locale: Locale = DEFAULT_LOCALE): string {
+export function manualErrorMessage(error: unknown, fallback?: string, locale: Locale = getLanguage()): string {
   const copy = text(ERROR_MESSAGES, locale);
   if (error instanceof ApiError) {
     if (error.serverMessage) return error.serverMessage;

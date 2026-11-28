@@ -1,26 +1,11 @@
-/**
- * Catalog lookup for the case, review, product and measurement screens (SCRUM-357).
- *
- * The codes are "id" and "en" only. How the chosen language arrives (the
- * switch, GET /me, PATCH /me/language) is SCRUM-356 and is not known yet, so
- * screens read the mock in localeMock.ts. This file does not call the server
- * and does not render a switch. The generated MeResponse type is left alone
- * until that server change is merged.
- */
+import type { Language as Locale } from "@/i18n/language";
+import { getLanguage } from "@/i18n/languageStore";
 
-export const LOCALES = ["id", "en"] as const;
-
-export type Locale = (typeof LOCALES)[number];
-
-/** Indonesian, matching the copy on screen today. Not the PBI-26 default. */
-export const DEFAULT_LOCALE: Locale = "id";
-
-export function isLocale(value: string): value is Locale {
-  return (LOCALES as readonly string[]).includes(value);
-}
+export type { Language as Locale } from "@/i18n/language";
+export { DEFAULT_LANGUAGE as DEFAULT_LOCALE, LANGUAGES as LOCALES, isLanguage as isLocale } from "@/i18n/language";
 
 /** The copy for `locale`. An author's sentence is never a key, so it cannot be rewritten here. */
-export function text<T>(copy: Record<Locale, T>, locale: Locale = DEFAULT_LOCALE): T {
+export function text<T>(copy: Record<Locale, T>, locale: Locale = getLanguage()): T {
   return copy[locale];
 }
 
@@ -63,8 +48,7 @@ const COUNT = {
 
 /**
  * A whole number in the active language: 1000 is "1.000" in Indonesian and "1,000" in English.
- * SCRUM-356 owns the shared formatter. This stands in only until that code is on the branch.
  */
-export function formatCount(value: number, locale: Locale = DEFAULT_LOCALE): string {
+export function formatCount(value: number, locale: Locale = getLanguage()): string {
   return COUNT[locale].format(value);
 }

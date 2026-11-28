@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 export type ReviewAction = "list" | "awaitingRevision" | "submit" | "caseReview";
 
@@ -43,7 +44,7 @@ function knownCode(code: string, locale: Locale): string | undefined {
  * Terjemahkan error API tinjauan menjadi satu pesan untuk pengguna.
  * Kode server dicek lebih dulu, baru status HTTP, supaya 409 yang berbeda tidak jadi satu pesan umum.
  */
-export function mapReviewError(error: unknown, action: ReviewAction, locale: Locale = DEFAULT_LOCALE): string {
+export function mapReviewError(error: unknown, action: ReviewAction, locale: Locale = getLanguage()): string {
   const fallback = text(DEFAULT_MESSAGE, locale)[action];
   if (!(error instanceof ApiError)) return fallback;
 

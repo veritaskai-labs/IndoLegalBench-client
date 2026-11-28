@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 
 vi.mock("@/lib/reviews/inReviewApi", () => ({ listInReviewCases: vi.fn() }));
 
@@ -38,10 +38,6 @@ describe("useInReviewCases", () => {
     listMock.mockReset();
   });
 
-  afterEach(() => {
-    resetMockLocale();
-  });
-
   // Positif
   it("waits, then hands the list back", async () => {
     listMock.mockResolvedValue([ROW]);
@@ -66,7 +62,7 @@ describe("useInReviewCases", () => {
   });
 
   it("says the page is admin only in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     listMock.mockReturnValue(rejectedWith(new ApiError(403, "FORBIDDEN")));
 
     const { result } = renderHook(() => useInReviewCases());

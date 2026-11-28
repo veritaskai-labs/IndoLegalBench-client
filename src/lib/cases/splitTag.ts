@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Role } from "@/types";
 import type { CaseRead, SplitTag } from "@/types/case";
 
@@ -11,7 +12,7 @@ const SPLIT_TAG_TEXT = messages(both({
 /** Label tag dev/test untuk badge dan pilihan di dialog. Indonesian, for existing imports. */
 export const SPLIT_TAG_LABEL: Record<SplitTag, string> = SPLIT_TAG_TEXT.id;
 
-export function splitTagLabel(tag: SplitTag, locale: Locale = DEFAULT_LOCALE): string {
+export function splitTagLabel(tag: SplitTag, locale: Locale = getLanguage()): string {
   return text(SPLIT_TAG_TEXT, locale)[tag];
 }
 
@@ -46,7 +47,7 @@ const SPLIT_TAG_ERROR = messages(both({
 }));
 
 /** Terjemahkan error PATCH split-tag menjadi satu pesan untuk Admin. Kode server dicek lebih dulu. */
-export function splitTagErrorMessage(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function splitTagErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(SPLIT_TAG_ERROR, locale);
   if (error instanceof ApiError) {
     if (error.code === "TAG_CHANGE_NEEDS_CONFIRMATION") return copy.needsConfirmation;

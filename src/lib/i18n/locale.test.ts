@@ -1,3 +1,4 @@
+import { setLanguage } from "@/i18n/languageStore";
 import { describe, expect, it } from "vitest";
 import { both, DEFAULT_LOCALE, LOCALES, fill, formatCount, isLocale, messages, text } from "./locale";
 
@@ -9,12 +10,14 @@ const SAMPLE = {
 describe("locale lookup", () => {
   // Two codes only. The account field uses the same pair, but this lookup does not call it.
   it("offers Indonesian and English, and no other language", () => {
-    expect(LOCALES).toEqual(["id", "en"]);
+    expect(LOCALES).toEqual(["en", "id"]);
   });
 
-  // The screens already speak Indonesian. English becomes the default only when SCRUM-356 lands.
-  it("keeps Indonesian as the active language until the language switch exists", () => {
-    expect(DEFAULT_LOCALE).toBe("id");
+  it("uses the English app default and follows the active language", () => {
+    expect(DEFAULT_LOCALE).toBe("en");
+    setLanguage(DEFAULT_LOCALE);
+    expect(text(SAMPLE)).toEqual(SAMPLE.en);
+    setLanguage("id");
     expect(text(SAMPLE)).toEqual(SAMPLE.id);
   });
 

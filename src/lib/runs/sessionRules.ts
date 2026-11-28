@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
-import { DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Me } from "@/types";
 import type { SessionListItem, SessionStatus, StopReason } from "@/types/measurement";
 import { casesDoneSummary } from "@/lib/runs/sessionProgress";
@@ -68,7 +69,7 @@ const UNKNOWN_NAME = messages({
 export function sessionStatusLabel(
   status: SessionStatus,
   stopReason?: StopReason | null,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   if (status === "paused" && stopReason != null && stopReason !== "user") return text(STOPPED_LABEL, locale);
   return text(STATUS_TEXT, locale)[status];
@@ -135,7 +136,7 @@ export function shouldPollSessions(sessions: readonly Pick<SessionListItem, "sta
  */
 export function formatProgress(
   session: Pick<SessionListItem, "status" | "progress">,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   const { completed_cases, total_cases, percent_cases_complete } = session.progress;
   if (session.status === "queued" && total_cases === 0) return text(QUEUE_WAITING, locale);
@@ -179,7 +180,7 @@ const ARCHIVE_ERRORS = messages({
   },
 });
 
-export function archiveErrorMessage(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function archiveErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(ARCHIVE_ERRORS, locale);
   const known =
     error instanceof ApiError && error.code !== "fallback" && Object.hasOwn(copy, error.code)
@@ -214,7 +215,7 @@ const UNARCHIVE_ERRORS = messages({
   },
 });
 
-export function unarchiveErrorMessage(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function unarchiveErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(UNARCHIVE_ERRORS, locale);
   const known =
     error instanceof ApiError && error.code !== "fallback" && Object.hasOwn(copy, error.code)
@@ -229,6 +230,6 @@ export function caseCountText(count: number | null): string {
 }
 
 /** Akun atau produk yang sudah tidak ada dikirim server sebagai null; nama kosong diperlakukan sama. */
-export function unknownName(name: string | null, locale: Locale = DEFAULT_LOCALE): string {
+export function unknownName(name: string | null, locale: Locale = getLanguage()): string {
   return name === null || name === "" ? text(UNKNOWN_NAME, locale) : name;
 }

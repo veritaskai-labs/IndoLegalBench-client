@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import type { ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerHistoryEntry } from "@/types/measurement";
 import { useAnswerHistory } from "./useAnswerHistory";
@@ -9,10 +9,6 @@ import { useAnswerHistory } from "./useAnswerHistory";
 function gatewayWith(getHistory: ManualAnswerGateway["getHistory"]) {
   return { getHistory } as unknown as ManualAnswerGateway;
 }
-
-afterEach(() => {
-  resetMockLocale();
-});
 
 describe("useAnswerHistory (AC5)", () => {
   // Positive: loading first, then the entries of the right slot.
@@ -72,7 +68,7 @@ describe("useAnswerHistory (AC5)", () => {
   });
 
   it("uses the English fallback when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     const getHistory = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
 
     const { result } = renderHook(() => useAnswerHistory(gatewayWith(getHistory), "sesi-1", "snap-1", 1));

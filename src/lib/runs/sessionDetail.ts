@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { AttemptResult, AttemptStatus, CaseFilter, MeasurementPurpose, SessionCaseResult } from "@/types/measurement";
 
 /** Status satu percobaan (D2 attempts). Record atas enum kontrak: status baru membuat tsc gagal di sini. */
@@ -11,7 +12,7 @@ const ATTEMPT_STATUS_TEXT = messages(both({
 
 export const ATTEMPT_STATUS_LABEL: Record<AttemptStatus, string> = ATTEMPT_STATUS_TEXT.id;
 
-export function attemptStatusLabel(status: AttemptStatus, locale: Locale = DEFAULT_LOCALE): string {
+export function attemptStatusLabel(status: AttemptStatus, locale: Locale = getLanguage()): string {
   return text(ATTEMPT_STATUS_TEXT, locale)[status];
 }
 
@@ -23,7 +24,7 @@ const PURPOSE_TEXT = messages(both({
 
 export const MEASUREMENT_PURPOSE_LABEL: Record<MeasurementPurpose, string> = PURPOSE_TEXT.id;
 
-export function measurementPurposeLabel(purpose: MeasurementPurpose, locale: Locale = DEFAULT_LOCALE): string {
+export function measurementPurposeLabel(purpose: MeasurementPurpose, locale: Locale = getLanguage()): string {
   return text(PURPOSE_TEXT, locale)[purpose];
 }
 
@@ -35,7 +36,7 @@ const FILTER_TEXT = messages(both({
 
 export const CASE_FILTER_LABEL: Record<CaseFilter, string> = FILTER_TEXT.id;
 
-export function caseFilterLabel(filter: CaseFilter, locale: Locale = DEFAULT_LOCALE): string {
+export function caseFilterLabel(filter: CaseFilter, locale: Locale = getLanguage()): string {
   return text(FILTER_TEXT, locale)[filter];
 }
 
@@ -60,7 +61,7 @@ export function sortedAttempts(attempts: readonly AttemptResult[]): AttemptResul
 }
 
 /** "2 dari 3 berhasil · 1 gagal teknis". */
-export function attemptSummary(attempts: readonly AttemptResult[], locale: Locale = DEFAULT_LOCALE): string {
+export function attemptSummary(attempts: readonly AttemptResult[], locale: Locale = getLanguage()): string {
   const copy = text(ATTEMPT_SUMMARY, locale);
   if (attempts.length === 0) return copy.none;
   const succeeded = attempts.filter((a) => a.status === "succeeded").length;
@@ -79,7 +80,7 @@ export type AnswerContext = { masked: boolean };
  * alasannya, jadi teks penggantinya disimpulkan dari konteks. null: ada jawaban untuk ditampilkan
  * (string kosong juga jawaban asli dari produk).
  */
-export function answerPlaceholder(attempt: AttemptResult, context: AnswerContext, locale: Locale = DEFAULT_LOCALE): string | null {
+export function answerPlaceholder(attempt: AttemptResult, context: AnswerContext, locale: Locale = getLanguage()): string | null {
   if (attempt.answer_text !== null) return null;
   const copy = text(PLACEHOLDER, locale);
   if (context.masked) return copy.masked;
@@ -89,7 +90,7 @@ export function answerPlaceholder(attempt: AttemptResult, context: AnswerContext
 }
 
 /** Jawaban string kosong adalah jawaban asli, dengan kalimat chrome di sekelilingnya. */
-export function emptyAnswerText(locale: Locale = DEFAULT_LOCALE): string {
+export function emptyAnswerText(locale: Locale = getLanguage()): string {
   return text(PLACEHOLDER, locale).empty;
 }
 

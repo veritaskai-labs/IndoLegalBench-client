@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, fill, formatCount, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, fill, formatCount, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { SessionCaseResult, AttemptResult } from "@/types/measurement";
 
 const SUMMARY = messages(both({
@@ -53,13 +54,13 @@ export function failedAttempts(cases: readonly SessionCaseResult[]): FailedAttem
 }
 
 /** Ringkasan sederhana di atas tombol detail teknis. */
-export function errorSummaryText(count: number, locale: Locale = DEFAULT_LOCALE): string {
+export function errorSummaryText(count: number, locale: Locale = getLanguage()): string {
   const copy = text(SUMMARY, locale);
   if (count === 0) return copy.none;
   return fill(count === 1 ? copy.one : copy.some, { count: formatCount(count, locale) });
 }
 
 /** model_version null: produk menjawab tanpa menyebut versinya, atau gagal sebelum sempat. */
-export function modelVersionText(modelVersion: string | null, locale: Locale = DEFAULT_LOCALE): string {
+export function modelVersionText(modelVersion: string | null, locale: Locale = getLanguage()): string {
   return modelVersion ?? text(VERSION_MISSING, locale);
 }

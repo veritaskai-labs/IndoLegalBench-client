@@ -1,5 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import type { IconName } from "@/lib/icons";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Role } from "@/types";
 
 export type NavItem = { label: string; href: string; icon: IconName; roles: Role[] };
@@ -74,7 +75,7 @@ function localize(groups: readonly NavGroup[], locale: Locale): NavGroup[] {
   }));
 }
 
-export function navForRole(role: Role, locale: Locale = DEFAULT_LOCALE): NavGroup[] {
+export function navForRole(role: Role, locale: Locale = getLanguage()): NavGroup[] {
   return localize(NAV_GROUPS, locale)
     .map((group) => ({
       ...group,

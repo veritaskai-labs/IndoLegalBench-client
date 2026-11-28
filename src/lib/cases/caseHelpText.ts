@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 /**
  * Teks bantuan editor kasus (SCRUM-109, AC6).
@@ -33,7 +34,7 @@ const CASE_HELP_TEXT = messages(both({
 /** Indonesian help text. Existing imports keep reading this. */
 export const CASE_HELP = CASE_HELP_TEXT.id;
 
-export function caseHelp(locale: Locale = DEFAULT_LOCALE) {
+export function caseHelp(locale: Locale = getLanguage()) {
   return text(CASE_HELP_TEXT, locale);
 }
 
@@ -63,6 +64,6 @@ const CASE_PLACEHOLDER_TEXT = messages(both({
 /** Indonesian placeholders. Existing imports keep reading this. */
 export const CASE_PLACEHOLDER = CASE_PLACEHOLDER_TEXT.id;
 
-export function casePlaceholder(locale: Locale = DEFAULT_LOCALE) {
+export function casePlaceholder(locale: Locale = getLanguage()) {
   return text(CASE_PLACEHOLDER_TEXT, locale);
 }

@@ -112,7 +112,6 @@ function AssignmentReview({ assignment }: Readonly<{ assignment: AssignedReview 
 export default function ReviewAssignmentPage() {
   useLanguage();
   const copy = useText(COPY);
-  // Blocker sentences follow the language mock. SCRUM-356 has no API yet.
   const locale = useLocale();
   const assignmentId = decodeRouteParam(useParams<{ assignmentId: string }>().assignmentId);
   const auth = useAuth();

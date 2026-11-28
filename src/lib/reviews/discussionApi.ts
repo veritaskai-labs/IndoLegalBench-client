@@ -1,6 +1,7 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError, apiFetch } from '@/lib/apiClient';
 import type { components } from '@/lib/generated/api';
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from '@/lib/i18n/locale';
+import { both, messages, text, type Locale } from '@/lib/i18n/locale';
 
 export type CommentDiscussion = components['schemas']['CommentDiscussion'];
 export type CommentReply = components['schemas']['CommentReplyRead'];
@@ -25,7 +26,7 @@ const DISCUSSION_ERROR = messages(both({
   fallback: ['Diskusi gagal dimuat atau balasan belum berhasil dikirim. Coba lagi.', 'The discussion could not be loaded, or the reply was not sent. Try again.'],
 }));
 
-export function discussionError(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+export function discussionError(error: unknown, locale: Locale = getLanguage()): string {
   const copy = text(DISCUSSION_ERROR, locale);
   if (error instanceof ApiError) {
     if (error.status === 403) return copy.forbidden;

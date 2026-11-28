@@ -1,6 +1,7 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { isoToWibInput, nowWibInput, wibInputToIso } from "@/lib/datetime/wibInput";
 import type { Role } from "@/lib/auth";
-import { both, DEFAULT_LOCALE, messages, text, type Locale } from "@/lib/i18n/locale";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ManualAnswerSaveRequest, ManualAttemptSlot, SessionStatus } from "@/types/measurement";
 
 /** Isian satu kotak jawaban. Waktu disimpan sebagai nilai kolom tanggal-jam dalam WIB. */
@@ -44,7 +45,7 @@ export function draftFromSlot(slot: ManualAttemptSlot, now?: Date): AnswerDraft 
  * Aturan AC6 dan AC7: jawaban tidak boleh kosong kecuali platform menolak menjawab, dan penolakan
  * wajib bercatatan. Teks jawaban hanya diperiksa, tidak diubah (AC4).
  */
-export function validateDraft(draft: AnswerDraft, locale: Locale = DEFAULT_LOCALE): DraftErrors {
+export function validateDraft(draft: AnswerDraft, locale: Locale = getLanguage()): DraftErrors {
   const copy = text(DRAFT_MESSAGES, locale);
   const errors: DraftErrors = {};
   if (draft.platformRefused) {

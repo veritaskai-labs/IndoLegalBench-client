@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import type { Locale } from "@/lib/i18n/locale";
 import { listAssignedReviews } from "@/lib/reviews/reviewApi";
 import { makeAssigned, OTHER_ASSIGNMENT_ID } from "@/test/reviewFixtures";
@@ -14,10 +14,6 @@ const listMock = vi.mocked(listAssignedReviews);
 
 beforeEach(() => {
   listMock.mockReset();
-});
-
-afterEach(() => {
-  resetMockLocale();
 });
 
 describe("useAssignedReviews", () => {
@@ -84,7 +80,7 @@ describe("useAssignedReviews", () => {
   });
 
   it("maps a failure in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     listMock.mockRejectedValue(new ApiError(500, "INTERNAL"));
 
     const { result } = renderHook(() => useAssignedReviews(true));

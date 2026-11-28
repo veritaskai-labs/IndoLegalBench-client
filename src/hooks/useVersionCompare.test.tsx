@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
-import { resetMockLocale, setMockLocale } from "@/lib/i18n/localeMock";
+import { setLanguage } from "@/i18n/languageStore";
 import { compareCaseVersions } from "@/lib/cases/versionApi";
 import { makeCompare } from "@/test/versionFixtures";
 import type { VersionCompare } from "@/types/caseVersion";
@@ -21,10 +21,6 @@ function deferred() {
   });
   return { promise, resolve };
 }
-
-afterEach(() => {
-  resetMockLocale();
-});
 
 beforeEach(() => {
   compareMock.mockReset();
@@ -87,7 +83,7 @@ describe("useVersionCompare", () => {
   });
 
   it("reports the mapped message in English when the language mock is English", async () => {
-    setMockLocale("en");
+    setLanguage("en");
     compareMock.mockRejectedValue(new ApiError(404, "VERSION_NOT_FOUND"));
     const { result } = renderHook(() => useVersionCompare("case-1"));
 

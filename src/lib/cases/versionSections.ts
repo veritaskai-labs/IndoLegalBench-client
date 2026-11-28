@@ -1,4 +1,5 @@
-import { both, DEFAULT_LOCALE, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { VersionSections } from "@/types/caseVersion";
 
 type SectionKey = keyof VersionSections;
@@ -135,7 +136,7 @@ export function visibleChanged(changed: readonly string[]): string[] {
 export const SECTION_KEYS = Object.keys(SECTION_VIEW) as SectionKey[];
 
 /** Label satu bagian. Nama yang belum dikenal (server lebih baru dari client) tampil apa adanya. */
-export function sectionLabel(name: string, locale: Locale = DEFAULT_LOCALE): string {
+export function sectionLabel(name: string, locale: Locale = getLanguage()): string {
   const labels = text(SECTION_LABELS, locale);
   return Object.hasOwn(labels, name) ? labels[name as SectionKey] : name;
 }
@@ -144,7 +145,7 @@ export function sectionLabel(name: string, locale: Locale = DEFAULT_LOCALE): str
 export function sectionLines(
   name: SectionKey,
   sections: VersionSections,
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string[] {
   return SECTION_VIEW[name].lines(sections, locale);
 }
@@ -156,7 +157,7 @@ export function sectionLines(
 export function describeChanged(
   versionNo: number,
   changed: readonly string[],
-  locale: Locale = DEFAULT_LOCALE,
+  locale: Locale = getLanguage(),
 ): string {
   const names = visibleChanged(changed);
   if (names.length > 0) return names.map((name) => sectionLabel(name, locale)).join(", ");
