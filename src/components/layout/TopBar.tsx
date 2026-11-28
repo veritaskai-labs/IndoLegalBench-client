@@ -91,7 +91,10 @@ export function TopBar() {
 
         {user !== null && (
           <div className="flex items-center gap-2">
-            <LanguageSwitch />
+            {/* SCRUM-356: no room at 375 px; phones get the switch in the menu panel. */}
+            <div className="hidden sm:block">
+              <LanguageSwitch />
+            </div>
             <NotificationBell />
             <span
               title={`${user.name} · ${ROLE_LABEL[user.role]}`}
