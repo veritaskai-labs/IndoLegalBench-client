@@ -57,18 +57,19 @@ export function ConfirmDialog<T>({
   const dismiss = dismissLabel ?? chrome.cancel;
   const confirming = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ cause: unknown } | null>(null);
+  const error = failure && errorMessage(failure.cause);
 
   async function confirm() {
     if (confirming.current) return;
     confirming.current = true;
     setBusy(true);
-    setError(null);
+    setFailure(null);
     try {
       onDone(await onConfirm());
-    } catch (failure) {
+    } catch (cause) {
       confirming.current = false;
-      setError(errorMessage(failure));
+      setFailure({ cause });
       setBusy(false);
     }
   }
