@@ -14,7 +14,7 @@ export type AsyncResource<T> =
  * requestKey (misalnya id dan halaman). Status loading diturunkan dari kunci itu: selama hasil
  * yang tersimpan bukan milik kunci saat ini, tampilan menunggu, jadi berpindah kunci atau memuat
  * ulang tidak menampilkan data milik kunci lain, dan balasan yang terlambat dibuang.
- * load dan toMessage dibaca lewat ref, jadi pemanggil tidak perlu membungkusnya dengan useCallback.
+ * load dibaca lewat ref, jadi pemanggil tidak perlu membungkusnya dengan useCallback.
  * Kalimat error dihitung saat digambar, dari error yang tersimpan, supaya ganti bahasa
  * mengganti kalimat yang sudah tampil tanpa meminta data lagi.
  */
@@ -25,11 +25,11 @@ export function useAsyncResource<T>(
 ): AsyncResource<T> & { reload: () => void } {
   const [nonce, setNonce] = useState(0);
   const [settled, setSettled] = useState<Settled<T> | null>(null);
-  const latest = useRef({ load, toMessage });
+  const latest = useRef(load);
   const key = `${requestKey}|${nonce}`;
 
   useEffect(() => {
-    latest.current = { load, toMessage };
+    latest.current = load;
   });
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
@@ -37,8 +37,7 @@ export function useAsyncResource<T>(
   useEffect(() => {
     let cancelled = false;
 
-    latest.current
-      .load()
+    latest.current()
       .then((data) => {
         if (!cancelled) setSettled({ key, state: { status: "ready", data } });
       })
