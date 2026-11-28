@@ -19,8 +19,12 @@
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useToast } from "@/components/ui/Toast";
+import { I18nProvider } from "@/i18n/I18nProvider";
+import { setLanguage } from "@/i18n/languageStore";
+import { formatWibDate } from "@/lib/datetime/formatWib";
 import type { Me } from "@/types";
 import ProtectedLayout from "./layout";
 
@@ -137,5 +141,62 @@ describe("ProtectedLayout, toast", () => {
     expect(screen.getByRole("status", { name: "Notifikasi" })).toHaveTextContent(
       "Kasus tersimpan sebagai draf",
     );
+  });
+});
+
+// SCRUM-356: the language switch sits in the chrome, and a switch re-renders the page in the new language.
+function DatedPage() {
+  return <p data-testid="dated">{formatWibDate("2026-10-03T07:05:00Z")}</p>;
+}
+
+describe("ProtectedLayout, language (PBI-26 AC5, AC7)", () => {
+  beforeEach(() => {
+    setLanguage("en");
+    localStorage.clear();
+  });
+
+  // Positive: a plain formatter call in a page follows the switch, because the pages remount on a switch.
+  // None of the ~45 formatter call sites had to change for this.
+  it("re-renders the page in the language picked in the top bar", async () => {
+    // Arrange
+    useAuthMock.mockReturnValue({ status: "authenticated", user: PENGGUNA });
+    const save = vi.fn().mockResolvedValue(undefined);
+    render(
+      <I18nProvider save={save}>
+        <ProtectedLayout>
+          <DatedPage />
+        </ProtectedLayout>
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId("dated")).toHaveTextContent("Oct 3, 2026");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Bahasa Indonesia" }));
+
+    // Assert
+    expect(screen.getByTestId("dated")).toHaveTextContent("03 Okt 2026");
+    expect(save).toHaveBeenCalledWith("id");
+  });
+
+  // Negative + edge: the failure message must survive the remount that the roll back itself causes.
+  it("tells the user when the account did not take the choice", async () => {
+    // Arrange
+    useAuthMock.mockReturnValue({ status: "authenticated", user: PENGGUNA });
+    render(
+      <I18nProvider save={vi.fn().mockRejectedValue(new Error("offline"))}>
+        <ProtectedLayout>
+          <DatedPage />
+        </ProtectedLayout>
+      </I18nProvider>,
+    );
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Bahasa Indonesia" }));
+
+    // Assert
+    expect(await screen.findByRole("status", { name: "Notifikasi" })).toHaveTextContent(
+      "Your language choice could not be saved. Please try again.",
+    );
+    expect(screen.getByTestId("dated")).toHaveTextContent("Oct 3, 2026");
   });
 });
