@@ -21,7 +21,7 @@ export function LoadingSkeleton({
   rows = 3,
   columns = 5,
   className = "",
-}: LoadingSkeletonProps) {
+}: Readonly<LoadingSkeletonProps>) {
   const copy = useText(COPY);
 
   // Table Skeleton

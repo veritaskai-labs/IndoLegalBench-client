@@ -35,7 +35,7 @@ export function SecretInput({
   error,
   autoComplete = "new-password",
   required = false,
-}: Props) {
+}: Readonly<Props>) {
   const copy = useText(COPY);
   const id = useId();
   const [visible, setVisible] = useState(false);
