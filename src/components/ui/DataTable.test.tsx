@@ -324,4 +324,23 @@ describe("DataTable with a sort the page controls (SCRUM-381)", () => {
     expect(screen.getByRole("columnheader", { name: /Nama/ })).toHaveAttribute("aria-sort", "none");
     expect(screen.getByRole("columnheader", { name: /Skor/ })).toHaveAttribute("aria-sort", "none");
   });
+
+  // Positive: while the page loads new rows, the table tells assistive tech it is updating and keeps its rows.
+  it("marks the table busy and keeps the rows while busy", () => {
+    // Arrange / Act
+    render(<DataTable columns={columns} rows={data} rowKey={(r) => r.id} busy />);
+
+    // Assert
+    expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
+    expect(bodyNames()).toEqual(["Budi", "Ani", "Citra"]);
+  });
+
+  // Negative: a table that is not busy carries no aria-busy at all.
+  it("has no aria-busy when it is not busy", () => {
+    // Arrange / Act
+    render(<DataTable columns={columns} rows={data} rowKey={(r) => r.id} />);
+
+    // Assert
+    expect(screen.getByRole("table")).not.toHaveAttribute("aria-busy");
+  });
 });
