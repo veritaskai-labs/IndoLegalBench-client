@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ const COPY = messages(both({
  * Dapat diakses oleh Admin dan Kontributor, termasuk sesi milik orang lain.
  */
 export default function ManualRunsPage() {
+  useLanguage();
   const copy = useText(COPY);
   const auth = useAuth();
   const router = useRouter();

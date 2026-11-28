@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { InReviewTable } from "@/components/reviews/InReviewTable";
@@ -145,6 +146,7 @@ function InReviewPanel({
 }
 
 export default function AdminReviewsPage() {
+  useLanguage();
   const copy = useText(COPY);
   const locale = useLocale();
   const [tab, setTab] = useState<Tab>("queue");

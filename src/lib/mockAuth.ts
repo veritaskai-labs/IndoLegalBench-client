@@ -19,6 +19,7 @@ export function getMockMe(): Me {
     name: "Nama User",
     email: "nama.user@veritask.id",
     role: isRole(envRole) ? envRole : "contributor",
+    language: "en",
   };
 }
 

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 import { formatLastModified, formatRelativeTime, formatWib, formatWibClock, formatWibDate } from "./formatWib";
 
 
@@ -201,6 +202,103 @@ describe("formatRelativeTime", () => {
 
   it("returns non-date strings unchanged", () => {
     expect(formatRelativeTime("bukan tanggal")).toBe("bukan tanggal");
+  });
+});
+
+describe("WIB formats in English (PBI-26 AC5)", () => {
+  beforeEach(() => setLanguage("en"));
+
+  // Positive: same moment as the SCRUM-138 example, English month first and a colon in the clock,
+  // matching the server's English dates ("November 5, 2026") and the browser's en-US style.
+  it("shows date and clock the English way", () => {
+    // Act / Assert
+    expect(formatWib("2026-10-03T07:05:00Z")).toBe("Oct 3, 2026, 14:05 WIB");
+  });
+
+  // Edge: the months whose English short name differs from Indonesian (Mei, Agu, Okt, Des).
+  it.each([
+    ["2026-05-15T03:00:00Z", "May 15, 2026"],
+    ["2026-08-15T03:00:00Z", "Aug 15, 2026"],
+    ["2026-10-15T03:00:00Z", "Oct 15, 2026"],
+    ["2026-12-15T03:00:00Z", "Dec 15, 2026"],
+  ])("names the month of %s in English", (iso, expected) => {
+    // Act / Assert
+    expect(formatWibDate(iso)).toBe(expected);
+  });
+
+  // Edge: WIB still decides the day. 20:30 UTC on 31 Dec is already 1 Jan in Jakarta, in either language.
+  it("still shifts to WIB across midnight and the year", () => {
+    // Act / Assert
+    expect(formatWib("2026-12-31T20:30:00Z")).toBe("Jan 1, 2027, 03:30 WIB");
+  });
+
+  it("shows only the clock with a colon", () => {
+    // Act / Assert
+    expect(formatWibClock("2026-02-02T18:04:00Z")).toBe("01:04");
+  });
+
+  // Negative: text that is not a date stays as it is in English too.
+  it("returns text that is not a date unchanged", () => {
+    // Act / Assert
+    expect(formatWib("not a date")).toBe("not a date");
+    expect(formatWibDate("not a date")).toBe("not a date");
+    expect(formatWibClock("not a date")).toBe("");
+  });
+});
+
+describe("WIB formats follow a switch", () => {
+  // Edge: the language is read at call time, not when the module loads, so a switch shows at the next render.
+  it("changes output when the language changes between calls", () => {
+    // Arrange
+    const iso = "2026-10-03T07:05:00Z";
+    setLanguage("en");
+    const english = formatWibDate(iso);
+
+    // Act
+    setLanguage("id");
+    const indonesian = formatWibDate(iso);
+
+    // Assert
+    expect([english, indonesian]).toEqual(["Oct 3, 2026", "03 Okt 2026"]);
+  });
+});
+
+describe("formatRelativeTime in English (PBI-26 AC5)", () => {
+  beforeEach(() => {
+    setLanguage("en");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-28T12:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  // Positive: every step of the ladder in English.
+  it.each([
+    ["2026-11-28T11:59:40Z", "Just now"],
+    ["2026-11-28T11:45:00Z", "15 minutes ago"],
+    ["2026-11-28T09:00:00Z", "3 hours ago"],
+    ["2026-11-27T12:00:00Z", "Yesterday"],
+    ["2026-11-25T12:00:00Z", "3 days ago"],
+    ["2026-11-20T00:00:00Z", "Nov 20, 2026"],
+  ])("shows %s as %j", (iso, expected) => {
+    // Act / Assert
+    expect(formatRelativeTime(iso)).toBe(expected);
+  });
+
+  // Edge: English needs the singular at exactly 1 ("1 minutes ago" reads as a bug); Indonesian has no plural,
+  // so only English shows the difference.
+  it.each([
+    ["2026-11-28T11:59:00Z", "1 minute ago"],
+    ["2026-11-28T11:00:00Z", "1 hour ago"],
+    ["2026-11-28T11:58:59Z", "1 minute ago"],
+  ])("uses the singular for %s", (iso, expected) => {
+    // Act / Assert
+    expect(formatRelativeTime(iso)).toBe(expected);
+  });
+
+  // Edge: a time in the future (clock skew between browser and server) shows the date, never "-3 minutes ago".
+  it("shows the WIB date for a time in the future", () => {
+    // Act / Assert
+    expect(formatRelativeTime("2026-11-28T12:05:00Z")).toBe("Nov 28, 2026");
   });
 });
 

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -56,6 +57,7 @@ const COPY = messages(both({
 
 /** Detail satu sesi pengukuran: snapshot kasus dan jawaban mentah (PBI-11 AC6–AC8, SCRUM-212). */
 export default function SessionDetailPage() {
+  useLanguage();
   const copy = useText(COPY);
   const sessionId = decodeRouteParam(useParams<{ id: string }>().id);
   const auth = useAuth();

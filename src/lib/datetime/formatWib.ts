@@ -1,10 +1,35 @@
+import type { Language } from "@/i18n/language";
+import { getLanguage } from "@/i18n/languageStore";
+import { t, type MessageKey } from "@/i18n/messages";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-
 const pad2 = (value: number) => String(value).padStart(2, "0");
+
+type WibRules = {
+  months: readonly string[];
+  date: (day: number, month: string, year: number) => string;
+  clockSeparator: string;
+};
+
+/**
+ * Cara menulis tanggal dan jam per bahasa (PBI-26 AC5). Indonesia tetap persis seperti sebelum SCRUM-356
+ * ("03 Okt 2026, 14.05"); Inggris mengikuti tanggal Inggris dari server dan en-US di browser ("Oct 3, 2026, 14:05").
+ * Bahasa baru cukup satu entri di sini.
+ */
+const WIB_RULES: Readonly<Record<Language, WibRules>> = {
+  id: {
+    months: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+    date: (day, month, year) => `${pad2(day)} ${month} ${year}`,
+    clockSeparator: ".",
+  },
+  en: {
+    months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    date: (day, month, year) => `${month} ${day}, ${year}`,
+    clockSeparator: ":",
+  },
+};
 
 /** Geser ke WIB dan baca bagian UTC; null untuk teks yang bukan tanggal. */
 function toWib(iso: string): Date | null {
@@ -12,12 +37,18 @@ function toWib(iso: string): Date | null {
   return Number.isNaN(time) ? null : new Date(time + WIB_OFFSET_MS);
 }
 
+/** Bahasa dibaca saat dipanggil, bukan saat modul dimuat, supaya pergantian bahasa langsung terlihat. */
 function dayMonthYear(wib: Date): string {
-  return `${pad2(wib.getUTCDate())} ${MONTHS[wib.getUTCMonth()]} ${wib.getUTCFullYear()}`;
+  const rules = WIB_RULES[getLanguage()];
+  return rules.date(wib.getUTCDate(), rules.months[wib.getUTCMonth()], wib.getUTCFullYear());
+}
+
+function clock(wib: Date): string {
+  return `${pad2(wib.getUTCHours())}${WIB_RULES[getLanguage()].clockSeparator}${pad2(wib.getUTCMinutes())}`;
 }
 
 /**
- * Tampilkan waktu ISO dalam WIB, misalnya "03 Okt 2026, 14.05 WIB".
+ * Tampilkan waktu ISO dalam WIB, misalnya "03 Okt 2026, 14.05 WIB" atau "Oct 3, 2026, 14:05 WIB".
  * WIB tetap UTC+7 sepanjang tahun, jadi cukup geser 7 jam dan baca bagian UTC;
  * hasilnya tidak bergantung pada zona waktu browser. Teks yang bukan tanggal dikembalikan apa adanya.
  */
@@ -25,8 +56,7 @@ export function formatWib(iso: string): string {
   const wib = toWib(iso);
   if (wib === null) return iso;
 
-  const clock = `${pad2(wib.getUTCHours())}.${pad2(wib.getUTCMinutes())}`;
-  return `${dayMonthYear(wib)}, ${clock} WIB`;
+  return `${dayMonthYear(wib)}, ${clock(wib)} WIB`;
 }
 
 /**
@@ -44,31 +74,34 @@ export function formatWibDate(iso: string): string {
  */
 export function formatWibClock(iso: string): string {
   const wib = toWib(iso);
-  if (wib === null) return "";
-
-  return `${pad2(wib.getUTCHours())}.${pad2(wib.getUTCMinutes())}`;
+  return wib === null ? "" : clock(wib);
 }
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
-/** Waktu relatif dalam Bahasa Indonesia untuk &lt; 7 hari; lebih dari itu pakai tanggal WIB. */
+/** Waktu relatif dalam bahasa yang dipakai untuk < 7 hari; lebih dari itu, atau waktu di masa depan, pakai tanggal WIB. */
 export function formatRelativeTime(iso: string): string {
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return iso;
 
   const diffMs = Date.now() - time;
   if (diffMs < 0) return formatWibDate(iso);
-  if (diffMs < MINUTE_MS) return "Baru saja";
-  if (diffMs < HOUR_MS) return `${Math.floor(diffMs / MINUTE_MS)} menit yang lalu`;
-  if (diffMs < DAY_MS) return `${Math.floor(diffMs / HOUR_MS)} jam yang lalu`;
+  if (diffMs < MINUTE_MS) return t("time.justNow");
+  if (diffMs < HOUR_MS) return countAgo(Math.floor(diffMs / MINUTE_MS), "time.minuteAgo", "time.minutesAgo");
+  if (diffMs < DAY_MS) return countAgo(Math.floor(diffMs / HOUR_MS), "time.hourAgo", "time.hoursAgo");
 
   const days = Math.floor(diffMs / DAY_MS);
-  if (days === 1) return "Kemarin";
-  if (days < 7) return `${days} hari yang lalu`;
+  if (days === 1) return t("time.yesterday");
+  if (days < 7) return t("time.daysAgo", { n: days });
 
   return formatWibDate(iso);
+}
+
+/** Bentuk tunggal untuk tepat 1 ("1 minute ago", bukan "1 minutes ago"). */
+function countAgo(n: number, one: MessageKey, many: MessageKey): string {
+  return n === 1 ? t(one) : t(many, { n });
 }
 
 /** Nomor hari WIB sejak epoch; selisih dua nomor adalah selisih hari kalender WIB. */

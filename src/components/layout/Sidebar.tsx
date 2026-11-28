@@ -1,8 +1,10 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { MOBILE_NAV_ID, SIDEBAR_ID, useMobileNav } from "@/components/layout/MobileNav";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/hooks/useAuth";
@@ -47,6 +49,7 @@ export function replaySidebarIntro() {
 }
 
 export function Sidebar() {
+  useLanguage();
   const auth = useAuth();
   const locale = useLocale();
   const copy = useText(COPY);
@@ -127,6 +130,10 @@ export function Sidebar() {
             <span className="block text-xs text-muted">{ROLE_LABEL[auth.user.role]}</span>
           </p>
           <NavLinks groups={groups} pathname={pathname} onNavigate={menu.close} />
+          {/* SCRUM-356: the top bar hides the language switch below sm, so the panel offers it. */}
+          <div className="mt-auto border-t border-line-soft px-3 pt-3">
+            <LanguageSwitch />
+          </div>
         </MobilePanel>
       )}
     </>

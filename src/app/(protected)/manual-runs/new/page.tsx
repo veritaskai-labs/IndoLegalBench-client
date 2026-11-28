@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -21,6 +22,7 @@ const COPY = messages(both({
  * Hanya dapat diakses oleh Admin.
  */
 export default function NewManualMeasurementPage() {
+  useLanguage();
   const copy = useText(COPY);
   const auth = useAuth();
   const router = useRouter();

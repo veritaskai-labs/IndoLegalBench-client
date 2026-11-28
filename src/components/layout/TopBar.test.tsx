@@ -119,6 +119,15 @@ describe("TopBar", () => {
   });
 
   // SCRUM-204 E2E F3: at 375 px the name and role pushed the top bar 18 px past the screen.
+  // SCRUM-356: at 375 px the switch pushed the bell, initials and logout off screen. Phones get it in the menu panel.
+  it("shows the language switch from sm up, not on phones", () => {
+    useAuthMock.mockReturnValue(signedIn);
+
+    render(<TopBar />);
+
+    expect(screen.getByRole("group", { name: "Bahasa" }).parentElement).toHaveClass("hidden", "sm:block");
+  });
+
   it("keeps the name and role for wider screens and the initials on phones", () => {
     useAuthMock.mockReturnValue(signedIn);
 

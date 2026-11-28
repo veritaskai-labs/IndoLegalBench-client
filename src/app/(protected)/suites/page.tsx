@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useMemo, useState } from "react";
 import { SuiteCaseNav } from "@/components/cases/SuiteCaseNav";
 import { DeleteSuiteDialog } from "@/components/suites/DeleteSuiteDialog";
@@ -39,6 +40,7 @@ type DialogState =
   | { mode: "delete"; suite: Suite };
 
 export default function SuitesPage() {
+  useLanguage();
   const copy = useText(COPY);
   const [status, setStatus] = useState<SuiteStatus>("active");
   const [searchQuery, setSearchQuery] = useState("");

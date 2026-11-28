@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useParams } from "next/navigation";
 
 import { GradingResultsBody } from "@/components/grading/GradingResultsBody";
@@ -17,6 +18,7 @@ const GENERAL_TITLE = "Hasil penilaian";
  * mentah untuk Viewer dan Kontributor; sesi yang masih berjalan hanya untuk Admin.
  */
 export default function ReportRunPage() {
+  useLanguage();
   const routeParams = useParams<{ id: string; runId: string }>();
   const run = useSessionRun(decodeRouteParam(routeParams.id), decodeRouteParam(routeParams.runId));
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -109,6 +110,7 @@ function AssignmentReview({ assignment }: Readonly<{ assignment: AssignedReview 
 
 /** Halaman penilaian satu penugasan. Hanya reviewer yang ditugaskan; selain itu tidak ada permintaan ke server. */
 export default function ReviewAssignmentPage() {
+  useLanguage();
   const copy = useText(COPY);
   // Blocker sentences follow the language mock. SCRUM-356 has no API yet.
   const locale = useLocale();

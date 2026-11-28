@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -26,6 +27,7 @@ const TABS_PREFIX = "runs";
 
 /** Halaman Eksekusi: daftar sesi pengukuran dan tab Arsip (PBI-11 AC10, SCRUM-212, SCRUM-264). */
 export default function RunsPage() {
+  useLanguage();
   const copy = useText(COPY);
   const auth = useAuth();
   const me = auth.status === "authenticated" ? auth.user : null;

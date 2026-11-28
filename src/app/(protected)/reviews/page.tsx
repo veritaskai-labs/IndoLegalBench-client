@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useState } from "react";
 import { AwaitingRevisionList } from "@/components/reviews/AwaitingRevisionList";
 import { ReviewQueueList } from "@/components/reviews/ReviewQueueList";
@@ -70,6 +71,7 @@ function AwaitingRevisionPanel() {
 
 /** Antrean tinjauan reviewer. Peran lain tidak memanggil server: jawabannya 403 dan itu melempar ke /forbidden. */
 export default function ReviewsPage() {
+  useLanguage();
   const copy = useText(COPY);
   const auth = useAuth();
   const isReviewer = isReviewerRole(auth.status === "authenticated" ? auth.user.role : null);

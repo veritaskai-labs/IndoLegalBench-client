@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -36,6 +37,7 @@ function currentLabel(report: ReturnType<typeof useReport>): string | null {
  * dimuat ulang sesudah terbit.
  */
 export default function ComparisonReportPage() {
+  useLanguage();
   const reportId = decodeRouteParam(useParams<{ id: string }>().id);
   const report = useReport(reportId);
   const [published, setPublished] = useState<{ reportId: string; publication: PublicationRead } | null>(null);

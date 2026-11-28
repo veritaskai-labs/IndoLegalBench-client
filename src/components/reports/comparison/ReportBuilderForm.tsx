@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -549,6 +550,7 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
  * tapi server tetap penjaganya (403 tetap ditampilkan dengan kalimat biasa).
  */
 export function ReportBuilderForm({ gateway = httpReportsGateway }: Readonly<{ gateway?: ReportsGateway }>) {
+  useLanguage();
   const auth = useAuth();
   const role = auth.status === "authenticated" ? auth.user.role : null;
   const builder = useReportBuilder(role, gateway);

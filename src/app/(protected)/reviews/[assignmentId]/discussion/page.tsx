@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useParams } from 'next/navigation';
 import { CommentDiscussion } from '@/components/reviews/CommentDiscussion';
 import { EmptyState, LoadingState } from '@/components/ui';
@@ -13,6 +14,7 @@ const COPY = messages(both({
 }));
 
 export default function DiscussionPage() {
+  useLanguage();
   const copy = useText(COPY);
   const assignmentId = decodeRouteParam(useParams<{ assignmentId: string }>().assignmentId);
   const auth = useAuth();

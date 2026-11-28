@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -37,6 +38,7 @@ import type { ManualSessionDetail } from "@/types/measurement";
  * Menampilkan ringkasan status, progres pengisian, serta kartu kasus.
  */
 export default function ManualSessionDetailPage() {
+  useLanguage();
   const copy = useText(COPY);
   const params = useParams<{ id: string }>();
   const sessionId = decodeRouteParam(params?.id ?? "");
