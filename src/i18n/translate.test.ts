@@ -4,6 +4,7 @@ import { translate, type MessageTree } from "./translate";
 const MESSAGES: MessageTree = {
   nav: { cases: "Cases" },
   time: { minutesAgo: "{n} minutes ago", between: "{from} to {to}" },
+  odd: "Value: {constructor}",
   plain: "Plain text",
 };
 
@@ -38,6 +39,12 @@ describe("translate", () => {
     expect(translate(MESSAGES, "time.minutesAgo")).toBe("{n} minutes ago");
   });
 
+  // Edge: vars are given but one name is missing (a typo in the variable name). Only that placeholder stays.
+  it("fills what it can and keeps the placeholder whose value is missing", () => {
+    // Act / Assert
+    expect(translate(MESSAGES, "time.between", { from: "Mon" })).toBe("Mon to {to}");
+  });
+
   // Edge: 0 is a real value, not a missing one (a falsy check would keep "{n}").
   it("fills a placeholder with zero", () => {
     // Act / Assert
@@ -46,7 +53,7 @@ describe("translate", () => {
 
   // Negative: keys are typed at compile time, but a key built at runtime can still be wrong.
   // Showing the key instead of throwing keeps the page usable and makes the gap easy to spot.
-  it.each(["nav.missing", "nav", "plain.deeper", ""])("shows the key itself for %j", (key) => {
+  it.each(["nav.missing", "nav", "plain.deeper", "", "toString", "nav.constructor"])("shows the key itself for %j", (key) => {
     // Act / Assert
     expect(translate(MESSAGES, key)).toBe(key);
   });
@@ -58,5 +65,14 @@ describe("translate", () => {
 
     // Assert
     expect(text).toBe("<b>{to}</b> to $&");
+  });
+});
+
+describe("translate placeholders named like built-in object keys", () => {
+  // Edge: every object has "constructor". Reading it from vars without an own-property check would print the
+  // source of the Object function into the page.
+  it("keeps {constructor} when vars do not define it", () => {
+    // Act / Assert
+    expect(translate(MESSAGES, "odd", {})).toBe("Value: {constructor}");
   });
 });

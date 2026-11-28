@@ -25,8 +25,9 @@ describe("isLanguage", () => {
   });
 
   // Negative + edge: values read from localStorage can be anything an older build or a person wrote there.
+  // "toString" and "__proto__" exist on every object, so an `in` check would let them through.
   // The server answers 422 for these, so letting one through would make every switch fail.
-  it.each([["fr"], ["EN"], ["Id"], [""], [" en"], [null], [undefined], [1], [{}]])("rejects %j", (value) => {
+  it.each([["fr"], ["EN"], ["Id"], [""], [" en"], ["toString"], ["__proto__"], [null], [undefined], [1], [{}]])("rejects %j", (value) => {
     // Act / Assert
     expect(isLanguage(value)).toBe(false);
   });
