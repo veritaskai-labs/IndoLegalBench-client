@@ -38,7 +38,7 @@ describe("top bar and bell in English", () => {
     render(<TopBar />);
 
     expect(screen.getByRole("button", { name: /Sign out/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "IndoLegalBench, to Suites and cases" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "IndoLegalBench, to Home" })).toBeInTheDocument();
     expect(screen.getAllByText("Contributor").length).toBeGreaterThan(0);
   });
 

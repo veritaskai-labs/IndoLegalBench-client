@@ -12,6 +12,8 @@ import {
   markNotificationRead,
 } from "@/lib/notifications/notificationApi";
 import type { AppNotification } from "@/types/notification";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 
 const PAGE_SIZE = 10;
 
@@ -29,8 +31,20 @@ const markAllRead = (items: AppNotification[]) => {
   return items.map((item) => (item.read_at === null ? { ...item, read_at: now } : item));
 };
 
+const COPY = messages(
+  both({
+    title: ["Notifikasi", "Notifications"],
+    bellUnread: ["Notifikasi, {count} belum dibaca", "Notifications, {count} unread"],
+    loadFailed: ["Gagal memuat notifikasi.", "Could not load the notifications."],
+    emptyTitle: ["Belum ada notifikasi", "No notifications yet"],
+    emptyBody: ["Pemberitahuan baru akan muncul di sini.", "New notices will appear here."],
+    markAll: ["Tandai semua dibaca", "Mark all as read"],
+  }),
+);
+
 /** Lonceng di TopBar: badge belum dibaca dan daftar 10 notifikasi terbaru. */
 export function NotificationBell() {
+  const copy = useText(COPY);
   const router = useRouter();
   const pathname = usePathname();
   const { count, refresh } = useUnreadCount();
@@ -41,7 +55,7 @@ export function NotificationBell() {
   const bellButton = useRef<HTMLButtonElement>(null);
   const [list, setList] = useState<ListState>({ status: "loading" });
   const badge = badgeLabel(count);
-  const bellLabel = badge ? `Notifikasi, ${badge} belum dibaca` : "Notifikasi";
+  const bellLabel = badge ? fill(copy.bellUnread, { count: badge }) : copy.title;
 
   async function load() {
     setList({ status: "loading" });
@@ -115,9 +129,9 @@ export function NotificationBell() {
   if (list.status === "loading") {
     body = <LoadingSkeleton variant="lines" rows={3} className="p-4" />;
   } else if (list.status === "error") {
-    body = <ErrorState message="Gagal memuat notifikasi." onRetry={() => void load()} />;
+    body = <ErrorState message={copy.loadFailed} onRetry={() => void load()} />;
   } else if (list.items.length === 0) {
-    body = <EmptyState title="Belum ada notifikasi" description="Pemberitahuan baru akan muncul di sini." />;
+    body = <EmptyState title={copy.emptyTitle} description={copy.emptyBody} />;
   } else {
     body = (
       <ul className="divide-y divide-slate-100">
@@ -174,18 +188,18 @@ export function NotificationBell() {
         // <dialog> non-modal: tetap di bawah lonceng, tanpa backdrop.
         <dialog
           open
-          aria-label="Notifikasi"
+          aria-label={copy.title}
           className="absolute left-auto right-0 z-20 mx-0 mt-2 w-80 overflow-hidden rounded-lg border border-slate-200 bg-white p-0 text-slate-900 shadow-lg"
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">Notifikasi</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{copy.title}</h2>
             {hasUnread && (
               <button
                 type="button"
                 onClick={() => void readAll()}
                 className="text-xs font-medium text-accent hover:text-accent-ink"
               >
-                Tandai semua dibaca
+                {copy.markAll}
               </button>
             )}
           </div>

@@ -13,8 +13,19 @@ import {
   subscribeSessionClock,
   type ClockPhase,
 } from "@/lib/sessionClock";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 
-const WARNING_TEXT = "Sesi Anda akan berakhir dalam 60 detik karena tidak ada aktivitas.";
+const COPY = messages(
+  both({
+    title: ["Sesi akan berakhir", "Your session is about to end"],
+    warning: [
+      "Sesi Anda akan berakhir dalam 60 detik karena tidak ada aktivitas.",
+      "Your session will end in 60 seconds because there has been no activity.",
+    ],
+    continue: ["Lanjutkan sesi", "Continue the session"],
+  }),
+);
 
 function openAsModal(dialog: HTMLDialogElement | null) {
   if (!dialog) return;
@@ -47,6 +58,7 @@ function openAsModal(dialog: HTMLDialogElement | null) {
  * logout as a 401. Polls and cursor movement do not renew the session.
  */
 export function SessionExpiry() {
+  const copy = useText(COPY);
   const [phase, setPhase] = useState<ClockPhase>("pending");
   const [busy, setBusy] = useState(false);
   const lastRenewal = useRef<number | null>(null);
@@ -143,10 +155,10 @@ export function SessionExpiry() {
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg backdrop:bg-slate-900/40"
     >
       <h2 id="session-expiry-title" className="text-base font-medium">
-        Sesi akan berakhir
+        {copy.title}
       </h2>
       <p id="session-expiry-reason" className="mt-2 text-sm text-slate-600">
-        {WARNING_TEXT}
+        {copy.warning}
       </p>
       <div className="mt-6 flex justify-end">
         <button
@@ -155,7 +167,7 @@ export function SessionExpiry() {
           disabled={busy}
           className="rounded-md bg-indigo-900 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-800 disabled:opacity-60"
         >
-          Lanjutkan sesi
+          {copy.continue}
         </button>
       </div>
     </dialog>

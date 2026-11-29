@@ -38,7 +38,7 @@ describe("Sidebar", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("names the four modules in English and leaves the other menus in Indonesian", () => {
+  it("names every menu in English", () => {
     signedInAs("admin");
 
     render(
@@ -49,7 +49,7 @@ describe("Sidebar", () => {
 
     expect(screen.getByRole("link", { name: "AI products" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Suites and cases" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Laporan" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Reports" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Produk AI" })).not.toBeInTheDocument();
     expect(screen.getByRole("complementary", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Expand menu" })).toHaveAttribute("aria-expanded", "false");
