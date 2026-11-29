@@ -122,9 +122,29 @@ describe("buttonClasses", () => {
     expect(classes).not.toContain("whitespace-nowrap");
   });
 
+  // SCRUM-394: the landing and login buttons in the Figma frames are 54 px high with 16 px text.
+  it("gives the large size a 54 px height and 16 px text", () => {
+    // Arrange / Act
+    const classes = buttonClasses({ size: "lg" }).split(" ");
+
+    // Assert
+    expect(classes).toEqual(expect.arrayContaining(["h-[54px]", "px-9", "text-base"]));
+    expect(classes).not.toContain("h-9");
+  });
+
+  it("gives the large multiline size a minimum height instead of a fixed one", () => {
+    // Arrange / Act
+    const classes = buttonClasses({ size: "lg", multiline: true }).split(" ");
+
+    // Assert
+    expect(classes).toContain("min-h-[54px]");
+    expect(classes).not.toContain("h-[54px]");
+  });
+
   // Edge: no two classes set the same property, so the result never depends on the order of the generated CSS.
   it.each([
     [{}],
+    [{ size: "lg" }],
     [{ variant: "ghost", multiline: true }],
     [{ variant: "ghost", disabled: true, multiline: true }],
     [{ variant: "danger", size: "sm", disabled: true }],
