@@ -8,6 +8,7 @@ import type { CreateRubricVersionRequest, RubricVersion, RubricVersionSummary } 
  */
 export interface RubricsGateway {
   listVersions(): Promise<RubricVersionSummary[]>;
+  getVersion(versionId: string): Promise<RubricVersion>;
   createVersion(request: CreateRubricVersionRequest): Promise<RubricVersion>;
 }
 
@@ -19,6 +20,9 @@ export interface RubricsGateway {
 export const httpRubricsGateway: RubricsGateway = {
   /** GET /admin/rubrics (Admin): semua versi, terbaru di atas. Daftar kosong sebelum v1 diketik. */
   listVersions: () => apiFetch<RubricVersionSummary[]>("/admin/rubrics"),
+
+  /** GET /admin/rubrics/{id} (Admin): isi lengkap satu versi (aspek, level, prompt penilai). 404 bila id tidak ada. */
+  getVersion: (versionId) => apiFetch<RubricVersion>(`/admin/rubrics/${encodeURIComponent(versionId)}`),
 
   /** POST /admin/rubrics (Admin): versi baru, langsung aktif. Versi lama tidak pernah diubah. 422 membawa field yang ditolak. */
   createVersion: (request) =>

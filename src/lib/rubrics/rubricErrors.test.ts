@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/apiClient";
-import { createErrorMessage, fieldErrorOf, loadErrorMessage } from "./rubricErrors";
+import { createErrorMessage, detailErrorMessage, fieldErrorOf, loadErrorMessage } from "./rubricErrors";
 
 function apiError(status: number, serverMessage: string | null = null, field: string | null = null) {
   return new ApiError(status, "SOME_CODE", serverMessage, field);
@@ -82,6 +82,41 @@ describe("loadErrorMessage", () => {
 
     // Assert
     expect(message).toBe("Daftar versi rubrik gagal dimuat. Periksa koneksi, lalu coba lagi. Data rubrik tidak berubah.");
+  });
+});
+
+describe("detailErrorMessage (GET /admin/rubrics/{id})", () => {
+  // Positive: a version that is gone is said plainly, so the Admin does not retry for nothing.
+  it("says the version was not found on a 404", () => {
+    // Arrange
+    const error = apiError(404);
+
+    // Act
+    const message = detailErrorMessage(error);
+
+    // Assert
+    expect(message).toBe("Versi rubrik tidak ditemukan.");
+  });
+
+  // Negative: any other failure is a reason to try again, and the message says the data is safe.
+  it("asks to try again on any other failure", () => {
+    // Arrange
+    const error = apiError(500);
+
+    // Act
+    const message = detailErrorMessage(error);
+
+    // Assert
+    expect(message).toBe("Detail versi rubrik gagal dimuat. Periksa koneksi, lalu coba lagi. Data rubrik tidak berubah.");
+  });
+
+  // Edge: an error that is not an ApiError (network down) is the same retry message.
+  it("treats a network error like a server failure", () => {
+    // Act
+    const message = detailErrorMessage(new TypeError("Failed to fetch"), "en");
+
+    // Assert
+    expect(message).toBe("The rubric version could not be loaded. Check the connection, then try again. The rubric data is unchanged.");
   });
 });
 

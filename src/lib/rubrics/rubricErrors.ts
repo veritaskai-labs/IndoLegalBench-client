@@ -12,6 +12,11 @@ const COPY = messages(
       "Daftar versi rubrik gagal dimuat. Periksa koneksi, lalu coba lagi. Data rubrik tidak berubah.",
       "The list of rubric versions could not be loaded. Check the connection, then try again. The rubric data is unchanged.",
     ],
+    detailNotFound: ["Versi rubrik tidak ditemukan.", "The rubric version was not found."],
+    detailFailed: [
+      "Detail versi rubrik gagal dimuat. Periksa koneksi, lalu coba lagi. Data rubrik tidak berubah.",
+      "The rubric version could not be loaded. Check the connection, then try again. The rubric data is unchanged.",
+    ],
   }),
 );
 
@@ -47,6 +52,12 @@ export function createErrorMessage(error: unknown, locale: Locale = getLanguage(
  */
 export const loadErrorMessage: (error?: unknown, locale?: Locale) => string = (_error, locale = getLanguage()) =>
   text(COPY, locale).loadFailed;
+
+/** GET /admin/rubrics/{id}: 404 berarti versinya tidak ada, selain itu yang bisa dilakukan Admin adalah mencoba lagi. */
+export function detailErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
+  const words = text(COPY, locale);
+  return error instanceof ApiError && error.status === 404 ? words.detailNotFound : words.detailFailed;
+}
 
 /** Server menulis posisi dengan titik (aspects.0.name); input di form memakai kurung (aspects[0].name). */
 function formPath(serverField: string): string {
