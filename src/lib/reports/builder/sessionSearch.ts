@@ -1,9 +1,18 @@
+import { getLanguage } from "@/i18n/languageStore";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { EligibleSession } from "@/types/reports";
 
 import { matchesFilter } from "./builderSelection";
 import type { MeasurementFilter } from "./builderTypes";
 
 /** Tab field sesi (SCRUM-365): "Valid" = eligible dari server, "Tidak valid" = sisanya beserta alasannya. */
+const FILTER_COPY = messages(
+  both({
+    all: ["Produk: semua", "Products: all"],
+    chosen: ["Produk: {n} dipilih", "Products: {n} selected"],
+  }),
+);
+
 export type SessionTab = "valid" | "invalid";
 
 export type SessionSearch = {
@@ -70,6 +79,7 @@ export function productOptions(sessions: readonly EligibleSession[]): ProductOpt
  * Teks tombol filter produk (SCRUM-365, dipakai ulang SCRUM-368): "Produk: semua" bila tidak ada yang dipilih
  * (filter tidak aktif), selain itu jumlah produk yang dipilih.
  */
-export function productFilterLabel(chosen: number): string {
-  return chosen === 0 ? "Produk: semua" : `Produk: ${chosen} dipilih`;
+export function productFilterLabel(chosen: number, locale: Locale = getLanguage()): string {
+  const words = text(FILTER_COPY, locale);
+  return chosen === 0 ? words.all : fill(words.chosen, { n: chosen });
 }

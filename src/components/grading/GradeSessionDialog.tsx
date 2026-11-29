@@ -12,6 +12,8 @@ import { gradeErrorMessage } from "@/lib/grading/gradingRules";
 import type { GradingRunQueued } from "@/types/grading";
 import type { SessionDetail } from "@/types/measurement";
 import { GradeEstimateTable } from "./GradeEstimateTable";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 
 /**
  * Konfirmasi tombol Nilai (PBI-14 AC6). LLM judge dipilih di sini, bukan saat membuat sesi (K-14,
@@ -28,12 +30,28 @@ import { GradeEstimateTable } from "./GradeEstimateTable";
  * dan label tombol sendiri lewat title dan confirmLabel. Judge dipilih lagi dan biayanya diperkirakan
  * lagi, karena penyebab gagalnya bisa judge, harga, atau anggaran.
  */
+const COPY = messages(
+  both({
+    title: ["Nilai sesi ini?", "Grade this session?"],
+    confirm: ["Nilai", "Grade"],
+    busy: ["Mengirim…", "Sending…"],
+    intro: [
+      "Sesi “{label}” dinilai dengan rubrik versi aktif, lewat aturan deterministik dan penilai LLM.",
+      "Session “{label}” is graded with the active rubric version, through the deterministic rules and the LLM judge.",
+    ],
+    background: [
+      "Berjalan di latar belakang. Dialog tertutup setelah penilaian masuk antrean, progresnya tampil di halaman sesi.",
+      "It runs in the background. The dialog closes once grading is queued, and its progress shows on the session page.",
+    ],
+  }),
+);
+
 export function GradeSessionDialog({
   session,
   gateway = httpGradingGateway,
   judgeApi,
-  title = "Nilai sesi ini?",
-  confirmLabel = "Nilai",
+  title,
+  confirmLabel,
   onQueued,
   onClose,
 }: Readonly<{
@@ -45,15 +63,16 @@ export function GradeSessionDialog({
   onQueued: (queued: GradingRunQueued) => void;
   onClose: (afterError: boolean) => void;
 }>) {
+  const copy = useText(COPY);
   const [judgeId, setJudgeId] = useState("");
   // Belum memilih judge berarti belum ada perkiraan (null), bukan perkiraan untuk judge sesi.
   const estimate = useGradeEstimate(session.id, judgeId === "" ? null : { judgeProviderId: judgeId }, gateway);
 
   return (
     <ConfirmDialog
-      title={title}
-      confirmLabel={confirmLabel}
-      busyLabel="Mengirim…"
+      title={title ?? copy.title}
+      confirmLabel={confirmLabel ?? copy.confirm}
+      busyLabel={copy.busy}
       confirmDisabled={judgeId === "" || !canStartGrading(estimate)}
       onConfirm={() => gateway.enqueue(session.id, { judgeProviderId: judgeId })}
       errorMessage={gradeErrorMessage}
@@ -62,14 +81,14 @@ export function GradeSessionDialog({
     >
       {/* SCRUM-375 C1: satu kalimat, lalu pilihan penilai dan ringkasan angka; catatan latar belakang di bawah. */}
       <p className="mt-3 text-sm text-ink">
-        Sesi “{session.label}” dinilai dengan rubrik versi aktif, lewat aturan deterministik dan penilai LLM.
+        {fill(copy.intro, { label: session.label })}
       </p>
       <div className="mt-4">
         <JudgeProviderSelect value={judgeId} onChange={setJudgeId} api={judgeApi} />
       </div>
       <GradeEstimateTable estimate={estimate} />
       <p className="mt-3 rounded-control bg-surface px-3 py-2 text-[13px] text-ink-soft">
-        Berjalan di latar belakang. Dialog tertutup setelah penilaian masuk antrean, progresnya tampil di halaman sesi.
+        {copy.background}
       </p>
     </ConfirmDialog>
   );

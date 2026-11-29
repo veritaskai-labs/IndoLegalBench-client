@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/apiClient";
 import type { DrilldownGateway } from "@/lib/reports/drilldownApi";
-import { HIDDEN_DRILLDOWN } from "@/lib/reports/drilldownRules";
+import { hiddenDrilldownText } from "@/lib/reports/drilldownRules";
 import type { ReportsGateway } from "@/lib/reports/reportsApi";
 import { firstReport } from "@/test/reportFixtures";
 
@@ -38,7 +38,7 @@ describe("useResultCases (AC1)", () => {
 
     const { result } = renderHook(() => useResultCases("r-1", "res-1", gateway));
 
-    await waitFor(() => expect(result.current).toMatchObject({ status: "error", message: HIDDEN_DRILLDOWN }));
+    await waitFor(() => expect(result.current).toMatchObject({ status: "error", message: hiddenDrilldownText() }));
   });
 
   // Positif, SCRUM-378: the case detail reuses the list the case list page just loaded, without a third request.

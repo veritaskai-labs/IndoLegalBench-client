@@ -2,6 +2,11 @@
 
 import { useId, useState } from "react";
 
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
+
+const COPY = messages(both({ explanation: ["Penjelasan {label}", "Explanation of {label}"] }));
+
 /** Posisi teks terhadap ikon: di tengah, atau rata kiri untuk kolom pertama supaya tidak terpotong tepi tabel. */
 export type InfoTipAlign = "center" | "start";
 
@@ -21,6 +26,7 @@ export function InfoTip({
   align = "center",
 }: Readonly<{ label: string; text: string; align?: InfoTipAlign }>) {
   const id = useId();
+  const copy = useText(COPY);
   const [open, setOpen] = useState(false);
   const show = () => setOpen(true);
   const hide = () => setOpen(false);
@@ -32,7 +38,7 @@ export function InfoTip({
           text is its description. */}
       <button
         type="button"
-        aria-label={`Penjelasan ${label}`}
+        aria-label={fill(copy.explanation, { label })}
         aria-describedby={id}
         onMouseEnter={show}
         onMouseLeave={hide}

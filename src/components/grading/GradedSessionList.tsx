@@ -11,9 +11,42 @@ import { formatWib } from "@/lib/datetime/formatWib";
 import { judgeLabel, reportRunHref, reportRunStatusLabel } from "@/lib/grading/gradingRules";
 import { formatRupiah } from "@/lib/providers/format";
 import type { GradedRunListItem } from "@/types/grading";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
-const HEADERS = ["Sesi", "Produk", "LLM judge", "Versi rubrik", "Dinilai", "Status", "Biaya pengukuran", "Biaya penilaian", "Total"];
-const COST_HEADERS = new Set(["Biaya pengukuran", "Biaya penilaian", "Total"]);
+const COPY = messages(
+  both({
+    session: ["Sesi", "Session"],
+    product: ["Produk", "Product"],
+    judge: ["LLM judge", "LLM judge"],
+    rubric: ["Versi rubrik", "Rubric version"],
+    graded: ["Dinilai", "Graded"],
+    status: ["Status", "Status"],
+    measurementCost: ["Biaya pengukuran", "Measurement cost"],
+    gradingCost: ["Biaya penilaian", "Grading cost"],
+    total: ["Total", "Total"],
+    caption: ["Hasil penilaian per run", "Grading results per run"],
+    emptyTitle: ["Belum ada sesi yang dinilai.", "No graded sessions yet."],
+    emptyBody: [
+      "Sesi tampil di sini setelah selesai dan dinilai Admin.",
+      "Sessions appear here once they are finished and graded by an Admin.",
+    ],
+  }),
+);
+
+type HeaderKey = "session" | "product" | "judge" | "rubric" | "graded" | "status" | "measurementCost" | "gradingCost" | "total";
+const HEADER_KEYS: readonly HeaderKey[] = [
+  "session",
+  "product",
+  "judge",
+  "rubric",
+  "graded",
+  "status",
+  "measurementCost",
+  "gradingCost",
+  "total",
+];
+const COST_HEADERS: ReadonlySet<HeaderKey> = new Set(["measurementCost", "gradingCost", "total"]);
 const NO_VALUE = "–";
 const COST_CELL = "px-4 py-2 whitespace-nowrap text-right tabular-nums text-slate-700";
 const SESSION_HEADER = "px-4 py-2 md:sticky md:left-0 md:z-20 md:bg-slate-50 md:whitespace-nowrap";
@@ -25,8 +58,8 @@ function formatCost(value: string | null): string {
   return value === null ? NO_VALUE : formatRupiah(value);
 }
 
-function headerClass(header: string, sessionEdge: string): string {
-  if (header === "Sesi") return `${SESSION_HEADER} ${sessionEdge}`.trim();
+function headerClass(header: HeaderKey, sessionEdge: string): string {
+  if (header === "session") return `${SESSION_HEADER} ${sessionEdge}`.trim();
   if (COST_HEADERS.has(header)) return "px-4 py-2 text-right whitespace-nowrap";
   return "px-4 py-2";
 }
@@ -56,6 +89,8 @@ export function GradedSessionList({
     return () => scroller.removeEventListener("scroll", mark);
   }, [scroller]);
 
+  const locale = useLocale();
+  const copy = COPY[locale];
   if (sessions.status === "loading") return <LoadingState />;
   if (sessions.status === "error") return <ErrorState variant="card" message={sessions.message} onRetry={sessions.reload} />;
 
@@ -64,16 +99,16 @@ export function GradedSessionList({
   return (
     <div ref={setScroller} className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="w-full border-separate border-spacing-0 text-sm">
-        <caption className="sr-only">Hasil penilaian per run</caption>
+        <caption className="sr-only">{copy.caption}</caption>
         <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-500">
           <tr>
-            {HEADERS.map((header) => (
+            {HEADER_KEYS.map((header) => (
               <th
                 key={header}
                 scope="col"
                 className={headerClass(header, sessionEdge)}
               >
-                {header}
+                {copy[header]}
               </th>
             ))}
           </tr>
@@ -82,9 +117,9 @@ export function GradedSessionList({
           {sessions.data.length === 0 && (
             <EmptyState
               inTable
-              colSpan={HEADERS.length}
-              title="Belum ada sesi yang dinilai."
-              description="Sesi tampil di sini setelah selesai dan dinilai Admin."
+              colSpan={HEADER_KEYS.length}
+              title={copy.emptyTitle}
+              description={copy.emptyBody}
             />
           )}
           {sessions.data.map((item) => (
@@ -95,10 +130,10 @@ export function GradedSessionList({
                 </Link>
               </td>
               <td className="px-4 py-2 text-slate-700">{item.product_name}</td>
-              <td className="px-4 py-2 text-slate-700">{judgeLabel(item.judge) ?? NO_VALUE}</td>
+              <td className="px-4 py-2 text-slate-700">{judgeLabel(item.judge, locale) ?? NO_VALUE}</td>
               <td className="px-4 py-2 text-slate-700">{item.rubric_version}</td>
               <td className="px-4 py-2 whitespace-nowrap text-slate-700">{formatWib(item.graded_at)}</td>
-              <td className="px-4 py-2 whitespace-nowrap text-slate-700">{reportRunStatusLabel(item)}</td>
+              <td className="px-4 py-2 whitespace-nowrap text-slate-700">{reportRunStatusLabel(item, locale)}</td>
               <td className={COST_CELL}>{formatCost(item.measurement_cost_idr)}</td>
               <td className={COST_CELL}>{formatCost(item.judge_cost_idr)}</td>
               <td className={COST_CELL}>{formatCost(item.total_cost_idr)}</td>

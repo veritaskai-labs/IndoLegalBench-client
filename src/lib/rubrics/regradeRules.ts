@@ -1,4 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { isGradableSession } from "@/lib/grading/gradingRules";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Role } from "@/types";
 import type { SessionGradingResponse } from "@/types/grading";
 import type { SessionDetail } from "@/types/measurement";
@@ -20,19 +22,38 @@ export type RegradeAvailability =
  * Penjelasan di samping tombol yang mati. not_admin tidak ada di sini: peran lain tidak
  * diperlihatkan tombolnya sama sekali, jadi tidak ada yang perlu dijelaskan.
  */
-export const REGRADE_UNAVAILABLE_TEXT: Record<Exclude<RegradeUnavailableReason, "not_admin">, string> = {
-  session_not_gradable: "Sesi ini belum bisa dinilai ulang. Hanya sesi yang berjalan atau sudah selesai, dan belum diarsipkan.",
-  no_rubric: "Belum ada versi rubrik. Buat versi rubrik dulu di halaman Rubrik.",
-  never_graded: "Sesi ini belum pernah dinilai. Gunakan tombol Nilai terlebih dahulu.",
-  // K-13 (SCRUM-285): server menjawab 409 GRADING_IN_PROGRESS selama ada run yang antre atau berjalan.
-  grading_in_progress: "Penilaian sesi ini sedang berjalan di latar belakang. Nilai ulang bisa dipakai lagi setelah selesai.",
-};
+const COPY = messages(
+  both({
+    session_not_gradable: [
+      "Sesi ini belum bisa dinilai ulang. Hanya sesi yang berjalan atau sudah selesai, dan belum diarsipkan.",
+      "This session cannot be re-graded yet. Only a session that is running or finished, and not archived, can be re-graded.",
+    ],
+    no_rubric: [
+      "Belum ada versi rubrik. Buat versi rubrik dulu di halaman Rubrik.",
+      "There is no rubric version yet. Create a rubric version first on the Rubric page.",
+    ],
+    never_graded: [
+      "Sesi ini belum pernah dinilai. Gunakan tombol Nilai terlebih dahulu.",
+      "This session has never been graded. Use the Grade button first.",
+    ],
+    grading_in_progress: [
+      "Penilaian sesi ini sedang berjalan di latar belakang. Nilai ulang bisa dipakai lagi setelah selesai.",
+      "Grading of this session is running in the background. Re-grade can be used again once it has finished.",
+    ],
+  }),
+);
 
-/**
- * Kapan "Nilai ulang" ditawarkan (PBI-14 AC7), dan versi mana yang dipilih lebih dulu. Hasil yang
- * sudah memakai versi terbaru tetap boleh dinilai ulang, karena Admin bisa memilih LLM judge lain
- * untuk jawaban yang sama (feedback UAT K-17/K-18). Server tetap yang menolak (409/422).
- */
+/** Alasan Nilai ulang tidak tersedia, dalam bahasa akun. Peran selain Admin tidak diberi alasan. */
+export function regradeUnavailableText(
+  reason: Exclude<RegradeUnavailableReason, "not_admin">,
+  locale: Locale = getLanguage(),
+): string {
+  return text(COPY, locale)[reason];
+}
+
+/** Tabel Indonesia, untuk pemanggil yang belum memakai fungsi di atas. */
+export const REGRADE_UNAVAILABLE_TEXT: Record<Exclude<RegradeUnavailableReason, "not_admin">, string> = COPY.id;
+
 export function regradeAvailability(input: {
   role: Role | null;
   session: Pick<SessionDetail, "status" | "archived_at">;

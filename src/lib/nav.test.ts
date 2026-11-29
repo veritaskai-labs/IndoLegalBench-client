@@ -59,24 +59,23 @@ describe("navForRole", () => {
     ]);
   });
 
-  // SCRUM-357: menus for cases, review, products and measurement. The other
-  // items stay Indonesian until SCRUM-358. Rubrik penilaian is penilaian.
-  it("translates only the case, review, product and measurement menus", () => {
+  // SCRUM-357 translated the case, review, product and measurement menus; SCRUM-358 the rest.
+  it("translates every menu and group heading", () => {
     expect(labels("admin", "en")).toEqual([
-      "Beranda",
+      "Home",
       "Suites and cases",
       "Case review",
-      "Rubrik penilaian",
+      "Grading rubric",
       "AI products",
       "Automatic measurement",
       "Manual measurement",
-      "Laporan",
-      "Pengguna",
-      "Riwayat aktivitas",
+      "Reports",
+      "Users",
+      "Activity history",
     ]);
     expect(navForRole("contributor", "en").map((group) => group.heading)).toEqual([
       "",
-      "Persiapan",
+      "Preparation",
       "Measurement",
     ]);
   });

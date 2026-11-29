@@ -1,4 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { formatWibDate } from "@/lib/datetime/formatWib";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { RubricVersionSummary } from "@/types/rubric";
 
 /** Satu baris daftar versi rubrik (PBI-14 AC7), siap tampil tanpa logika di komponen. */
@@ -17,6 +19,15 @@ export interface VersionRow {
   isActive: boolean;
 }
 
+const COPY = messages(
+  both({
+    version: ["Versi {n}", "Version {n}"],
+    active: ["Aktif", "Active"],
+    inactive: ["Tidak aktif", "Inactive"],
+    range: ["Menampilkan {from}–{to} dari {total} versi · terbaru di atas", "Showing {from}–{to} of {total} versions · newest on top"],
+  }),
+);
+
 const EMPTY = "-";
 
 /**
@@ -29,17 +40,18 @@ function approverParts(name: string | null, approvedAt: string | null): { name: 
   return { name: trimmed, date: approvedAt === null ? EMPTY : formatWibDate(approvedAt) };
 }
 
-export function toVersionRow(version: RubricVersionSummary): VersionRow {
+export function toVersionRow(version: RubricVersionSummary, locale: Locale = getLanguage()): VersionRow {
+  const words = text(COPY, locale);
   const approval = approverParts(version.approved_by_name, version.approved_at);
   return {
     id: version.id,
-    title: `Versi ${version.version_no}`,
+    title: fill(words.version, { n: version.version_no }),
     effectiveDate: formatWibDate(version.effective_date),
     createdBy: version.created_by_name ?? EMPTY,
     approverName: approval.name,
     approvedAt: approval.date,
     approver: approval.date === EMPTY ? approval.name : `${approval.name} · ${approval.date}`,
-    statusLabel: version.is_active ? "Aktif" : "Tidak aktif",
+    statusLabel: version.is_active ? words.active : words.inactive,
     isActive: version.is_active,
   };
 }
@@ -63,8 +75,11 @@ export function latestVersion<T extends { version_no: number }>(versions: T[]): 
 }
 
 /** Footer tabel versi (A1): baris yang tampil, jumlah semua versi, dan urutannya. */
-export function versionRangeText({ from, to, total }: Readonly<{ from: number; to: number; total: number }>): string {
-  return `Menampilkan ${from}–${to} dari ${total} versi · terbaru di atas`;
+export function versionRangeText(
+  { from, to, total }: Readonly<{ from: number; to: number; total: number }>,
+  locale: Locale = getLanguage(),
+): string {
+  return fill(text(COPY, locale).range, { from, to, total });
 }
 
 /**

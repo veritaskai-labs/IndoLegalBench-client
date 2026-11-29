@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ImportGuide } from "@/components/cases/import/ImportGuide";
@@ -17,6 +16,8 @@ import { importErrorMessage } from "@/lib/cases/importErrors";
 import { jsonListColumns } from "@/lib/cases/importGuide";
 import { canImportCases } from "@/lib/cases/permissions";
 import type { ImportSummary } from "@/types/caseImport";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 
 const PAGE_PATH = "/cases/import";
 const SECONDARY =
@@ -26,7 +27,32 @@ const SECONDARY =
  * Langkah 2 dan hasilnya. Ringkasan yang baru diterima dipakai langsung; ?batch=<id> di alamat membuat
  * ringkasan bisa dibuka lagi setelah halaman dimuat ulang (GET /case-imports/{batch_id}).
  */
+const COPY = messages(
+  both({
+    another: ["Impor berkas lain", "Import another file"],
+    back: ["Kembali ke formulir", "Back to the form"],
+    loading: ["Memuat ringkasan impor…", "Loading the import summary…"],
+    step1: ["Langkah 1: Unduh template", "Step 1: Download the template"],
+    step2: ["Langkah 2: Unggah berkas", "Step 2: Upload the file"],
+    emptyTitle: ["Belum ada berkas yang diimpor", "No file has been imported yet"],
+    emptyBody: [
+      "Ringkasan berhasil, gagal, dan dilewati muncul di sini setelah berkas diunggah.",
+      "A summary of created, failed and skipped rows appears here once the file is uploaded.",
+    ],
+    title: ["Impor kasus dari CSV", "Import cases from CSV"],
+    intro: [
+      "Untuk migrasi awal kasus lama. Maks. 500 baris per berkas. Kasus masuk sebagai draf ke satu suite sementara, lalu dilengkapi dan diajukan review.",
+      "For the first migration of old cases. At most 500 rows per file. Cases come in as drafts in one temporary suite, then are completed and submitted for review.",
+    ],
+    templateNote: [
+      "Template berisi baris judul kolom saja. Isi kasus mulai baris kedua, satu kasus per baris.",
+      "The template only holds the column header row. Fill in the cases from the second row, one case per row.",
+    ],
+  }),
+);
+
 function ImportWorkspace() {
+  const copy = useText(COPY);
   const router = useRouter();
   const batchInAddress = useSearchParams().get("batch");
   const [imported, setImported] = useState<ImportSummary | null>(null);
@@ -58,7 +84,7 @@ function ImportWorkspace() {
       <div className="space-y-3">
         <ImportSummaryView key={summary.batch_id} summary={summary} />
         <button type="button" className={SECONDARY} onClick={backToForm}>
-          Impor berkas lain
+          {copy.another}
         </button>
       </div>
     );
@@ -70,25 +96,25 @@ function ImportWorkspace() {
         <div className="space-y-3">
           <ErrorState variant="card" message={stored.message} onRetry={stored.reload} />
           <button type="button" className={SECONDARY} onClick={backToForm}>
-            Kembali ke formulir
+            {copy.back}
           </button>
         </div>
       );
     }
-    return <LoadingState label="Memuat ringkasan impor…" />;
+    return <LoadingState label={copy.loading} />;
   }
 
   return (
     <div className="space-y-4">
       <section aria-labelledby="langkah-unggah" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
         <h2 id="langkah-unggah" className="text-base font-semibold text-slate-900">
-          Langkah 2: Unggah berkas
+          {copy.step2}
         </h2>
         <ImportUploadForm gateway={importGateway} onImported={showImported} />
       </section>
       <EmptyState
-        title="Belum ada berkas yang diimpor"
-        description="Ringkasan berhasil, gagal, dan dilewati muncul di sini setelah berkas diunggah."
+        title={copy.emptyTitle}
+        description={copy.emptyBody}
       />
     </div>
   );
@@ -99,7 +125,7 @@ function ImportWorkspace() {
  * /forbidden. Ini hanya tampilan: server tetap menjawab 403 untuk peran lain.
  */
 export default function CaseImportPage() {
-  useLanguage();
+  const copy = useText(COPY);
   const auth = useAuth();
   const router = useRouter();
   const isAuthenticated = auth.status === "authenticated";
@@ -115,10 +141,9 @@ export default function CaseImportPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-4xl leading-10 text-ink">Impor kasus dari CSV</h1>
+        <h1 className="font-serif text-4xl leading-10 text-ink">{copy.title}</h1>
         <p className="mt-2 text-sm text-muted">
-          Untuk migrasi awal kasus lama. Maks. 500 baris per berkas. Kasus masuk sebagai draf ke satu suite sementara,
-          lalu dilengkapi dan diajukan review.
+          {copy.intro}
         </p>
       </header>
 
@@ -126,10 +151,10 @@ export default function CaseImportPage() {
 
       <section aria-labelledby="langkah-template" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
         <h2 id="langkah-template" className="text-base font-semibold text-slate-900">
-          Langkah 1: Unduh template
+          {copy.step1}
         </h2>
         <p className="text-sm text-slate-600">
-          Template berisi baris judul kolom saja. Isi kasus mulai baris kedua, satu kasus per baris.
+          {copy.templateNote}
         </p>
         <TemplateDownloadButton gateway={importGateway} />
       </section>

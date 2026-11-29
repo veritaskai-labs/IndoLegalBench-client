@@ -1,5 +1,7 @@
 import type { components } from "@/lib/generated/api";
-import { MEASUREMENT_TYPE_LABEL } from "@/lib/providers/format";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
+import { measurementTypeLabel } from "@/lib/providers/format";
 import type { Role } from "@/types";
 import { SESSION_ROUTE, caseHref, suiteHref } from "./searchHref";
 
@@ -30,16 +32,29 @@ export type SearchGroup = {
   capped: boolean;
 };
 
-export function toGroups(response: SearchResponse, role: Role): SearchGroup[] {
+const HEADINGS = messages(
+  both({
+    suites: ["Suite", "Suites"],
+    cases: ["Kasus", "Cases"],
+    sessions: ["Sesi pengukuran", "Measurement sessions"],
+  }),
+);
+
+/** Nama kelompok hasil menurut kuncinya, supaya panel yang sedang terbuka bisa berganti bahasa. */
+export function searchGroupHeading(key: SearchGroupKey, locale: Locale = getLanguage()): string {
+  return text(HEADINGS, locale)[key];
+}
+
+export function toGroups(response: SearchResponse, role: Role, locale: Locale = getLanguage()): SearchGroup[] {
   const groups: SearchGroup[] = [
     group(
       "suites",
-      "Suite",
+      searchGroupHeading("suites", locale),
       response.suites.map((hit) => ({ ...base(hit), href: suiteHref(hit.id), meta: null })),
     ),
     group(
       "cases",
-      "Kasus",
+      searchGroupHeading("cases", locale),
       response.cases.map((hit) => ({
         ...base(hit),
         href: caseHref(hit.id, role),
@@ -49,11 +64,11 @@ export function toGroups(response: SearchResponse, role: Role): SearchGroup[] {
     ),
     group(
       "sessions",
-      "Sesi pengukuran",
+      searchGroupHeading("sessions", locale),
       response.sessions.map((hit) => ({
         ...base(hit),
         href: SESSION_ROUTE[hit.destination](hit.id),
-        meta: MEASUREMENT_TYPE_LABEL[hit.session_type],
+        meta: measurementTypeLabel(hit.session_type, locale),
       })),
     ),
   ];

@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -8,23 +7,47 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
+import { both, messages, text } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { formatWibDate } from "@/lib/datetime/formatWib";
 import { httpPublicationGateway, type PublicationGateway } from "@/lib/reports/publicationApi";
 import { productLabelsText, publishedListErrorMessage, versionLabel } from "@/lib/reports/publicationRules";
+import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
 import type { PublishedReportListItem } from "@/types/reports";
 
 const CELL = "px-3 py-2 align-top";
 
+const COPY = messages(
+  both({
+    title: ["Judul", "Title"],
+    version: ["Versi", "Version"],
+    products: ["Produk", "Products"],
+    published: ["Diterbitkan", "Published"],
+    intro: [
+      "Laporan perbandingan yang diterbitkan Admin, untuk semua pengguna yang login. Versi lama yang sudah diganti tetap tersimpan dan bisa dibuka dari",
+      "Comparison reports published by an Admin, for every signed-in user. Old versions that were replaced stay saved and can be opened from",
+    ],
+    loading: ["Memuat daftar laporan terbit…", "Loading the published reports…"],
+    emptyTitle: ["Belum ada laporan terbit", "No published reports yet"],
+    emptyBody: [
+      "Laporan yang diterbitkan Admin akan muncul di sini.",
+      "Reports published by an Admin will appear here.",
+    ],
+  }),
+);
+
 function PublishedTable({ items }: Readonly<{ items: readonly PublishedReportListItem[] }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="w-full min-w-[640px] text-sm text-slate-800">
         <thead className="bg-slate-50 text-left text-xs text-slate-600">
           <tr>
-            <th scope="col" className={CELL}>Judul</th>
-            <th scope="col" className={CELL}>Versi</th>
-            <th scope="col" className={CELL}>Produk</th>
-            <th scope="col" className={CELL}>Diterbitkan</th>
+            <th scope="col" className={CELL}>{copy.title}</th>
+            <th scope="col" className={CELL}>{copy.version}</th>
+            <th scope="col" className={CELL}>{copy.products}</th>
+            <th scope="col" className={CELL}>{copy.published}</th>
           </tr>
         </thead>
         <tbody>
@@ -38,8 +61,8 @@ function PublishedTable({ items }: Readonly<{ items: readonly PublishedReportLis
                   {item.title}
                 </Link>
               </th>
-              <td className={`${CELL} whitespace-nowrap`}>{versionLabel(item.version_no)}</td>
-              <td className={CELL}>{productLabelsText(item.product_labels)}</td>
+              <td className={`${CELL} whitespace-nowrap`}>{versionLabel(item.version_no, locale)}</td>
+              <td className={CELL}>{productLabelsText(item.product_labels, locale)}</td>
               <td className={`${CELL} whitespace-nowrap`}>{formatWibDate(item.published_at)}</td>
             </tr>
           ))}
@@ -56,32 +79,33 @@ function PublishedTable({ items }: Readonly<{ items: readonly PublishedReportLis
  * tetapi tetap tersimpan dan bisa dibuka dari Laporan perbandingan (status Digantikan).
  */
 export function PublishedReportList({ gateway = httpPublicationGateway }: Readonly<{ gateway?: PublicationGateway }>) {
-  useLanguage();
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const words = text(REPORTS_COPY, locale);
   const published = useAsyncResource<PublishedReportListItem[]>(
     "published-reports",
     () => gateway.listPublished(),
-    publishedListErrorMessage,
+    () => publishedListErrorMessage(),
   );
 
   return (
     <div className="space-y-6">
-      <Breadcrumb items={[{ label: "Laporan", href: "/reports" }, { label: "Laporan terbit" }]} />
+      <Breadcrumb items={[{ label: words.reports, href: "/reports" }, { label: words.publishedReports }]} />
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Laporan terbit</h1>
+        <h1 className="text-xl font-semibold text-slate-900">{words.publishedReports}</h1>
         <p className="text-sm text-slate-600">
-          Laporan perbandingan yang diterbitkan Admin, untuk semua pengguna yang login. Versi lama yang sudah diganti
-          tetap tersimpan dan bisa dibuka dari{" "}
+          {copy.intro}{" "}
           <Link href="/reports/comparisons" className="font-medium text-indigo-700 hover:underline">
-            Laporan perbandingan
+            {words.comparisonReports}
           </Link>
           .
         </p>
       </div>
-      {published.status === "loading" && <LoadingState label="Memuat daftar laporan terbit…" />}
+      {published.status === "loading" && <LoadingState label={copy.loading} />}
       {published.status === "error" && <ErrorState variant="card" message={published.message} onRetry={published.reload} />}
       {published.status === "ready" &&
         (published.data.length === 0 ? (
-          <EmptyState title="Belum ada laporan terbit" description="Laporan yang diterbitkan Admin akan muncul di sini." />
+          <EmptyState title={copy.emptyTitle} description={copy.emptyBody} />
         ) : (
           <PublishedTable items={published.data} />
         ))}

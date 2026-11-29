@@ -1,7 +1,8 @@
 import Image from "next/image";
 
 import { reportInfoLine } from "@/lib/reports/reportCells";
-import { REPORT_LANGUAGE, REPORT_LABELS } from "@/lib/reports/reportLabels";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { REPORT_LABELS } from "@/lib/reports/reportLabels";
 import { reportSections } from "@/lib/reports/reportSections";
 import type { ReportDetail, ReportLanguage } from "@/types/reports";
 
@@ -15,11 +16,16 @@ import { ReportScoreCharts } from "./ReportScoreCharts";
  * pengguna, jadi tidak diterjemahkan. Di web saja (SCRUM-346, disetujui PO 25 Nov): panel cara membaca (A5), kartu
  * sorotan dan grafik per skor (A6); PDF tidak berubah.
  */
+const HIGHLIGHT = { id: "Sorotan", en: "Highlights" } as const;
+const highlightWord = (language: ReportLanguage) => HIGHLIGHT[language];
+
 export function ReportDocument({
   report,
   scoreHref,
-  language = REPORT_LANGUAGE,
+  language: chosen,
 }: Readonly<{ report: ReportDetail; scoreHref?: ScoreHref; language?: ReportLanguage }>) {
+  const locale = useLocale();
+  const language = chosen ?? locale;
   const labels = REPORT_LABELS[language];
   const sections = reportSections(report.sessions);
 
@@ -44,7 +50,7 @@ export function ReportDocument({
         sections.map((section) => (
           <section key={section.split} className="space-y-3">
             <h2 className="text-base font-semibold text-slate-900">{labels.splits[section.split]}</h2>
-            <ReportHighlightCards rows={section.rows} label={`Sorotan ${labels.splits[section.split]}`} />
+            <ReportHighlightCards rows={section.rows} label={`${highlightWord(language)} ${labels.splits[section.split]}`} />
             <ReportRankingTable
               rows={section.rows}
               language={language}

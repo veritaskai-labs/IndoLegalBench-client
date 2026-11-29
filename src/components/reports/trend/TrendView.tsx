@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useState } from "react";
 
 import { TrendFilters } from "@/components/reports/trend/TrendFilters";
@@ -17,6 +16,24 @@ import { httpTrendGateway, type TrendGateway } from "@/lib/reports/trend/trendAp
 import { effectiveTrendScope, type ProductOption } from "@/lib/reports/trend/trendRules";
 import type { Role } from "@/types";
 import type { ScoreScope, TrendMetric, TrendRange } from "@/types/reports";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
+
+const COPY = messages(
+  both({
+    title: ["Tren kualitas produk", "Product quality trend"],
+    intro: [
+      "Perkembangan skor satu produk AI dari bulan ke bulan. Garis putus-putus berarti data pembanding berubah.",
+      "How the score of one AI product develops from month to month. A dashed line means the comparison data changed.",
+    ],
+    loadingProducts: ["Memuat produk…", "Loading products…"],
+    noProductsTitle: ["Belum ada produk yang diukur", "No product has been measured yet"],
+    noProductsBody: [
+      "Tren muncul setelah sebuah produk punya sesi pengukuran yang sudah selesai dan dinilai.",
+      "A trend appears once a product has a measurement session that is finished and graded.",
+    ],
+  }),
+);
 
 interface Gateways {
   trendGateway: TrendGateway;
@@ -32,7 +49,7 @@ export function TrendView({
   trendGateway = httpTrendGateway,
   reportsGateway = httpReportsGateway,
 }: Readonly<Partial<Gateways>>) {
-  useLanguage();
+  const copy = useText(COPY);
   const auth = useAuth();
   if (auth.status === "loading") return <LoadingState />;
   if (auth.status !== "authenticated") return null;
@@ -40,9 +57,9 @@ export function TrendView({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Tren kualitas produk</h1>
+        <h1 className="text-xl font-semibold text-slate-900">{copy.title}</h1>
         <p className="text-sm text-slate-600">
-          Perkembangan skor satu produk AI dari bulan ke bulan. Garis putus-putus berarti data pembanding berubah.
+          {copy.intro}
         </p>
       </div>
       <TrendProducts role={auth.user.role} trendGateway={trendGateway} reportsGateway={reportsGateway} />
@@ -52,14 +69,15 @@ export function TrendView({
 
 /** Komponen terpisah supaya daftar produk hanya diminta untuk sesi yang sudah dikenal. */
 function TrendProducts({ role, trendGateway, reportsGateway }: Readonly<Gateways & { role: Role }>) {
+  const copy = useText(COPY);
   const products = useTrendProducts(reportsGateway);
-  if (products.status === "loading") return <LoadingState label="Memuat produk…" />;
+  if (products.status === "loading") return <LoadingState label={copy.loadingProducts} />;
   if (products.status === "error") return <ErrorState message={products.message} onRetry={products.reload} />;
   if (products.data.length === 0) {
     return (
       <EmptyState
-        title="Belum ada produk yang diukur"
-        description="Tren muncul setelah sebuah produk punya sesi pengukuran yang sudah selesai dan dinilai."
+        title={copy.noProductsTitle}
+        description={copy.noProductsBody}
       />
     );
   }

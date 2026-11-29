@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { gradedAttempt, gradedCase } from "@/test/gradingFixtures";
 import {
-  ATTEMPT_SOURCE_LABEL,
-  MASKED_CASE_LABEL,
+  attemptSourceLabel,
+  maskedCaseLabel,
   reasonLabel,
-  SCORE_GROUP_LABEL,
-  SCORE_PATH_LABEL,
+  scoreGroupLabel,
+  scorePathLabel,
   scoreCells,
   toAttemptRow,
   toCaseRow,
@@ -14,19 +14,27 @@ import {
 
 describe("labels (PBI-14 AC1, PBI-11 AC9)", () => {
   it("names the three separate scores", () => {
-    expect(SCORE_GROUP_LABEL).toEqual({ dev: "Dev", test: "Test", combined: "Gabungan" });
+    expect([scoreGroupLabel("dev"), scoreGroupLabel("test"), scoreGroupLabel("combined")]).toEqual([
+      "Dev",
+      "Test",
+      "Gabungan",
+    ]);
   });
 
   // server#114 bff8755 (SCRUM-225): the judge path reports quality and format separately.
   it("names the deterministic path and both judge aspects", () => {
-    expect(SCORE_PATH_LABEL).toEqual({ deterministic: "Deterministik", quality: "Kualitas LLM", format: "Format LLM" });
+    expect([scorePathLabel("deterministic"), scorePathLabel("quality"), scorePathLabel("format")]).toEqual([
+      "Deterministik",
+      "Kualitas LLM",
+      "Format LLM",
+    ]);
   });
 });
 
 // AC9: an attempt keeps showing whether it came from the automatic runner or manual entry.
 describe("ATTEMPT_SOURCE_LABEL (AC9)", () => {
   it("names both attempt sources", () => {
-    expect(ATTEMPT_SOURCE_LABEL).toEqual({ automatic: "Otomatis", manual: "Manual" });
+    expect([attemptSourceLabel("automatic"), attemptSourceLabel("manual")]).toEqual(["Otomatis", "Manual"]);
   });
 });
 
@@ -195,7 +203,7 @@ describe("toCaseRow (AC3, AC8)", () => {
 
     expect(row).toMatchObject({
       code: null,
-      title: MASKED_CASE_LABEL,
+      title: maskedCaseLabel(),
       splitTag: "test",
       masked: true,
       scores: { deterministic: "–", quality: "–", format: "–" },

@@ -8,9 +8,9 @@ import {
   canCompareProducts,
   canOpenEvidence,
   canRetryDrilldown,
-  CONTENT_REQUEST_TEXT,
+  contentRequestText,
   drilldownErrorMessage,
-  HIDDEN_DRILLDOWN,
+  hiddenDrilldownText,
   parseCaseSort,
   resultCaseHref,
   resultCasesHref,
@@ -113,8 +113,8 @@ describe("drilldownErrorMessage", () => {
 
   // Edge: a 403 without a server message still tells the reader how to ask for the content.
   it("falls back to the contact text when the server sends no message", () => {
-    expect(drilldownErrorMessage(new ApiError(403, "CASE_CONTENT_FORBIDDEN"))).toBe(CONTENT_REQUEST_TEXT);
-    expect(CONTENT_REQUEST_TEXT).toContain("indolegalbench@veritask.ai");
+    expect(drilldownErrorMessage(new ApiError(403, "CASE_CONTENT_FORBIDDEN"))).toBe(contentRequestText());
+    expect(contentRequestText()).toContain("indolegalbench@veritask.ai");
   });
 
   // Negative: someone else's report, a number from another report, and a mistyped id read the same (D9).
@@ -124,7 +124,7 @@ describe("drilldownErrorMessage", () => {
     [404, "REPORT_NOT_FOUND"],
     [422, "VALIDATION_ERROR"],
   ])("hides a %s %s behind one message", (status, code) => {
-    expect(drilldownErrorMessage(new ApiError(status, code))).toBe(HIDDEN_DRILLDOWN);
+    expect(drilldownErrorMessage(new ApiError(status, code))).toBe(hiddenDrilldownText());
   });
 
   it.each([new ApiError(500, "ANY"), new TypeError("Failed to fetch")])("asks to retry other failures", (error) => {

@@ -7,6 +7,17 @@ import { useGlobalSearch } from "@/hooks/useGlobalSearch";
 import { resultLinks } from "@/lib/search/resultLinks";
 import type { Role } from "@/types";
 import { SearchResults } from "./SearchResults";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
+
+const COPY = messages(
+  both({
+    search: ["Cari", "Search"],
+    label: ["Cari suite, kasus, dan sesi", "Search suites, cases, and sessions"],
+    placeholder: ["Cari suite, kasus, sesi…", "Search suites, cases, sessions…"],
+    cancel: ["Batal", "Cancel"],
+  }),
+);
 
 /**
  * Kotak cari di header (SCRUM-352, PBI-20 AC1). Laptop: kotak di tengah header, hasil di panel di
@@ -14,6 +25,7 @@ import { SearchResults } from "./SearchResults";
  * Hasil berupa daftar tautan biasa, jadi Tab dan Enter bekerja tanpa role ARIA tambahan.
  */
 export function GlobalSearch({ role }: Readonly<{ role: Role }>) {
+  const copy = useText(COPY);
   const search = useGlobalSearch(role);
   const pathname = usePathname();
   // Terbuka hanya di halaman tempat ia dibuka, jadi pindah halaman menutupnya (sama dengan lonceng).
@@ -100,7 +112,7 @@ export function GlobalSearch({ role }: Readonly<{ role: Role }>) {
       <button
         ref={magnifier}
         type="button"
-        aria-label="Cari"
+        aria-label={copy.search}
         aria-expanded={phoneOpen}
         aria-controls={inputId}
         onClick={openOnPhone}
@@ -116,7 +128,7 @@ export function GlobalSearch({ role }: Readonly<{ role: Role }>) {
       >
         <form onSubmit={submit} className="relative flex-1">
           <label htmlFor={inputId} className="sr-only">
-            Cari suite, kasus, dan sesi
+            {copy.label}
           </label>
           <Icon name="cari" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input
@@ -125,7 +137,7 @@ export function GlobalSearch({ role }: Readonly<{ role: Role }>) {
             type="search"
             autoComplete="off"
             enterKeyHint="search"
-            placeholder="Cari suite, kasus, sesi…"
+            placeholder={copy.placeholder}
             value={search.query}
             onChange={(event) => {
               search.setQuery(event.target.value);
@@ -143,7 +155,7 @@ export function GlobalSearch({ role }: Readonly<{ role: Role }>) {
             onClick={close}
             className="h-9 shrink-0 rounded-control px-2 text-sm font-medium text-ink hover:bg-surface md:hidden"
           >
-            Batal
+            {copy.cancel}
           </button>
         )}
 

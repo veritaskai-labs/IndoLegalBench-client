@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 import { useAuth } from "@/hooks/useAuth";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { httpPublicationGateway, type PublicationGateway } from "@/lib/reports/publicationApi";
-import { DEV_SCORES_MESSAGE, canPublish, publishState } from "@/lib/reports/publicationRules";
+import { canPublish, devScoresMessage, publishState } from "@/lib/reports/publicationRules";
 import type { PublicationRead, ReportSummary } from "@/types/reports";
 
 import { PublishReportDialog } from "./PublishReportDialog";
@@ -16,6 +18,18 @@ const PRIMARY =
 const SECONDARY =
   "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50";
 const LINK = "text-sm font-medium text-indigo-700 hover:underline";
+
+const COPY = messages(
+  both({
+    publish: ["Terbitkan", "Publish"],
+    replace: ["Ganti versi", "Replace version"],
+    seeList: ["Lihat daftar laporan terbit", "See the published reports"],
+    superseded: [
+      "Laporan ini sudah digantikan versi yang lebih baru. Versi ini tetap tersimpan.",
+      "This report has been replaced by a newer version. This version stays saved.",
+    ],
+  }),
+);
 
 type Report = Pick<ReportSummary, "id" | "title" | "status" | "has_dev_scores" | "score_scope">;
 
@@ -36,6 +50,8 @@ export function ReportPublishActions({
   onChanged: (publication?: PublicationRead) => void;
 }>) {
   const auth = useAuth();
+  const locale = useLocale();
+  const copy = useText(COPY);
   const reasonId = useId();
   const [open, setOpen] = useState(false);
   const [replacing, setReplacing] = useState(false);
@@ -47,9 +63,9 @@ export function ReportPublishActions({
   if (state === "superseded") {
     return (
       <div role="note" className="w-full rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-        Laporan ini sudah digantikan versi yang lebih baru. Versi ini tetap tersimpan.{" "}
+        {copy.superseded}{" "}
         <Link href="/reports/published" className={LINK}>
-          Lihat daftar laporan terbit
+          {copy.seeList}
         </Link>
       </div>
     );
@@ -59,12 +75,12 @@ export function ReportPublishActions({
     return (
       <div className="space-y-1 text-sm">
         <Link href="/reports/published" className={LINK}>
-          Lihat daftar laporan terbit
+          {copy.seeList}
         </Link>
         {admin && (
           <div>
             <button type="button" className={SECONDARY} onClick={() => setReplacing(true)}>
-              Ganti versi
+              {copy.replace}
             </button>
           </div>
         )}
@@ -97,11 +113,11 @@ export function ReportPublishActions({
         aria-describedby={state === "dev_scores" ? reasonId : undefined}
         onClick={() => setOpen(true)}
       >
-        Terbitkan
+        {copy.publish}
       </button>
       {state === "dev_scores" && (
         <p id={reasonId} className="text-sm text-slate-600">
-          {DEV_SCORES_MESSAGE}
+          {devScoresMessage(locale)}
         </p>
       )}
       {open && (

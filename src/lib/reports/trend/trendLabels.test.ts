@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   breakLabel,
   markerLabel,
-  TREND_METRIC_LABEL,
-  TREND_RANGE_LABEL,
-  TREND_SCOPE_LABEL,
+  TREND_METRICS,
+  TREND_RANGES,
+  trendMetricLabel,
+  trendRangeLabel,
+  trendScopeLabel,
   warningLabel,
 } from "./trendLabels";
 
@@ -13,7 +15,7 @@ describe("filter labels", () => {
   // Positive
   it("names every metric the contract offers, with the total first (AC3)", () => {
     // Arrange / Act
-    const labels = TREND_METRIC_LABEL;
+    const labels = Object.fromEntries(TREND_METRICS.map((metric) => [metric, trendMetricLabel(metric)]));
 
     // Assert
     expect(labels).toEqual({ total: "Skor total", deterministic: "Deterministik", llm: "Penilai LLM" });
@@ -21,12 +23,16 @@ describe("filter labels", () => {
 
   // Positive
   it("names every range the contract offers (AC2)", () => {
-    expect(TREND_RANGE_LABEL).toEqual({ "3m": "3 bulan", "6m": "6 bulan", "12m": "12 bulan", all: "Semua" });
+    expect(Object.fromEntries(TREND_RANGES.map((range) => [range, trendRangeLabel(range)]))).toEqual({ "3m": "3 bulan", "6m": "6 bulan", "12m": "12 bulan", all: "Semua" });
   });
 
   // Positive
   it("names the case types as All, Test only and Dev only (AC12)", () => {
-    expect(TREND_SCOPE_LABEL).toEqual({ test: "Test only", dev: "Dev only", dev_test: "All" });
+    expect({ test: trendScopeLabel("test"), dev: trendScopeLabel("dev"), dev_test: trendScopeLabel("dev_test") }).toEqual({
+      test: "Test only",
+      dev: "Dev only",
+      dev_test: "All",
+    });
   });
 });
 

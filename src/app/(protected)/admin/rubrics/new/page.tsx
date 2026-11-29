@@ -1,14 +1,19 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useRouter } from "next/navigation";
 
 import { RubricVersionForm } from "@/components/rubrics/RubricVersionForm";
 import { useToast } from "@/components/ui/Toast";
 import { useRubricVersions } from "@/hooks/useRubricVersions";
 import { nextVersionNo } from "@/lib/rubrics/rubricVersion";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 
 const LIST = "/admin/rubrics";
+
+const COPY = messages(
+  both({ created: ["Versi {n} berhasil dibuat.", "Version {n} was created."] }),
+);
 
 /**
  * Buat versi baru rubrik (SCRUM-375 B), halaman sendiri seperti prototipe. Daftar versi hanya dibaca
@@ -16,7 +21,7 @@ const LIST = "/admin/rubrics";
  * Setelah tersimpan Admin kembali ke daftar, dan pesannya memakai nomor dari jawaban server.
  */
 export default function NewRubricVersionPage() {
-  useLanguage();
+  const copy = useText(COPY);
   const router = useRouter();
   const { showToast } = useToast();
   const versions = useRubricVersions();
@@ -25,7 +30,7 @@ export default function NewRubricVersionPage() {
     <RubricVersionForm
       nextVersionNo={versions.status === "ready" ? nextVersionNo(versions.data) : null}
       onCreated={(created) => {
-        showToast(`Versi ${created.version_no} berhasil dibuat.`);
+        showToast(fill(copy.created, { n: created.version_no }));
         router.push(LIST);
       }}
       onCancel={() => router.push(LIST)}

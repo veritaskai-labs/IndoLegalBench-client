@@ -1,76 +1,103 @@
-import { ATTEMPT_STATUS_LABEL } from "@/lib/runs/sessionDetail";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { attemptStatusLabel } from "@/lib/runs/sessionDetail";
 import { nonBlankText } from "@/lib/text";
 import type { SplitTag } from "@/types/case";
 import type { AttemptGradeResult, AttemptSource, CaseGradeResult, ScorePair, ThreeScores } from "@/types/grading";
 import { formatScore } from "./scoreFormat";
 
-/** Record atas kunci kontrak: kelompok atau jalur baru dari server membuat tsc gagal di sini. */
-export const SCORE_GROUP_LABEL: Record<keyof ThreeScores, string> = {
-  dev: "Dev",
-  test: "Test",
-  combined: "Gabungan",
-};
+const COPY = messages(
+  both({
+    dev: ["Dev", "Dev"],
+    test: ["Test", "Test"],
+    combined: ["Gabungan", "Combined"],
+    deterministic: ["Deterministik", "Deterministic"],
+    quality: ["Kualitas LLM", "LLM quality"],
+    format: ["Format LLM", "LLM format"],
+    llmRange: [
+      "Nilainya 0,00 sampai 1,00: bagian kriteria kasus yang terpenuhi.",
+      "The value is 0.00 to 1.00: the share of case criteria that are met.",
+    ],
+    deterministicHelp: [
+      "Skor aturan tetap tanpa model: bagian rujukan peraturan dan pasal di kasus yang disebut dengan benar oleh jawaban. Nilainya 0,00 sampai 1,00.",
+      "Fixed-rule score without a model: the share of regulation and Pasal references in the case that the answer names correctly. The value is 0.00 to 1.00.",
+    ],
+    qualityHelp: [
+      "Skor penilai LLM untuk kualitas jawaban, dari prompt penilai kualitas di rubrik {version}.",
+      "LLM judge score for answer quality, from the quality judge prompt in rubric {version}.",
+    ],
+    formatHelp: [
+      "Skor penilai LLM untuk format jawaban, dari prompt penilai format di rubrik {version}.",
+      "LLM judge score for answer format, from the format judge prompt in rubric {version}.",
+    ],
+    automatic: ["Otomatis", "Automatic"],
+    manual: ["Manual", "Manual"],
+    regulation_not_cited: ["Peraturan tidak disebut", "Regulation not cited"],
+    article_not_cited: ["Pasal tidak disebut", "Pasal not cited"],
+    chained_refs_incomplete: ["Rujukan berangkai kurang", "Chained references incomplete"],
+    criterion_unmet: ["Kriteria tidak terpenuhi", "Criterion not met"],
+    masked: ["Kasus test disamarkan", "Test case hidden"],
+    notGraded: ["Tidak dinilai: gangguan teknis", "Not graded: technical disruption"],
+    attempt: ["Percobaan {n}", "Attempt {n}"],
+  }),
+);
+
+/** Urutan kelompok skor di tabel Rata-rata skor. Record atas kunci kontrak: kelompok baru membuat tsc gagal. */
+export const SCORE_GROUPS: readonly (keyof ThreeScores)[] = ["dev", "test", "combined"];
+
+export function scoreGroupLabel(group: keyof ThreeScores, locale: Locale = getLanguage()): string {
+  return text(COPY, locale)[group];
+}
+
+export type ScorePath = keyof ScorePair;
 
 /**
  * Jalur deterministik, lalu dua aspek penilai LLM yang dilaporkan terpisah (server#114 bff8755,
  * SCRUM-225). Urutan di sini adalah urutan kolom di setiap tabel skor.
  */
-export const SCORE_PATH_LABEL: Record<keyof ScorePair, string> = {
-  deterministic: "Deterministik",
-  quality: "Kualitas LLM",
-  format: "Format LLM",
-};
+export const SCORE_PATHS: readonly ScorePath[] = ["deterministic", "quality", "format"];
 
-export type ScorePath = keyof ScorePair;
-
-/** Arti angka 0,00 sampai 1,00 di jalur LLM (jawaban PO pertanyaan 5, judge.py: kriteria terpenuhi / semua). */
-const LLM_RANGE = "Nilainya 0,00 sampai 1,00: bagian kriteria kasus yang terpenuhi.";
-
-/** Record atas jalur kontrak, bukan switch: jalur baru dari server membuat tsc gagal di sini. */
-const SCORE_HELP: Record<ScorePath, (versionLabel: string) => string> = {
-  deterministic: () =>
-    "Skor aturan tetap tanpa model: bagian rujukan peraturan dan pasal di kasus yang disebut dengan benar oleh jawaban. Nilainya 0,00 sampai 1,00.",
-  quality: (version) => `Skor penilai LLM untuk kualitas jawaban, dari prompt penilai kualitas di rubrik ${version}. ${LLM_RANGE}`,
-  format: (version) => `Skor penilai LLM untuk format jawaban, dari prompt penilai format di rubrik ${version}. ${LLM_RANGE}`,
-};
+export function scorePathLabel(path: ScorePath, locale: Locale = getLanguage()): string {
+  return text(COPY, locale)[path];
+}
 
 /**
  * Penjelasan satu kolom skor untuk ikon info di tabel Rata-rata skor (SCRUM-375 C4). Jalur LLM menyebut
- * prompt di rubrik versi hasil itu, jalur deterministik menyebut aturannya (citation_score.py).
+ * prompt di rubrik versi hasil itu, jalur deterministik menyebut aturannya (citation_score.py). Istilah hukum
+ * "Pasal" tetap Indonesia di teks Inggris (PBI-26 AC4).
  */
-export function scoreHelp(path: ScorePath, versionLabel: string): string {
-  return SCORE_HELP[path](versionLabel);
+export function scoreHelp(path: ScorePath, versionLabel: string, locale: Locale = getLanguage()): string {
+  const words = text(COPY, locale);
+  if (path === "deterministic") return words.deterministicHelp;
+  const sentence = path === "quality" ? words.qualityHelp : words.formatHelp;
+  return `${fill(sentence, { version: versionLabel })} ${words.llmRange}`;
 }
 
-/** Tabel mengulang daftar ini, jadi jalur baru cukup ditambah di SCORE_PATH_LABEL. */
-export const SCORE_PATHS = Object.keys(SCORE_PATH_LABEL) as ScorePath[];
-
 /** Asal percobaan (AC9): dari pengukuran otomatis atau diisi tangan di sesi manual. */
-export const ATTEMPT_SOURCE_LABEL: Record<AttemptSource, string> = {
-  automatic: "Otomatis",
-  manual: "Manual",
-};
+export function attemptSourceLabel(source: AttemptSource, locale: Locale = getLanguage()): string {
+  return text(COPY, locale)[source];
+}
 
 /**
  * Kode alasan standar (AC5). Server mengirim kode yang stabil dan client yang memberi teks; empat
  * kode ini yang di-seed migrasi server 8ead8669ff79. Bukan Record atas enum karena kontrak
- * mengirimnya sebagai string bebas.
+ * mengirimnya sebagai string bebas. Kode yang tidak dikenal tampil apa adanya.
  */
-const REASON_LABEL: Readonly<Record<string, string>> = {
-  regulation_not_cited: "Peraturan tidak disebut",
-  article_not_cited: "Pasal tidak disebut",
-  chained_refs_incomplete: "Rujukan berangkai kurang",
-  criterion_unmet: "Kriteria tidak terpenuhi",
-};
+const REASON_CODES: ReadonlySet<string> = new Set([
+  "regulation_not_cited",
+  "article_not_cited",
+  "chained_refs_incomplete",
+  "criterion_unmet",
+]);
 
-/** Kode yang belum dikenal tetap tampil apa adanya, supaya alasan dari server baru tidak hilang. */
-export function reasonLabel(code: string): string {
-  return Object.hasOwn(REASON_LABEL, code) ? REASON_LABEL[code] : code;
+export function reasonLabel(code: string, locale: Locale = getLanguage()): string {
+  const words: Readonly<Record<string, string>> = text(COPY, locale);
+  return REASON_CODES.has(code) ? words[code] : code;
 }
 
-export const MASKED_CASE_LABEL = "Kasus test disamarkan";
-
-const NOT_GRADED_NOTE = "Tidak dinilai: gangguan teknis";
+export function maskedCaseLabel(locale: Locale = getLanguage()): string {
+  return text(COPY, locale).masked;
+}
 
 /** Setiap skor sudah berupa teks, satu per jalur. Tidak ada nilai gabungan (AC1). */
 export type ScoreCells = Record<ScorePath, string>;
@@ -112,18 +139,19 @@ export function scoreCells(pair: ScorePair | null | undefined): ScoreCells {
  * skor (AC4). Skor, penjelasan dan alasan yang tetap terbawa pada percobaan seperti itu tidak
  * ditampilkan, supaya tidak terlihat seolah dinilai.
  */
-export function toAttemptRow(attempt: AttemptGradeResult): AttemptRow {
+export function toAttemptRow(attempt: AttemptGradeResult, locale: Locale = getLanguage()): AttemptRow {
+  const words = text(COPY, locale);
   const disrupted = attempt.is_technical_disruption;
   return {
     id: attempt.attempt_id,
-    label: `Percobaan ${attempt.repetition_no}`,
-    statusLabel: ATTEMPT_STATUS_LABEL[attempt.status],
+    label: fill(words.attempt, { n: attempt.repetition_no }),
+    statusLabel: attemptStatusLabel(attempt.status, locale),
     scored: !disrupted,
     scores: disrupted ? { ...NO_SCORE } : scoreCells(attempt.score),
-    note: disrupted ? NOT_GRADED_NOTE : null,
-    sourceLabel: ATTEMPT_SOURCE_LABEL[attempt.source],
+    note: disrupted ? words.notGraded : null,
+    sourceLabel: attemptSourceLabel(attempt.source, locale),
     explanation: disrupted ? null : nonBlankText(attempt.explanation),
-    reasons: disrupted ? [] : (attempt.reasons ?? []).map(reasonLabel),
+    reasons: disrupted ? [] : (attempt.reasons ?? []).map((code) => reasonLabel(code, locale)),
   };
 }
 
@@ -132,13 +160,13 @@ export function toAttemptRow(attempt: AttemptGradeResult): AttemptRow {
  * menyamarkannya; di sini lapisan kedua: baris tersamar dibangun tanpa membaca isi kasus sama
  * sekali, jadi isi yang terbawa karena kesalahan server tetap tidak sampai ke tabel.
  */
-export function toCaseRow(item: CaseGradeResult): CaseRow {
+export function toCaseRow(item: CaseGradeResult, locale: Locale = getLanguage()): CaseRow {
   const splitTag = item.split_tag ?? null;
   if (item.masked) {
     return {
       id: item.snapshot_item_id,
       code: null,
-      title: MASKED_CASE_LABEL,
+      title: maskedCaseLabel(locale),
       splitTag,
       masked: true,
       scores: { ...NO_SCORE },
@@ -153,6 +181,6 @@ export function toCaseRow(item: CaseGradeResult): CaseRow {
     splitTag,
     masked: false,
     scores: scoreCells(item.scores),
-    attempts: [...(item.attempts ?? [])].sort((a, b) => a.repetition_no - b.repetition_no).map(toAttemptRow),
+    attempts: [...(item.attempts ?? [])].sort((a, b) => a.repetition_no - b.repetition_no).map((attempt) => toAttemptRow(attempt, locale)),
   };
 }

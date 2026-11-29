@@ -9,11 +9,13 @@ import { useGradingRun } from "@/hooks/useGradingRun";
 import type { JudgeOptionsApi } from "@/hooks/useJudgeOptions";
 import { useSessionResults } from "@/hooks/useSessionResults";
 import { httpGradingGateway, type GradingGateway } from "@/lib/grading/gradingApi";
-import { canGrade, isGradableSession, RETRY_GRADING_DIALOG } from "@/lib/grading/gradingRules";
+import { canGrade, isGradableSession, retryGradingDialog } from "@/lib/grading/gradingRules";
 import { olderRunNote } from "@/lib/rubrics/gradingRun";
 import { httpRubricsGateway, type RubricsGateway } from "@/lib/rubrics/rubricsApi";
 import type { Role } from "@/types";
 import type { SessionDetail } from "@/types/measurement";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { GradeSessionDialog } from "./GradeSessionDialog";
 import { GradingProgressBar } from "./GradingProgressBar";
 import { GradingResultsBody } from "./GradingResultsBody";
@@ -31,6 +33,19 @@ type GradingSession = Pick<SessionDetail, "id" | "label" | "status" | "archived_
  * Nilai mati selama run antre atau berjalan, dan hasil dimuat ulang sendiri begitu run berakhir.
  */
 type SessionResults = ReturnType<typeof useSessionResults>;
+
+const COPY = messages(
+  both({
+    heading: ["Hasil penilaian", "Grading results"],
+    back: ["Kembali ke hasil terbaru", "Back to the latest results"],
+    grade: ["Nilai", "Grade"],
+    finished: ["Sesi “{label}” selesai dinilai.", "Session “{label}” has been graded."],
+    queued: [
+      "Penilaian sesi “{label}” berjalan di latar belakang.",
+      "Grading of session “{label}” is running in the background.",
+    ],
+  }),
+);
 
 type GradingSectionProps = Readonly<{
   session: GradingSession;
@@ -62,13 +77,15 @@ function SessionGradingBody({
   results,
 }: GradingSectionProps & { results: SessionResults }) {
   const headingId = useId();
+  const locale = useLocale();
+  const copy = COPY[locale];
   const { showToast } = useToast();
   const progress = useGradingProgress(session.id, {
     enabled: role === "admin",
     gateway,
     onSettled: (run) => {
       results.reload();
-      if (run.status === "finished") showToast(`Sesi “${session.label}” selesai dinilai.`);
+      if (run.status === "finished") showToast(fill(copy.finished, { label: session.label }));
     },
   });
   const [dialog, setDialog] = useState<"grade" | "retry" | null>(null);
@@ -86,7 +103,7 @@ function SessionGradingBody({
   return (
     <section aria-labelledby={headingId} className="space-y-3">
       <h2 id={headingId} className="text-base font-semibold text-slate-900">
-        Hasil penilaian
+        {copy.heading}
       </h2>
 
       <GradingProgressBar
@@ -98,7 +115,7 @@ function SessionGradingBody({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {older.status === "ready" && older.data !== null && <span>{olderRunNote(older.data.triggered_at)}</span>}
           <button type="button" onClick={() => setChosenRunId(null)} className="font-medium underline">
-            Kembali ke hasil terbaru
+            {copy.back}
           </button>
         </div>
       )}
@@ -106,7 +123,7 @@ function SessionGradingBody({
       <GradingResultsBody
         results={shown}
         rubricHref={role === "admin" ? "/admin/rubrics" : undefined}
-        gradeAction={gradable ? { label: "Nilai", onClick: () => setDialog("grade"), disabled: progress.active } : undefined}
+        gradeAction={gradable ? { label: copy.grade, onClick: () => setDialog("grade"), disabled: progress.active } : undefined}
       />
 
       {latest !== null && (
@@ -135,13 +152,13 @@ function SessionGradingBody({
       {dialog !== null && (
         <GradeSessionDialog
           session={session}
-          {...(dialog === "retry" ? RETRY_GRADING_DIALOG : {})}
+          {...(dialog === "retry" ? retryGradingDialog(locale) : {})}
           gateway={gateway}
           judgeApi={judgeApi}
           onQueued={(queued) => {
             setDialog(null);
             progress.started(queued);
-            showToast(`Penilaian sesi “${session.label}” berjalan di latar belakang.`);
+            showToast(fill(copy.queued, { label: session.label }));
           }}
           onClose={(afterError) => {
             setDialog(null);

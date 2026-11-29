@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetDrilldownMemory } from "@/hooks/useReportDrilldown";
 import { ApiError } from "@/lib/apiClient";
 import type { DrilldownGateway } from "@/lib/reports/drilldownApi";
-import { HIDDEN_DRILLDOWN } from "@/lib/reports/drilldownRules";
+import { hiddenDrilldownText } from "@/lib/reports/drilldownRules";
 import type { ReportsGateway } from "@/lib/reports/reportsApi";
 import { caseDetail, caseScore, firstReport, otherProduct, reportAttempt, resultCases } from "@/test/reportFixtures";
 
@@ -142,7 +142,7 @@ describe("ResultCaseDetail", () => {
   it("hides a case that is not behind this number", async () => {
     renderDetail(vi.fn().mockRejectedValue(new ApiError(404, "REPORT_CASE_NOT_FOUND")));
 
-    expect(await screen.findByText(HIDDEN_DRILLDOWN)).toBeInTheDocument();
+    expect(await screen.findByText(hiddenDrilldownText())).toBeInTheDocument();
   });
 
   it("offers a retry when the server fails", async () => {

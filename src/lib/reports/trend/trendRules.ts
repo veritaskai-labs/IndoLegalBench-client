@@ -1,4 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { allowedScoreScopes } from "@/lib/reports/builder/builderRules";
 import type { Role } from "@/types";
 import type { EligibleSession, ScoreScope, TrendPointRead, TrendRead } from "@/types/reports";
@@ -11,8 +13,14 @@ export interface ProductOption {
   name: string;
 }
 
-const FORBIDDEN_SCOPE_MESSAGE = "Peran Anda hanya boleh melihat tren skor test.";
-const MISSING_PRODUCT_MESSAGE = "Produk tidak ditemukan.";
+const COPY = messages(
+  both({
+    forbidden: ["Peran Anda hanya boleh melihat tren skor test.", "Your role may only see the trend of test scores."],
+    missing: ["Produk tidak ditemukan.", "Product not found."],
+    failed: ["Tren gagal dimuat. Coba lagi.", "The trend could not be loaded. Try again."],
+    pdfFailed: ["PDF tren gagal dimuat. Coba lagi.", "The trend PDF could not be loaded. Try again."],
+  }),
+);
 
 /**
  * Jenis kasus yang benar-benar dikirim: pilihan yang tidak lagi boleh diganti ke test, skor resmi (PBI-17 AC1,
@@ -37,19 +45,19 @@ export function productOptions(sessions: readonly EligibleSession[]): ProductOpt
 }
 
 /** Pesan untuk kegagalan yang artinya jelas bagi pembaca; null untuk sisanya, yang cukup dicoba lagi. */
-function knownFailure(error: unknown): string | null {
+function knownFailure(error: unknown, locale: Locale): string | null {
   if (!(error instanceof ApiError)) return null;
-  if (error.status === 403 && error.code === "TREND_SCOPE_FORBIDDEN") return FORBIDDEN_SCOPE_MESSAGE;
-  if (error.status === 404) return MISSING_PRODUCT_MESSAGE;
+  if (error.status === 403 && error.code === "TREND_SCOPE_FORBIDDEN") return text(COPY, locale).forbidden;
+  if (error.status === 404) return text(COPY, locale).missing;
   return null;
 }
 
-export function trendErrorMessage(error: unknown): string {
-  return knownFailure(error) ?? "Tren gagal dimuat. Coba lagi.";
+export function trendErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
+  return knownFailure(error, locale) ?? text(COPY, locale).failed;
 }
 
-export function trendPdfErrorMessage(error: unknown): string {
-  return knownFailure(error) ?? "PDF tren gagal dimuat. Coba lagi.";
+export function trendPdfErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
+  return knownFailure(error, locale) ?? text(COPY, locale).pdfFailed;
 }
 
 /**
@@ -74,11 +82,11 @@ export function hasSinglePoint(points: readonly TrendPointRead[]): boolean {
 }
 
 /** Alasan garis diputus lebih dulu, lalu penanda titik, dalam bahasa pembaca (PBI-17 AC5). */
-export function pointNotes(point: TrendPointRead): string[] {
-  return [...point.breaks.map(breakLabel), ...point.markers.map(markerLabel)];
+export function pointNotes(point: TrendPointRead, locale: Locale = getLanguage()): string[] {
+  return [...point.breaks.map((code) => breakLabel(code, locale)), ...point.markers.map((code) => markerLabel(code, locale))];
 }
 
 /** Peringatan tren dalam bahasa pembaca, satu kali per teks walau server mengulang kodenya. */
-export function trendWarnings(read: TrendRead): string[] {
-  return [...new Set(read.warnings.map(warningLabel))];
+export function trendWarnings(read: TrendRead, locale: Locale = getLanguage()): string[] {
+  return [...new Set(read.warnings.map((code) => warningLabel(code, locale)))];
 }

@@ -1,59 +1,68 @@
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ScoreScope, TrendMetric, TrendRange } from "@/types/reports";
 
-/** Pilihan metrik (PBI-17 AC3). Ditulis sebagai tabel supaya metrik baru cukup satu baris. */
-export const TREND_METRIC_LABEL: Readonly<Record<TrendMetric, string>> = {
-  total: "Skor total",
-  deterministic: "Deterministik",
-  llm: "Penilai LLM",
-};
+const COPY = messages(
+  both({
+    total: ["Skor total", "Total score"],
+    deterministic: ["Deterministik", "Deterministic"],
+    llm: ["Penilai LLM", "LLM judge"],
+    range3m: ["3 bulan", "3 months"],
+    range6m: ["6 bulan", "6 months"],
+    range12m: ["12 bulan", "12 months"],
+    rangeAll: ["Semua", "All"],
+    scopeTest: ["Test only", "Test only"],
+    scopeDev: ["Dev only", "Dev only"],
+    scopeAll: ["All", "All"],
+    RUBRIC_VERSION: ["Versi rubrik penilaian berbeda", "Different grading rubric version"],
+    JUDGE_MODEL: ["Model penilai berbeda", "Different judge model"],
+    SUITE_VERSION: ["Versi suite atau kasus berbeda", "Different suite or case version"],
+    MODEL_VERSION_DIFFERS: ["Versi model produk berbeda", "Different product model version"],
+    breakOther: ["Data pembanding berbeda", "Different comparison data"],
+    REPETITIONS_DIFFER: ["Jumlah percobaan berbeda", "Different number of attempts"],
+    TRIAL_SESSION: ["Sesi percobaan", "Trial session"],
+    MANUAL_ANSWER_RANGE_OVER_LIMIT: ["Rentang jawaban manual melewati batas", "Manual answer range is over the limit"],
+    markerOther: ["Penanda tambahan", "Extra marker"],
+    NO_SHARED_CASES: [
+      "Tidak ada kasus yang sama antar sesi, jadi garis tren tidak digambar.",
+      "The sessions share no cases, so no trend line is drawn.",
+    ],
+    warningOther: ["Ada peringatan pada data tren ini.", "There is a warning on this trend data."],
+  }),
+);
 
-/** Pilihan rentang waktu (PBI-17 AC2). */
-export const TREND_RANGE_LABEL: Readonly<Record<TrendRange, string>> = {
-  "3m": "3 bulan",
-  "6m": "6 bulan",
-  "12m": "12 bulan",
-  all: "Semua",
-};
+/** Urutan pilihan di filter: skor total lebih dulu (AC3). */
+export const TREND_METRICS: readonly TrendMetric[] = ["total", "deterministic", "llm"];
+export const TREND_RANGES: readonly TrendRange[] = ["3m", "6m", "12m", "all"];
 
-/** Jenis kasus pada tren memakai nama All, Test only, Dev only (PBI-17 AC12), bukan nama di daftar laporan. */
-export const TREND_SCOPE_LABEL: Readonly<Record<ScoreScope, string>> = {
-  test: "Test only",
-  dev: "Dev only",
-  dev_test: "All",
-};
-
-/** Alasan garis diputus (PBI-17 AC5), kode dari server. Kode baru cukup ditambah di sini. */
-const BREAK_LABEL: Readonly<Record<string, string>> = {
-  RUBRIC_VERSION: "Versi rubrik penilaian berbeda",
-  JUDGE_MODEL: "Model penilai berbeda",
-  SUITE_VERSION: "Versi suite atau kasus berbeda",
-  MODEL_VERSION_DIFFERS: "Versi model produk berbeda",
-};
-
-/** Penanda titik (PBI-17 AC5). */
-const MARKER_LABEL: Readonly<Record<string, string>> = {
-  REPETITIONS_DIFFER: "Jumlah percobaan berbeda",
-  TRIAL_SESSION: "Sesi percobaan",
-  MANUAL_ANSWER_RANGE_OVER_LIMIT: "Rentang jawaban manual melewati batas",
-};
-
-/** Peringatan tren (PBI-17 AC11). */
-const WARNING_LABEL: Readonly<Record<string, string>> = {
-  NO_SHARED_CASES: "Tidak ada kasus yang sama antar sesi, jadi garis tren tidak digambar.",
-};
-
-/**
- * Kode dari server bisa bertambah sebelum halaman ini diperbarui. Kode yang belum dikenal memakai kalimat umum,
- * bukan kodenya, supaya pembaca tidak melihat teks teknis dan halaman tidak rusak.
- */
-export function breakLabel(code: string): string {
-  return BREAK_LABEL[code] ?? "Data pembanding berbeda";
+export function trendMetricLabel(metric: TrendMetric, locale: Locale = getLanguage()): string {
+  return text(COPY, locale)[metric];
 }
 
-export function markerLabel(code: string): string {
-  return MARKER_LABEL[code] ?? "Penanda tambahan";
+export function trendRangeLabel(range: TrendRange, locale: Locale = getLanguage()): string {
+  const words = text(COPY, locale);
+  return { "3m": words.range3m, "6m": words.range6m, "12m": words.range12m, all: words.rangeAll }[range];
 }
 
-export function warningLabel(code: string): string {
-  return WARNING_LABEL[code] ?? "Ada peringatan pada data tren ini.";
+/** Jenis kasus: All, Test only, Dev only (AC12). Istilah ini sama di kedua bahasa. */
+export function trendScopeLabel(scope: ScoreScope, locale: Locale = getLanguage()): string {
+  const words = text(COPY, locale);
+  return { test: words.scopeTest, dev: words.scopeDev, dev_test: words.scopeAll }[scope];
+}
+
+function known(code: string, locale: Locale, fallback: "breakOther" | "markerOther" | "warningOther"): string {
+  const words: Readonly<Record<string, string>> = text(COPY, locale);
+  return Object.hasOwn(words, code) ? words[code] : words[fallback];
+}
+
+export function breakLabel(code: string, locale: Locale = getLanguage()): string {
+  return known(code, locale, "breakOther");
+}
+
+export function markerLabel(code: string, locale: Locale = getLanguage()): string {
+  return known(code, locale, "markerOther");
+}
+
+export function warningLabel(code: string, locale: Locale = getLanguage()): string {
+  return known(code, locale, "warningOther");
 }
