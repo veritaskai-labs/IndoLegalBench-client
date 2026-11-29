@@ -64,7 +64,7 @@ export function SessionScoreTable({
               {copy.split}
             </th>
             {SCORE_PATHS.map((path) => (
-              <th key={path} scope="col" className="px-4 py-2 text-right">
+              <th key={path} scope="col" className="px-4 py-2">
                 {scorePathLabel(path, locale)}
               </th>
             ))}
@@ -90,7 +90,7 @@ export function SessionScoreTable({
                   </td>
                   <td className="px-4 py-2">{row.splitTag && <SplitTagBadge tag={row.splitTag} />}</td>
                   {SCORE_PATHS.map((path) => (
-                    <td key={path} className="px-4 py-2 text-right tabular-nums text-slate-900">
+                    <td key={path} className="px-4 py-2 tabular-nums text-slate-900">
                       {row.scores[path]}
                     </td>
                   ))}
