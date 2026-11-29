@@ -36,7 +36,7 @@ describe("ReportsPage (PBI-14 AC8, PO decision: Viewer reads results under Lapor
 
     expect(screen.getByRole("heading", { level: 1, name: "Laporan" })).toBeInTheDocument();
     const section = screen.getByRole("region", { name: "Hasil penilaian sesi" });
-    expect(await within(section).findByRole("link", { name: "Uji Coba Produk A" })).toHaveAttribute(
+    expect(await within(section).findByRole("link", { name: "Buka hasil Uji Coba Produk A" })).toHaveAttribute(
       "href",
       "/reports/sessions/s-1/runs/run-1",
     );
@@ -109,5 +109,72 @@ describe("ReportsPage (PBI-14 AC8, PO decision: Viewer reads results under Lapor
     expect(screen.getByRole("status")).toHaveTextContent("Memuat…");
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(sessionsRead).not.toHaveBeenCalled();
+  });
+});
+
+// SCRUM-392 (PBI-25 AC11, AC16): the Laporan page follows the Figma frame.
+describe("ReportsPage layout (SCRUM-392)", () => {
+  it("explains the page in one line under its title", () => {
+    signedInAs("admin");
+
+    render(<ReportsPage />);
+
+    expect(
+      screen.getByText("Bandingkan produk AI, buka laporan yang sudah terbit, dan pantau tren kualitas dari waktu ke waktu."),
+    ).toBeInTheDocument();
+  });
+
+  it("puts the three report cards side by side in one grid", () => {
+    signedInAs("viewer");
+
+    render(<ReportsPage />);
+
+    const cards = ["Laporan perbandingan", "Laporan terbit", "Tren kualitas produk"].map((name) =>
+      screen.getByRole("region", { name }),
+    );
+    const grid = cards[0].parentElement;
+    expect(grid).toHaveClass("grid");
+    for (const card of cards) expect(card.parentElement).toBe(grid);
+  });
+
+  it("gives each card a heading level 2 and an icon", () => {
+    signedInAs("viewer");
+
+    render(<ReportsPage />);
+
+    const card = screen.getByRole("region", { name: "Tren kualitas produk" });
+    expect(within(card).getByRole("heading", { level: 2, name: "Tren kualitas produk" })).toBeInTheDocument();
+    expect(card.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+  });
+
+  it("shows Buka laporan terbit as a black button and the other two as outlined buttons", () => {
+    signedInAs("viewer");
+
+    render(<ReportsPage />);
+
+    expect(screen.getByRole("link", { name: "Buka laporan terbit" })).toHaveClass("bg-ink", "text-paper");
+    for (const name of ["Buka laporan perbandingan", "Buka tren kualitas"]) {
+      expect(screen.getByRole("link", { name })).toHaveClass("border-line", "bg-paper");
+    }
+  });
+
+  it("titles the graded sessions list as a level 2 heading above the table", async () => {
+    signedInAs("admin");
+
+    render(<ReportsPage />);
+
+    const section = screen.getByRole("region", { name: "Hasil penilaian sesi" });
+    expect(within(section).getByRole("heading", { level: 2, name: "Hasil penilaian sesi" })).toBeInTheDocument();
+    expect(await within(section).findByRole("table")).toBeInTheDocument();
+  });
+
+  // PBI-25 AC11: no purple text or button on the page.
+  it("uses no purple colour", async () => {
+    signedInAs("admin");
+
+    const { container } = render(<ReportsPage />);
+    await within(screen.getByRole("region", { name: "Hasil penilaian sesi" })).findByRole("table");
+
+    expect(container.innerHTML).not.toMatch(/indigo|violet|purple/);
   });
 });
