@@ -5,7 +5,7 @@ import { DeleteProductDialog } from "@/components/providers/DeleteProductDialog"
 import { ProviderFormDialog } from "@/components/providers/ProviderFormDialog";
 import { ToggleActiveDialog } from "@/components/providers/ToggleActiveDialog";
 import { CredentialHint } from "@/components/ui/CredentialHint";
-import { EmptyState, ErrorState, LoadingSkeleton, PageTitle } from "@/components/ui";
+import { EmptyState, ErrorState, IconButton, LoadingSkeleton, PageTitle } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { both, fill, messages, text } from "@/lib/i18n/locale";
@@ -306,9 +306,7 @@ export default function ProvidersPage() {
                 <th scope="col" className="px-3 py-2.5">{copy.colStatus}</th>
                 <th scope="col" className="px-3 py-2.5">{copy.colLastTest}</th>
                 <th scope="col" className="px-3 py-2.5">{copy.colRegistered}</th>
-                <th scope="col" className="px-3 py-2.5">
-                  <span className="sr-only">{copy.colActions}</span>
-                </th>
+                <th scope="col" className="px-3 py-2.5">{copy.colActions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -430,42 +428,25 @@ function ProductRow({
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap text-slate-600">{formatDate(product.created_at)}</td>
       <td className="px-3 py-2.5">
-        <div className="grid grid-cols-[auto_auto] justify-start gap-x-3 gap-y-1 text-xs font-medium whitespace-nowrap">
+        <div className="flex items-center gap-0.5">
           {!manual && (
-            <button
-              type="button"
+            <IconButton
+              icon="otomatis"
+              label={fill(copy.testAria, { name: product.name })}
+              tooltip={testing ? copy.testing : copy.test}
               onClick={onTest}
               disabled={testing}
-              aria-label={fill(copy.testAria, { name: product.name })}
-              className="text-slate-900 hover:underline disabled:opacity-50"
-            >
-              {testing ? copy.testing : copy.test}
-            </button>
+            />
           )}
-          <button
-            type="button"
-            onClick={onEdit}
-            aria-label={fill(copy.editAria, { name: product.name })}
-            className="text-slate-900 hover:underline"
-          >
-            {copy.edit}
-          </button>
-          <button
-            type="button"
+          <IconButton icon="manual" label={fill(copy.editAria, { name: product.name })} tooltip={copy.edit} onClick={onEdit} />
+          <IconButton
+            icon={product.is_active ? "daya" : "aktifkan"}
+            label={fill(product.is_active ? copy.deactivateAria : copy.activateAria, { name: product.name })}
+            tooltip={product.is_active ? copy.deactivate : copy.activate}
+            tone={product.is_active ? "danger" : "neutral"}
             onClick={onToggle}
-            aria-label={fill(product.is_active ? copy.deactivateAria : copy.activateAria, { name: product.name })}
-            className={product.is_active ? "text-red-700 hover:underline" : "text-slate-900 hover:underline"}
-          >
-            {product.is_active ? copy.deactivate : copy.activate}
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            aria-label={fill(copy.deleteAria, { name: product.name })}
-            className="text-red-700 hover:underline"
-          >
-            {copy.delete}
-          </button>
+          />
+          <IconButton icon="hapus" label={fill(copy.deleteAria, { name: product.name })} tooltip={copy.delete} tone="danger" onClick={onDelete} />
         </div>
       </td>
     </tr>
