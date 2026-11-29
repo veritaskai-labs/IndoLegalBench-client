@@ -708,7 +708,7 @@ describe("RunsPage Arsip tab (AC10)", () => {
 });
 
 describe("RunsPage English", () => {
-  it("names the new-measurement link in English and leaves the session label unchanged", async () => {
+  it("names the new-measurement link in English and shows the session label as plain text", async () => {
     list.mockResolvedValue([session()]);
     render(
       <LocaleProvider locale="en">
@@ -718,6 +718,7 @@ describe("RunsPage English", () => {
       </LocaleProvider>,
     );
     expect(screen.getByRole("link", { name: "New measurement" })).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Uji Coba DeepSeek" })).toBeInTheDocument();
+    expect(await screen.findByText("Uji Coba DeepSeek")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Uji Coba DeepSeek" })).not.toBeInTheDocument();
   });
 });
