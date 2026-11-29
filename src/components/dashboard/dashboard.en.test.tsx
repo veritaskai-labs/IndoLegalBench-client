@@ -37,6 +37,15 @@ describe("dashboard cards in English", () => {
     expect(screen.getByText(/^\* Waiting for review can be larger than "In review"/)).toBeInTheDocument();
   });
 
+  it("uses the singular form for one case", () => {
+    // Arrange / Act
+    render(<CaseCountCards counts={{ draft: 1, in_review: 0, needs_revision: 0, approved: 0 }} total={1} waiting={1} />);
+
+    // Assert
+    expect(screen.getByText("Total 1 case")).toBeInTheDocument();
+    expect(screen.getByText("of 1 case")).toBeInTheDocument();
+  });
+
   it("uses the empty note and title the caller passes without translating them", () => {
     // Arrange / Act
     render(<CaseCountCards counts={{ draft: 0, in_review: 0, needs_revision: 0, approved: 0 }} total={0} title="Kasus Anda" emptyNote="Catatan kosong" />);
