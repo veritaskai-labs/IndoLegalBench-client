@@ -27,3 +27,4 @@ export * from "./DataTable";
 export * from "./Pager";
 export * from "./ProgressBar";
 export * from "./BarChart";
+export * from "./PageTitle";

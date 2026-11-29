@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDashboard } from "@/hooks/useDashboard";
 import { canViewDashboard } from "@/lib/auth";
 import { formatWibClock } from "@/lib/datetime/formatWib";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 /**
  * Beranda sesuai peran (PBI-19 AC1, AC2, AC6), dengan tampilan dari desain SCRUM-347.
@@ -35,7 +36,7 @@ export default function DashboardPage() {
     <div className="space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl leading-10 text-ink">Beranda</h1>
+          <PageTitle>Beranda</PageTitle>
           <p className="mt-2 text-muted">
             {firstName === "" ? "Selamat pagi." : `Selamat pagi, ${firstName}.`} Ringkasan status pengukuran dan hal
             yang perlu ditindaklanjuti.

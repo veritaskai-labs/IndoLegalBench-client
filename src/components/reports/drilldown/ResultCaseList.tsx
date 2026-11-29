@@ -27,6 +27,7 @@ import { measurementKindLabel, REPORT_LABELS } from "@/lib/reports/reportLabels"
 import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsApi";
 import type { SortState } from "@/lib/ui/tableModel";
 import type { ReportCaseScoreRead, ReportResultCasesRead } from "@/types/reports";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(
   both({
@@ -177,7 +178,7 @@ function CaseListBody({
   return (
     <div className="space-y-4">
       <div className="space-y-1">
-        <h1 className="text-xl font-semibold text-slate-900">{fill(copy.heading, { product: data.product_label })}</h1>
+        <PageTitle>{fill(copy.heading, { product: data.product_label })}</PageTitle>
         <p className="text-sm text-slate-600">
           {labels.splits[data.score_split]} · {measurementKindLabel(data.measurement_kind, locale)} · {labels.rubric}{" "}
           {data.rubric_version} · {count}

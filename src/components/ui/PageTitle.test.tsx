@@ -24,7 +24,7 @@ describe("PageTitle", () => {
     render(<PageTitle>{"Sesi-dengan-nama-yang-sangat-panjang".repeat(5)}</PageTitle>);
 
     // Assert
-    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("break-words");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("[overflow-wrap:anywhere]");
   });
 
   it("adds extra classes next to the shared ones without dropping them", () => {

@@ -8,7 +8,7 @@ import { SuiteCaseNav } from "@/components/cases/SuiteCaseNav";
 import { ImportSummaryView } from "@/components/cases/import/ImportSummaryView";
 import { ImportUploadForm } from "@/components/cases/import/ImportUploadForm";
 import { TemplateDownloadButton } from "@/components/cases/import/TemplateDownloadButton";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui";
+import { EmptyState, ErrorState, LoadingState, PageTitle } from "@/components/ui";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { useAuth } from "@/hooks/useAuth";
 import { importGateway } from "@/lib/cases/importApi";
@@ -141,7 +141,7 @@ export default function CaseImportPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-4xl leading-10 text-ink">{copy.title}</h1>
+        <PageTitle>{copy.title}</PageTitle>
         <p className="mt-2 text-sm text-muted">
           {copy.intro}
         </p>

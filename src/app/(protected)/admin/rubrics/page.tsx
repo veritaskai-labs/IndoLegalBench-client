@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { RubricVersionList } from "@/components/rubrics/RubricVersionList";
-import { ErrorState, Icon, LoadingSkeleton } from "@/components/ui";
+import { ErrorState, Icon, LoadingSkeleton, PageTitle } from "@/components/ui";
 import { useRubricVersions } from "@/hooks/useRubricVersions";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
@@ -32,7 +32,7 @@ export default function RubricsPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-serif text-4xl leading-10 text-ink">{copy.title}</h1>
+          <PageTitle>{copy.title}</PageTitle>
           <p className="mt-2 flex items-start gap-1.5 text-sm text-muted">
             <Icon name="kunci" size={14} className="mt-[3px]" />
             <span>{copy.note}</span>

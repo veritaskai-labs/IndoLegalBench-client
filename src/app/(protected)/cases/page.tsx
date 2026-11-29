@@ -8,7 +8,7 @@ import { CaseStatusBadge } from "@/components/cases/CaseStatusBadge";
 import { DuplicateCaseDialog } from "@/components/cases/DuplicateCaseDialog";
 import { SplitTagBadge } from "@/components/cases/SplitTagBadge";
 import { SuiteCaseNav } from "@/components/cases/SuiteCaseNav";
-import { Button, buttonClasses, type Column, DataTable, EmptyState, ErrorState, Icon, Input, LoadingState } from "@/components/ui";
+import { Button, buttonClasses, type Column, DataTable, EmptyState, ErrorState, Icon, Input, LoadingState, PageTitle } from "@/components/ui";
 import { Pager } from "@/components/ui/Pager";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { useAuth } from "@/hooks/useAuth";
@@ -137,7 +137,7 @@ function CaseDirectory() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-4xl leading-10 text-ink">{labels.heading}</h1>
+        <PageTitle>{labels.heading}</PageTitle>
         <p className="mt-2 text-sm text-muted">{labels.intro}</p>
       </header>
 

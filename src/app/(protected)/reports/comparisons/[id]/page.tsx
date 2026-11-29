@@ -20,6 +20,7 @@ import { hiddenReportText, reportStatusLabel } from "@/lib/reports/reportRules";
 import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
 import { decodeRouteParam } from "@/lib/routeParams";
 import type { PublicationRead } from "@/types/reports";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(
   both({
@@ -65,7 +66,7 @@ export default function ComparisonReportPage() {
       />
 
       {published?.reportId === reportId && <PublishedMessage reportId={reportId} publication={published.publication} />}
-      {report.status !== "ready" && <h1 className="text-xl font-semibold text-slate-900">{general}</h1>}
+      {report.status !== "ready" && <PageTitle>{general}</PageTitle>}
       {report.status === "loading" && <LoadingState label={copy.loading} />}
       {report.status === "error" && (
         <ErrorState

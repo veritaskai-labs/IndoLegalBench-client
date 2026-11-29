@@ -16,6 +16,7 @@ import {
   Icon,
   Input,
   LoadingSkeleton,
+  PageTitle,
   ProgressBar,
 } from "@/components/ui";
 import { useAuth } from "@/hooks/useAuth";
@@ -515,9 +516,9 @@ export default function SuiteDetailPage({ params }: Readonly<PageProps>) {
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
               </Link>
-              <h1 className="font-serif text-4xl leading-10 text-ink">
+              <PageTitle>
                 {suite?.name ?? copy.loadingSuite}
-              </h1>
+              </PageTitle>
               {suite && (
                 <Badge tone={canWrite ? "green" : "gray"} dot>
                   {canWrite ? copy.active : copy.archived}

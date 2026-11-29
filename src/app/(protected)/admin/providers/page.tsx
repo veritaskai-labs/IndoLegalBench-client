@@ -5,7 +5,7 @@ import { DeleteProductDialog } from "@/components/providers/DeleteProductDialog"
 import { ProviderFormDialog } from "@/components/providers/ProviderFormDialog";
 import { ToggleActiveDialog } from "@/components/providers/ToggleActiveDialog";
 import { CredentialHint } from "@/components/ui/CredentialHint";
-import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/ui";
+import { EmptyState, ErrorState, LoadingSkeleton, PageTitle } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { both, fill, messages, text } from "@/lib/i18n/locale";
@@ -221,7 +221,7 @@ export default function ProvidersPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{copy.title}</h1>
+          <PageTitle>{copy.title}</PageTitle>
           <p className="text-sm text-slate-500">{copy.intro}</p>
         </div>
         <button

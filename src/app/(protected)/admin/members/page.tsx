@@ -20,6 +20,7 @@ import { activateUser } from "@/lib/userApi";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const LOAD_ERROR = "Gagal memuat daftar anggota.";
 const SELF_LOCKED = "Anda tidak dapat mengubah akun Anda sendiri.";
@@ -175,7 +176,7 @@ export default function AdminMembersPage() {
   return (
     <div className="w-full space-y-6">
       <header>
-        <h1 className="font-serif text-4xl leading-10 text-ink">Pengguna</h1>
+        <PageTitle>Pengguna</PageTitle>
         <p className="mt-2 text-muted">Kelola pengguna platform, peran akses, dan status aktifnya.</p>
       </header>
 
