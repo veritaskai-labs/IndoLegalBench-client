@@ -7,6 +7,7 @@ import {
   scopeUnavailableText,
   scopeWaitingText,
   chooseScope,
+  generalToShow,
   scopeOptions,
   validationView,
   type ScopeOption,
@@ -189,5 +190,26 @@ describe("chooseScope (SCRUM-366: switch to an available option automatically)",
 
   it("keeps the current scope when the current one is not in the list at all", () => {
     expect(chooseScope("dev", [enabled("test")])).toBe("test");
+  });
+});
+
+// SCRUM-393 (usability test 29 Nov): the server answers "choose at least two products" even when nothing is picked,
+// so the page showed an error before the user had done anything. The rule stays (Create stays off); only the
+// moment the sentence appears changes.
+describe("generalToShow (SCRUM-393)", () => {
+  it("Negatif: hides the two-products message while no session is picked", () => {
+    expect(generalToShow([selectionViolation], 0)).toEqual([]);
+  });
+
+  it("Positif: shows it from the first picked session on", () => {
+    expect(generalToShow([selectionViolation], 1)).toEqual([selectionViolation]);
+  });
+
+  it("Edge: other general violations are never hidden, even with nothing picked", () => {
+    expect(generalToShow([selectionViolation, requirementViolation], 0)).toEqual([requirementViolation]);
+  });
+
+  it("Edge: an empty list stays empty", () => {
+    expect(generalToShow([], 0)).toEqual([]);
   });
 });
