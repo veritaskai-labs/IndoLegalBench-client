@@ -5,9 +5,10 @@ import Link from "next/link";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { IconButton } from "@/components/ui/IconButton";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
-import { both, messages, text } from "@/lib/i18n/locale";
+import { both, fill, messages, text } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { formatWibDate } from "@/lib/datetime/formatWib";
 import { httpPublicationGateway, type PublicationGateway } from "@/lib/reports/publicationApi";
@@ -24,6 +25,9 @@ const COPY = messages(
     version: ["Versi", "Version"],
     products: ["Produk", "Products"],
     published: ["Diterbitkan", "Published"],
+    actions: ["Aksi", "Actions"],
+    open: ["Buka laporan", "Open report"],
+    openLabel: ["Buka laporan {title}", "Open report {title}"],
     intro: [
       "Laporan perbandingan yang diterbitkan Admin, untuk semua pengguna yang login. Versi lama yang sudah diganti tetap tersimpan dan bisa dibuka dari",
       "Comparison reports published by an Admin, for every signed-in user. Old versions that were replaced stay saved and can be opened from",
@@ -49,22 +53,26 @@ function PublishedTable({ items }: Readonly<{ items: readonly PublishedReportLis
             <th scope="col" className={CELL}>{copy.version}</th>
             <th scope="col" className={CELL}>{copy.products}</th>
             <th scope="col" className={CELL}>{copy.published}</th>
+            <th scope="col" className={CELL}>{copy.actions}</th>
           </tr>
         </thead>
         <tbody>
           {items.map((item) => (
             <tr key={item.id} className="border-t border-slate-100">
-              <th scope="row" className={`${CELL} text-left font-medium`}>
-                <Link
-                  href={`/reports/comparisons/${encodeURIComponent(item.report_id)}`}
-                  className="text-indigo-700 hover:underline"
-                >
-                  {item.title}
-                </Link>
+              <th scope="row" className={`${CELL} text-left font-bold text-ink`}>
+                {item.title}
               </th>
               <td className={`${CELL} whitespace-nowrap`}>{versionLabel(item.version_no, locale)}</td>
               <td className={CELL}>{productLabelsText(item.product_labels, locale)}</td>
               <td className={`${CELL} whitespace-nowrap`}>{formatWibDate(item.published_at)}</td>
+              <td className={CELL}>
+                <IconButton
+                  icon="tinjauan"
+                  href={`/reports/comparisons/${encodeURIComponent(item.report_id)}`}
+                  label={fill(copy.openLabel, { title: item.title })}
+                  tooltip={copy.open}
+                />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -96,7 +104,7 @@ export function PublishedReportList({ gateway = httpPublicationGateway }: Readon
         <PageTitle>{words.publishedReports}</PageTitle>
         <p className="text-sm text-slate-600">
           {copy.intro}{" "}
-          <Link href="/reports/comparisons" className="font-medium text-indigo-700 hover:underline">
+          <Link href="/reports/comparisons" className="font-bold text-ink hover:underline">
             {words.comparisonReports}
           </Link>
           .
