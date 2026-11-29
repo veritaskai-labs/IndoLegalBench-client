@@ -1,20 +1,31 @@
+import { getLanguage } from "@/i18n/languageStore";
 import type { FieldPath } from "react-hook-form";
 import { ApiError } from "@/lib/apiClient";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { CaseFormValues } from "./caseFormMapping";
 import type { LegalRefFormValues, LegalRefLinkFormValues } from "./legalRefForm";
-import { VERSION_LOCKED_MESSAGE } from "./versionErrors";
+import { versionLockedMessage } from "./versionErrors";
 
 export type CaseFieldPath = FieldPath<CaseFormValues>;
 
 export type SaveError =
-  | { kind: "field"; path: CaseFieldPath; message: string; detail: string | null }
+  | { kind: "field"; path: CaseFieldPath; message: string; detail: string | null; fallbackKey?: "codeTaken" | "codeLocked" | "invalid" }
   | { kind: "form"; message: string };
 
 export type FieldSaveError = Extract<SaveError, { kind: "field" }>;
 
-export const GENERIC_SAVE_ERROR = "Gagal menyimpan kasus. Coba lagi.";
-export const SPLIT_TAG_CHANGED_MESSAGE =
-  "Tag kasus ini baru saja diubah Admin. Muat ulang halaman lalu simpan lagi.";
+const SAVE_COPY = messages(both({
+  generic: ["Gagal menyimpan kasus. Coba lagi.", "Could not save the case. Try again."],
+  splitTagChanged: ["Tag kasus ini baru saja diubah Admin. Muat ulang halaman lalu simpan lagi.", "An admin just changed this case's tag. Reload the page, then save again."],
+  codeTaken: ["ID kasus sudah dipakai di suite lain.", "This case ID is already used in another suite."],
+  codeLocked: ["ID kasus tidak bisa diubah setelah kasus pernah disetujui.", "The case ID cannot be changed after the case has been approved."],
+  suiteArchived: ["Suite sudah diarsipkan, jadi kasus tidak bisa disimpan.", "The suite is archived, so the case cannot be saved."],
+  notFound: ["Suite atau kasus tidak ditemukan.", "The suite or case was not found."],
+  invalid: ["Isian tidak valid.", "The value is not valid."],
+}));
+
+export const GENERIC_SAVE_ERROR = SAVE_COPY.id.generic;
+export const SPLIT_TAG_CHANGED_MESSAGE = SAVE_COPY.id.splitTagChanged;
 
 const FIXED_PATHS = new Map<string, CaseFieldPath>([
   ["case_code", "case_code"],
@@ -74,44 +85,33 @@ function toFormPath(field: string): CaseFieldPath | null {
  * Terjemahkan error simpan menjadi error field atau pesan di atas form.
  * Server tetap yang memutuskan valid atau tidak; fungsi ini hanya memilih tempat dan teks.
  */
-export function mapSaveError(error: unknown): SaveError {
-  if (!(error instanceof ApiError)) return { kind: "form", message: GENERIC_SAVE_ERROR };
+export function mapSaveError(error: unknown, locale: Locale = getLanguage()): SaveError {
+  const copy = text(SAVE_COPY, locale);
+  if (!(error instanceof ApiError)) return { kind: "form", message: copy.generic };
 
-  if (error.code === "CASE_CODE_TAKEN") {
-    return {
-      kind: "field",
-      path: "case_code",
-      message: error.serverMessage ?? "ID kasus sudah dipakai di suite lain.",
-      detail: null,
-    };
-  }
-  if (error.code === "CASE_CODE_LOCKED") {
-    return {
-      kind: "field",
-      path: "case_code",
-      message: error.serverMessage ?? "ID kasus tidak bisa diubah setelah kasus pernah disetujui.",
-      detail: null,
-    };
+  if (error.code === "CASE_CODE_TAKEN" || error.code === "CASE_CODE_LOCKED") {
+    const key = error.code === "CASE_CODE_TAKEN" ? "codeTaken" : "codeLocked";
+    return fieldRejection("case_code", error.serverMessage, key, locale);
   }
   if (error.code === "SPLIT_TAG_LOCKED") {
     // 409 dari server #53: tag dikunci setelah disetujui dan biasanya baru saja diubah Admin
     // di tab lain. Form tetap di tempat supaya suntingan tidak hilang.
-    return { kind: "form", message: SPLIT_TAG_CHANGED_MESSAGE };
+    return { kind: "form", message: copy.splitTagChanged };
   }
   if (error.code === "VERSION_LOCKED") {
-    return { kind: "form", message: VERSION_LOCKED_MESSAGE };
+    return { kind: "form", message: versionLockedMessage(locale) };
   }
   if (error.code === "SUITE_NOT_ACTIVE") {
     return {
       kind: "form",
-      message: "Suite sudah diarsipkan, jadi kasus tidak bisa disimpan.",
+      message: copy.suiteArchived,
     };
   }
   if (error.status === 404) {
-    return { kind: "form", message: "Suite atau kasus tidak ditemukan." };
+    return { kind: "form", message: copy.notFound };
   }
-  if (error.status !== 422) return { kind: "form", message: GENERIC_SAVE_ERROR };
-  return mapServerFieldError(error.code, error.serverMessage, error.field);
+  if (error.status !== 422) return { kind: "form", message: copy.generic };
+  return mapServerFieldError(error.code, error.serverMessage, error.field, locale);
 }
 
 /**
@@ -122,19 +122,32 @@ export function mapServerFieldError(
   code: string,
   message: string | null,
   field: string | null | undefined,
+  locale: Locale = getLanguage(),
 ): SaveError {
+  const copy = text(SAVE_COPY, locale);
   const path = field ? toFormPath(field) : null;
   if (path === null) {
-    return { kind: "form", message: message ?? GENERIC_SAVE_ERROR };
+    return { kind: "form", message: message ?? copy.generic };
   }
-  // Pesan VALIDATION_ERROR berasal dari Pydantic (bahasa Inggris); tampilkan teks Indonesia dulu.
-  if (code === "VALIDATION_ERROR") {
-    return { kind: "field", path, message: "Isian tidak valid.", detail: message };
-  }
-  return { kind: "field", path, message: message ?? "Isian tidak valid.", detail: null };
+  // Pesan VALIDATION_ERROR berasal dari Pydantic; kalimat klien diterjemahkan, detail server tetap.
+  return code === "VALIDATION_ERROR"
+    ? fieldRejection(path, null, "invalid", locale, message)
+    : fieldRejection(path, message, "invalid", locale);
+}
+
+function fieldRejection(
+  path: CaseFieldPath,
+  serverMessage: string | null,
+  fallbackKey: NonNullable<FieldSaveError["fallbackKey"]>,
+  locale: Locale,
+  detail: string | null = null,
+): FieldSaveError {
+  if (serverMessage !== null) return { kind: "field", path, message: serverMessage, detail };
+  return { kind: "field", path, fallbackKey, message: SAVE_COPY[locale][fallbackKey], detail };
 }
 
 /** Teks yang tampil di bawah field: pesan, lalu detail server dalam kurung bila ada. */
-export function fieldErrorText({ message, detail }: FieldSaveError): string {
-  return detail === null ? message : `${message} (${detail})`;
+export function fieldErrorText(error: FieldSaveError, locale?: Locale): string {
+  const message = error.fallbackKey && locale ? SAVE_COPY[locale][error.fallbackKey] : error.message;
+  return error.detail === null ? message : `${message} (${error.detail})`;
 }

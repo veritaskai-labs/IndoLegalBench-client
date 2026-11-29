@@ -10,7 +10,9 @@ import {
   type CaseFormValues,
   type CaseWritePayload,
 } from "@/lib/cases/caseFormMapping";
-import { caseFormResolver, flattenErrors } from "@/lib/cases/caseValidation";
+import { createCaseFormResolver, flattenErrors } from "@/lib/cases/caseValidation";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { fieldErrorText, type FieldSaveError } from "@/lib/cases/saveError";
 import type { SplitTag } from "@/types/case";
 import { EditorActionBar } from "./EditorActionBar";
@@ -56,11 +58,19 @@ function chosenTag(values: CaseFormValues | undefined): SplitTag | null {
 export const VALIDATE_DELAY_MS = 300;
 
 const FORM_SECTIONS = [
-  { id: "section-identitas", label: "Identitas" },
-  { id: "section-rujukan-hukum", label: "Rujukan hukum" },
-  { id: "section-kriteria-jawaban", label: "Kriteria jawaban" },
-  { id: "section-tag-dev-test", label: "Tag dev/test" },
+  { id: "section-identitas", key: "identity" },
+  { id: "section-rujukan-hukum", key: "refs" },
+  { id: "section-kriteria-jawaban", key: "criteria" },
+  { id: "section-tag-dev-test", key: "tag" },
 ] as const;
+
+const COPY = messages(both({
+  nav: ["Navigasi bagian kasus", "Case section navigation"],
+  identity: ["Identitas", "Identity"],
+  refs: ["Rujukan hukum", "Legal references"],
+  criteria: ["Kriteria jawaban", "Answer criteria"],
+  tag: ["Tag dev/test", "Dev/test tag"],
+}));
 
 type SectionId = (typeof FORM_SECTIONS)[number]["id"];
 
@@ -75,6 +85,8 @@ export function CaseEditorForm({
   actions,
   tagLocked = false,
 }: Readonly<Props>) {
+  const copy = useText(COPY);
+  const locale = useLocale();
   const {
     register,
     control,
@@ -89,7 +101,7 @@ export function CaseEditorForm({
   } = useForm<CaseFormValues>({
     defaultValues: defaultValues ?? emptyCaseFormValues(),
     // Aturan dari contract (gen:zod). Kriteria jawaban tidak wajib, jadi draf tetap bisa disimpan.
-    resolver: caseFormResolver,
+    resolver: createCaseFormResolver(locale),
     mode: "onBlur",
     reValidateMode: "onBlur",
   });
@@ -116,6 +128,15 @@ export function CaseEditorForm({
     };
   }, [subscribe, trigger]);
 
+  const previousLocale = useRef(locale);
+  useEffect(() => {
+    if (previousLocale.current === locale) return;
+    previousLocale.current = locale;
+    // Refresh only visible client errors. Server details and untouched fields stay as entered.
+    const paths = flattenErrors(formState.errors).map(({ path }) => path);
+    if (paths.length > 0) void trigger(paths);
+  }, [locale, formState.errors, trigger]);
+
   // Satu kali untuk seluruh bagian rujukan, bukan di tiap baris.
   const regulationTypes = useRegulationTypes();
   // Pratinjau dan error rujukan dari server saat mengetik; versi terkunci tidak perlu.
@@ -126,7 +147,11 @@ export function CaseEditorForm({
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  const errorFor: ErrorLookup = (path) => getFieldState(path, formState).error?.message;
+  const [serverError, setServerError] = useState<FieldSaveError | null>(null);
+  const errorFor: ErrorLookup = (path) => {
+    const error = getFieldState(path, formState).error;
+    return error?.type === "server" && serverError ? fieldErrorText(serverError, locale) : error?.message;
+  };
   const rowHasError = (row: string) => get(formState.errors, row) !== undefined;
   const sectionProps = { register, errorFor };
   // Ringkasan ikut tampil begitu ada error, sebelum Simpan ditekan (UAT TC_29).
@@ -135,9 +160,10 @@ export function CaseEditorForm({
   const submit = handleSubmit(async (values) => {
     const fieldError = await onSubmit(toCaseWritePayload(values));
     if (fieldError) {
+      setServerError(fieldError);
       setError(
         fieldError.path,
-        { type: "server", message: fieldErrorText(fieldError) },
+        { type: "server" },
         { shouldFocus: true },
       );
     }
@@ -200,10 +226,11 @@ export function CaseEditorForm({
       </form>
 
       <nav
-        aria-label="Navigasi bagian kasus"
+        aria-label={copy.nav}
         className="sticky top-20 hidden space-y-1 lg:block"
       >
-        {FORM_SECTIONS.map(({ id, label }) => {
+        {FORM_SECTIONS.map(({ id, key }) => {
+          const label = copy[key];
           const isActive = activeSection === id;
           return (
             <button

@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { useRegulationTypes } from "@/hooks/useRegulationTypes";
 import type { CaseFormValues, CaseWritePayload } from "@/lib/cases/caseFormMapping";
-import type { FieldSaveError } from "@/lib/cases/saveError";
+import { ApiError } from "@/lib/apiClient";
+import { mapSaveError, type FieldSaveError } from "@/lib/cases/saveError";
 import { CASE_HELP } from "@/lib/cases/caseHelpText";
 import { emptyLink, type LegalRefFormValues } from "@/lib/cases/legalRefForm";
 import { previewLegalRefs } from "@/lib/cases/legalRefPreviewApi";
@@ -71,6 +73,20 @@ function refRow(n: number) {
 }
 
 describe("CaseEditorForm", () => {
+  it("translates existing client validation without clearing the draft or flagging untouched fields", async () => {
+    const form = <CaseEditorForm onSubmit={vi.fn()} />;
+    const { rerender } = render(<LocaleProvider locale="id">{form}</LocaleProvider>);
+    const title = screen.getByLabelText("Judul");
+    fireEvent.change(title, { target: { value: "Judul saya" } });
+    fireEvent.blur(screen.getByLabelText("Pertanyaan"));
+    expect((await screen.findAllByText("Pertanyaan wajib diisi.")).length).toBeGreaterThan(0);
+
+    rerender(<LocaleProvider locale="en">{form}</LocaleProvider>);
+    expect(screen.getByLabelText("Title")).toHaveValue("Judul saya");
+    expect((await screen.findAllByText("Question is required.")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Case ID is required.")).not.toBeInTheDocument();
+  });
+
   // Positive: AC1, all four sections are shown.
   it("shows the four sections of the case editor", () => {
     render(<CaseEditorForm onSubmit={vi.fn()} />);
@@ -113,6 +129,16 @@ describe("CaseEditorForm", () => {
     expect(screen.queryByDisplayValue("Sisa jebakan")).not.toBeInTheDocument();
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit.mock.calls[0]?.[0]).not.toHaveProperty("traps");
+  });
+
+  it("names the identity section in English", () => {
+    render(
+      <LocaleProvider locale="en">
+        <CaseEditorForm onSubmit={vi.fn()} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole("group", { name: "Identity" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save draft" })).toBeInTheDocument();
   });
 
   it("starts blank with one legal reference row and no tag chosen", () => {
@@ -348,6 +374,23 @@ describe("CaseEditorForm unsaved changes", () => {
 });
 
 describe("CaseEditorForm server errors", () => {
+  it.each([
+    [null, "This case ID is already used in another suite."],
+    ["Kode dipakai di Perburuhan", "Kode dipakai di Perburuhan"],
+  ])("updates the duplicate-ID fallback and preserves server text (%s)", async (serverText, expected) => {
+    const rejection = mapSaveError(new ApiError(409, "CASE_CODE_TAKEN", serverText), "id");
+    if (rejection.kind !== "field") throw new Error("Expected a field rejection");
+    const onSubmit = rejectingWith(rejection);
+    const form = <CaseEditorForm defaultValues={filled} onSubmit={onSubmit} />;
+    const view = render(<LocaleProvider locale="id">{form}</LocaleProvider>);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Simpan draf" }));
+    expect(screen.getByLabelText("ID kasus")).toHaveAccessibleDescription(serverText ?? "ID kasus sudah dipakai di suite lain.");
+    view.rerender(<LocaleProvider locale="en">{form}</LocaleProvider>);
+    expect(screen.getByLabelText("Case ID")).toHaveAccessibleDescription(expected);
+    expect(screen.getByLabelText("Case ID")).toHaveValue(filled.case_code);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   // onSubmit resolves with the field error the page mapped from the server
   // (mapSaveError). The form starts valid, so the browser checks pass and
   // only the server's answer decides what is shown.

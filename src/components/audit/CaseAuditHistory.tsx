@@ -4,6 +4,8 @@ import { useState } from "react";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/ui";
 import { useAuditLog } from "@/hooks/useAuditLog";
 import { describeCaseHistoryError } from "@/lib/audit/caseHistoryError";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { both, messages } from "@/lib/i18n/locale";
 import type { AuditEntry } from "@/types/audit";
 import { AuditDetailPanel } from "./AuditDetailPanel";
 import { AuditPager } from "./AuditPager";
@@ -13,7 +15,15 @@ type Props = {
   caseId: string;
 };
 
+const COPY = messages(both({
+  emptyTitle: ["Belum ada riwayat", "No history yet"],
+  emptyDescription: ["Belum ada perubahan tercatat untuk kasus ini.", "No changes are recorded for this case yet."],
+  retention: ["Catatan disimpan 90 hari, lalu dihapus otomatis.", "Records are kept for 90 days, then deleted automatically."],
+}));
+
 export function CaseAuditHistory({ caseId }: Readonly<Props>) {
+  const locale = useLocale();
+  const copy = useText(COPY);
   const [today] = useState(() => new Date());
   const { state, page, setPage, reload } = useAuditLog(today, { case_id: caseId });
   const [selected, setSelected] = useState<AuditEntry | null>(null);
@@ -23,7 +33,7 @@ export function CaseAuditHistory({ caseId }: Readonly<Props>) {
   }
 
   if (state.status === "error") {
-    const { message, canRetry } = describeCaseHistoryError(state.status_code);
+    const { message, canRetry } = describeCaseHistoryError(state.status_code, locale);
     return (
       <ErrorState variant="card" message={message} onRetry={canRetry ? reload : undefined} />
     );
@@ -32,8 +42,8 @@ export function CaseAuditHistory({ caseId }: Readonly<Props>) {
   if (state.entries.length === 0) {
     return (
       <EmptyState
-        title="Belum ada riwayat"
-        description="Belum ada perubahan tercatat untuk kasus ini."
+        title={copy.emptyTitle}
+        description={copy.emptyDescription}
       />
     );
   }
@@ -43,7 +53,7 @@ export function CaseAuditHistory({ caseId }: Readonly<Props>) {
   return (
     <>
       <p className="mb-3 text-xs text-slate-500">
-        Catatan disimpan 90 hari, lalu dihapus otomatis.
+        {copy.retention}
       </p>
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <AuditTable entries={state.entries} onRowClick={setSelected} />

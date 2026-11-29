@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { CaseEditorForm } from "@/components/cases/CaseEditorForm";
@@ -8,17 +7,28 @@ import { CaseStatusBadge } from "@/components/cases/CaseStatusBadge";
 import { Breadcrumb } from "@/components/ui";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useToast } from "@/components/ui/Toast";
-import { useSaveErrorBanner } from "@/hooks/useSaveErrorBanner";
 import { useSuiteName } from "@/hooks/useSuiteName";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { createCase } from "@/lib/cases/caseApi";
 import type { CaseWritePayload } from "@/lib/cases/caseFormMapping";
 import { caseEditPath } from "@/lib/cases/casePaths";
+import { useSaveErrorBanner } from "@/hooks/useSaveErrorBanner";
 import type { FieldSaveError } from "@/lib/cases/saveError";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { decodeRouteParam } from "@/lib/routeParams";
 
+const COPY = messages(both({
+  crumb: ["Suite dan kasus", "Suites and cases"],
+  heading: ["Kasus baru", "New case"],
+  back: ["Kembali ke suite", "Back to the suite"],
+  leave: ["Ada perubahan yang belum disimpan. Tinggalkan halaman ini?", "There are unsaved changes. Leave this page?"],
+  saved: ["Kasus tersimpan sebagai draf", "Case saved as a draft"],
+  hint: ["Indikator kelengkapan muncul setelah draf pertama disimpan.", "The completeness indicator appears after the first draft is saved."],
+}));
+
 export default function NewCasePage() {
-  useLanguage();
+  const copy = useText(COPY);
   const suiteId = decodeRouteParam(useParams<{ id: string }>().id);
   const router = useRouter();
   const { showToast } = useToast();
@@ -29,7 +39,7 @@ export default function NewCasePage() {
   useUnsavedChangesWarning(dirty);
 
   function leaveTo(path: string) {
-    if (dirty && !confirm("Ada perubahan yang belum disimpan. Tinggalkan halaman ini?")) {
+    if (dirty && !confirm(copy.leave)) {
       return;
     }
     router.push(path);
@@ -39,7 +49,7 @@ export default function NewCasePage() {
     saveError.clear();
     try {
       const created = await createCase(suiteId, payload);
-      showToast("Kasus tersimpan sebagai draf");
+      showToast(copy.saved);
       router.push(caseEditPath(created.id));
       return null;
     } catch (error) {
@@ -52,9 +62,9 @@ export default function NewCasePage() {
       <div className="mb-2">
         <Breadcrumb
           items={[
-            { label: "Suite dan kasus", onClick: () => leaveTo("/suites") },
+            { label: copy.crumb, onClick: () => leaveTo("/suites") },
             { label: suiteName, onClick: () => leaveTo(suitePath) },
-            { label: "Kasus baru" },
+            { label: copy.heading },
           ]}
         />
       </div>
@@ -62,7 +72,7 @@ export default function NewCasePage() {
       <button
         type="button"
         onClick={() => leaveTo(suitePath)}
-        aria-label="Kembali ke suite"
+        aria-label={copy.back}
         className="sticky top-20 z-10 float-left mr-2.5 mt-1 inline-flex size-8 cursor-pointer items-center justify-center rounded-control border border-line bg-paper/90 text-ink-soft shadow-xs backdrop-blur-xs transition-colors hover:bg-surface hover:text-ink"
       >
         <svg
@@ -81,13 +91,13 @@ export default function NewCasePage() {
       </button>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <h1 className="font-serif text-4xl leading-10 text-ink">Kasus baru</h1>
+        <h1 className="font-serif text-4xl leading-10 text-ink">{copy.heading}</h1>
         {/* Kasus baru selalu disimpan server sebagai draf. */}
         <CaseStatusBadge status="draft" />
       </div>
 
       <p className="clear-left mt-2 text-sm text-muted">
-        Indikator kelengkapan muncul setelah draf pertama disimpan.
+        {copy.hint}
       </p>
 
       <div className="mt-6 space-y-6">

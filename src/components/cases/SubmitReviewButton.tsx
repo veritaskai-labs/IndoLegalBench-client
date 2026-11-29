@@ -9,6 +9,14 @@ import {
   mapSubmitError,
   submitBlockers,
 } from "@/lib/cases/submitErrors";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+
+const COPY = messages(both({
+  saveFirst: ["Simpan perubahan dulu sebelum mengajukan.", "Save your changes before submitting."],
+  pending: ["Mengajukan…", "Submitting…"],
+  submit: ["Ajukan review", "Submit for review"],
+}));
 
 type Props = {
   caseId: string;
@@ -25,21 +33,27 @@ export function SubmitReviewButton({
   onStale,
   onSubmitted,
 }: Readonly<Props>) {
+  const copy = useText(COPY);
+  const locale = useLocale();
   const [blockers, setBlockers] = useState<MissingSection[]>([]);
   const hintId = useId();
 
   const action = useCallback(() => submitForReview(caseId), [caseId]);
 
-  const toMessage = useCallback(
+  const handleFailure = useCallback(
     (failure: unknown) => {
       setBlockers(submitBlockers(failure));
       if (isStaleSubmit(failure)) onStale?.();
-      return mapSubmitError(failure);
     },
     [onStale],
   );
 
-  const { run, pending, error } = useAsyncAction(action, onSubmitted, toMessage);
+  const { run, pending, error } = useAsyncAction(
+    action,
+    onSubmitted,
+    (failure) => mapSubmitError(failure, locale),
+    handleFailure,
+  );
 
   // Tombolnya tetap bisa difokus meski terhalang, supaya pengguna papan tunjuk
   // dan pembaca layar ikut mendengar alasannya; yang diabaikan kliknya, bukan fokusnya.
@@ -72,7 +86,7 @@ export function SubmitReviewButton({
 
       {dirty && (
         <p id={hintId} className="mb-1 text-right text-xs text-amber-700">
-          Simpan perubahan dulu sebelum mengajukan.
+          {copy.saveFirst}
         </p>
       )}
 
@@ -83,7 +97,7 @@ export function SubmitReviewButton({
         aria-describedby={dirty ? hintId : undefined}
         className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-indigo-600"
       >
-        {pending ? "Mengajukan…" : "Ajukan review"}
+        {pending ? copy.pending : copy.submit}
       </button>
     </div>
   );

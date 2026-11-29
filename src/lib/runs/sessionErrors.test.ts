@@ -102,6 +102,10 @@ describe("errorSummaryText (PBI-12 AC4)", () => {
     expect(errorSummaryText(1)).toBe("1 panggilan gagal karena masalah teknis");
   });
 
+  it("groups the thousands in English", () => {
+    expect(errorSummaryText(1500, "en")).toBe("1,500 calls failed because of a technical problem");
+  });
+
   it("groups the thousands the Indonesian way", () => {
     expect(errorSummaryText(1500)).toBe("1.500 panggilan gagal karena masalah teknis");
   });
@@ -123,5 +127,17 @@ describe("attemptIdOf", () => {
     expect(attemptIdOf(attempt())).toBe(
       "44444444-4444-4444-4444-444444444444"
     );
+  });
+});
+
+describe("English (SCRUM-357)", () => {
+  it("uses English copy for zero and one failed call", () => {
+    expect(errorSummaryText(0, "en")).toBe("No calls failed");
+    expect(errorSummaryText(1, "en")).toBe("1 call failed because of a technical problem");
+  });
+
+  it("names a missing model version in English and leaves a recorded version unchanged", () => {
+    expect(modelVersionText(null, "en")).toBe("Not recorded");
+    expect(modelVersionText("gemini-2.0-flash", "en")).toBe("gemini-2.0-flash");
   });
 });

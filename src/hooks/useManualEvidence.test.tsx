@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { setLanguage } from "@/i18n/languageStore";
 import { saveBlob } from "@/lib/browserDownload";
 import type { ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { EvidenceRead } from "@/types/measurement";
@@ -87,6 +88,19 @@ describe("loading the evidence of an answer (AC7)", () => {
 
     // Assert
     expect(result.current.list).toMatchObject({ status: "error", message: "Terjadi kesalahan pada bukti jawaban. Coba lagi." });
+  });
+
+  it("uses the English evidence fallback when the language mock is English", async () => {
+    setLanguage("en");
+    const gateway = fake([]);
+    gateway.listEvidence.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    const { result } = await setup(gateway);
+
+    expect(result.current.list).toMatchObject({
+      status: "error",
+      message: "Something went wrong with the answer evidence. Try again.",
+    });
   });
 });
 

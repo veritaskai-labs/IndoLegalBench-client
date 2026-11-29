@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { setLanguage } from "@/i18n/languageStore";
 import type { ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerResponse, ManualAttemptSlot } from "@/types/measurement";
 import { useManualAnswerDraft } from "./useManualAnswerDraft";
@@ -76,6 +77,21 @@ describe("initial state", () => {
 });
 
 describe("editing", () => {
+  it("translates visible validation when the locale changes and preserves unsaved input", async () => {
+    const save = vi.fn();
+    const { result, rerender } = setup(slot(), fakeGateway(save));
+    act(() => result.current.setField("answerMd", "Jawaban yang saya tulis"));
+    act(() => result.current.setField("platformRefused", true));
+    await act(async () => result.current.save());
+    expect(result.current.errors.note).toMatch(/Catatan wajib/);
+
+    setLanguage("en");
+    rerender();
+    expect(result.current.errors.note).toBe("A note is required when the platform refused to answer.");
+    expect(result.current.draft.answerMd).toBe("Jawaban yang saya tulis");
+    expect(save).not.toHaveBeenCalled();
+  });
+
   // Positive: a change marks the draft dirty, the unsaved warning depends on it.
   it("is dirty after a change and clean after restoring the text", () => {
     // Arrange
@@ -192,6 +208,17 @@ describe("save on an unfilled slot (AC4, AC6)", () => {
 
     // Assert
     expect(result.current.saveError).toBe("Gagal menyimpan jawaban. Coba lagi.");
+  });
+
+  it("uses the English fallback when the language mock is English", async () => {
+    setLanguage("en");
+    const save = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    const { result } = setup(slot(), fakeGateway(save));
+    act(() => result.current.setField("answerMd", "Jawaban"));
+
+    await act(async () => result.current.save());
+
+    expect(result.current.saveError).toBe("Could not save the answer. Try again.");
   });
 
   // Edge: a second click while the first is in flight is ignored.

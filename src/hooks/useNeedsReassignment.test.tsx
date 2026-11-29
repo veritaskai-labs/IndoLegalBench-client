@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 
 vi.mock("@/lib/reviews/reviewApi", () => ({ listNeedsReassignment: vi.fn() }));
 
@@ -66,6 +67,18 @@ describe("useNeedsReassignment", () => {
     await waitFor(() => expect(result.current.status).toBe("error"));
     expect(result.current).toMatchObject({
       message: "Gagal memuat antrean penugasan ulang. Coba lagi.",
+    });
+  });
+
+  it("keeps the general message in English when the language mock is English", async () => {
+    setLanguage("en");
+    listMock.mockReturnValue(rejectedWith(new Error("offline")));
+
+    const { result } = renderHook(() => useNeedsReassignment());
+
+    await waitFor(() => expect(result.current.status).toBe("error"));
+    expect(result.current).toMatchObject({
+      message: "Could not load the reassignment queue. Try again.",
     });
   });
 

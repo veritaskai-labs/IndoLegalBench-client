@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { renderWithLanguageSwitch } from "@/test/renderWithLanguageSwitch";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { listAuditLogs } from "@/lib/audit/auditApi";
 import { makeAuditEntry, makeAuditPage } from "@/test/auditFixtures";
 import { CaseAuditHistory } from "./CaseAuditHistory";
@@ -41,6 +43,29 @@ describe("CaseAuditHistory", () => {
   });
 
   describe("kasus dengan catatan", () => {
+    it("translates a populated review history and its detail while preserving recorded values", async () => {
+      const entry = makeAuditEntry({
+        actor_role: "contributor", entity_label: "ILB-1", action: "review.comment_replied",
+        entity_type: "review", reason: "Periksa amar putusan", before: null,
+      });
+      list.mockResolvedValue(makeAuditPage([entry]));
+      renderWithLanguageSwitch(<CaseAuditHistory caseId="case-1" />);
+      expect(await screen.findByRole("columnheader", { name: "Waktu" })).toBeVisible();
+      await userEvent.click(screen.getByRole("button", { name: "English" }));
+      expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual([
+        "Time", "Actor", "Action", "Object",
+      ]);
+      expect(screen.getByText("Case ILB-1")).toBeVisible();
+      expect(screen.getByText("Oct 6, 2026, 10:30 WIB")).toBeVisible();
+      await userEvent.setup().click(screen.getByText("Contributor replied to the review discussion"));
+      const detail = within(screen.getByRole("dialog", { name: "Audit record details" }));
+      expect(detail.getByRole("link", { name: "Open comment discussion" })).toBeVisible();
+      expect(detail.getByText("None")).toBeVisible();
+      expect(detail.getByText("Periksa amar putusan")).toBeVisible();
+      expect(detail.getByText(/Judul baru/)).toBeVisible();
+      expect(list).toHaveBeenCalledTimes(1);
+    });
+
     it("lists who did what, with the 90 day retention note", async () => {
       list.mockResolvedValue(
         makeAuditPage([
@@ -175,6 +200,19 @@ describe("CaseAuditHistory", () => {
 
       expect(await screen.findByText("Gagal memuat riwayat kasus.")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Coba lagi" })).toBeInTheDocument();
+    });
+
+    it("shows the load failure in English when that language is active", async () => {
+      list.mockRejectedValue(new ApiError(500, "INTERNAL_ERROR"));
+
+      render(
+        <LocaleProvider locale="en">
+          <CaseAuditHistory caseId="case-1" />
+        </LocaleProvider>,
+      );
+
+      expect(await screen.findByText("Could not load the case history.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
     });
 
     it("loads the history again when the reader retries", async () => {

@@ -123,6 +123,7 @@ describe("alignPreviews", () => {
     expect(preview?.error).toEqual({
       kind: "field",
       path: "legal_refs.0.links.0.pasal",
+      fallbackKey: "invalid",
       message: "Isian tidak valid.",
       detail: "String should match pattern",
     });

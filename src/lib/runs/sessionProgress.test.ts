@@ -198,3 +198,20 @@ describe("casesDoneSummary (SCRUM-266, session list column)", () => {
     expect(casesDoneSummary(0, 0, 0)).toBe("0 dari 0 kasus · 0%");
   });
 });
+
+describe("progress words English", () => {
+  it("says there are no calls yet, and formats grouped counts in English", () => {
+    expect(callCountText(0, 0, "en")).toBe("No calls yet");
+    expect(callCountText(1200, 1500, "en")).toBe("1,200 of 1,500");
+  });
+
+  it("uses the selected language for percentages and absolute timestamps", () => {
+    expect(failedText(3, 60, "5.0", "en")).toBe("3 of 60 (5.0%)");
+    expect(startedAtText("2026-10-03T07:05:00Z", "en")).toBe("Oct 3, 2026, 14:05 WIB");
+  });
+
+  it("estimates the remaining time in English", () => {
+    expect(remainingTimeText(null, "en")).toBe("Cannot estimate yet");
+    expect(remainingTimeText(60, "en")).toBe("about 1 minute");
+  });
+});

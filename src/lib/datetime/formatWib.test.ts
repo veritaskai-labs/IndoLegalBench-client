@@ -336,6 +336,19 @@ describe("formatLastModified (SCRUM-381, kolom Terakhir Kali Diubah)", () => {
     expect(text).toBe(expected);
   });
 
+  it.each([
+    ["2026-11-28T11:59:40Z", "Just now"],
+    ["2026-11-28T11:59:00Z", "1 minute ago"],
+    ["2026-11-28T11:20:00Z", "40 minutes ago"],
+    ["2026-11-28T11:00:00Z", "1 hour ago"],
+    ["2026-11-28T07:00:00Z", "5 hours ago"],
+    ["2026-11-27T16:59:00Z", "Yesterday"],
+    ["2026-11-26T12:01:00Z", "2 days ago"],
+      ["2026-11-20T04:00:00Z", "Nov 20, 2026, 11:00 WIB"],
+  ])("shows the English last-modified label for %s", (iso, expected) => {
+    expect(formatLastModified(iso, "en")).toBe(expected);
+  });
+
   // Positive: from one week on, the date and the WIB time, so a reader can tell two edits on the same day apart.
   it.each([
     ["2026-11-21T12:00:00Z", "21 Nov 2026, 19.00 WIB"],

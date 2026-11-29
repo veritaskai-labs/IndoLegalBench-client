@@ -7,12 +7,15 @@ import { MeasurementSummaryCard } from "./MeasurementSummaryCard";
 import { missingRequirementsText } from "@/lib/ui/disabledReason";
 import { useSuites } from "@/hooks/useSuites";
 import { useToast } from "@/components/ui/Toast";
+import { CHROME } from "@/lib/i18n/chrome";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { both, fill, formatCount, messages } from "@/lib/i18n/locale";
+import { caseFilterLabel, measurementPurposeLabel } from "@/lib/runs/sessionDetail";
 import {
   extractBudgetExceeded,
   getMeasurementSummary,
   measurementErrorMessage,
   startMeasurement,
-  type BudgetExceededInfo,
 } from "@/lib/measurements/measurementApi";
 import type {
   CaseFilter,
@@ -20,10 +23,61 @@ import type {
   StartMeasurementRequest,
   SummaryResponse,
 } from "@/types/measurement";
-import {
-  CASE_FILTER_LABEL,
-  MEASUREMENT_PURPOSE_LABEL,
-} from "@/types/measurement";
+
+const COPY = messages(both({
+  sessionTitle: ["1. Informasi Sesi", "1. Session details"],
+  sessionHelp: ["Nama pengenal sesi dan penanda tujuan pengukuran.", "A name for the session and why the measurement is being run."],
+  label: ["Nama / Label Sesi", "Session name"],
+  labelPlaceholder: ["Contoh: Evaluasi Perdata v1.2", "Example: Civil evaluation v1.2"],
+  labelHelp: ["Maksimal 200 karakter.", "200 characters at most."],
+  purpose: ["Tujuan Sesi", "Session purpose"],
+  purposeHelp: ["Pilih tujuan sesi untuk mengaktifkan tombol mulai.", "Choose a session purpose to enable the start button."],
+  suiteTitle: ["2. Pilih Suite Kasus & Filter", "2. Choose case suites and a filter"],
+  suiteHelp: ["Pilih satu atau beberapa suite, serta tentukan kumpulan kasus yang diikutsertakan.", "Choose one or more suites, and which cases to include."],
+  selectAll: ["Pilih Semua", "Select all"],
+  clear: ["Hapus Pilihan", "Clear selection"],
+  suiteList: ["Daftar Suite Aktif", "Active suites"],
+  suitesLoading: ["Memuat daftar suite…", "Loading suites…"],
+  suitesFailed: ["Gagal memuat suite aktif.", "Could not load the active suites."],
+  suitesEmpty: ["Tidak ada suite aktif yang tersedia.", "No active suite is available."],
+  selectedOne: ["{count} suite dipilih.", "{count} suite selected."],
+  selectedMany: ["{count} suite dipilih.", "{count} suites selected."],
+  filter: ["Filter Kasus", "Case filter"],
+  filterHelp: ["Hanya kasus yang sudah disetujui (Approved) dan bertag sesuai filter yang akan diuji.", "Only approved cases with a tag that matches this filter will be tested."],
+  productTitle: ["3. Pilih Produk AI Otomatis", "3. Choose an automatic AI product"],
+  productHelp: ["Hanya produk AI aktif berjenis Otomatis yang dapat diuji (AC1).", "Only an active AI product of type Automatic can be tested."],
+  productLabel: ["Pilih Produk AI", "Choose an AI product"],
+  repeatTitle: ["4. Pengulangan", "4. Repetitions"],
+  repeatHelp: ["Setiap kasus akan dikirim sebanyak jumlah pengulangan sebagai percakapan baru. LLM judge dipilih saat sesi dinilai.", "Each case is sent once per repetition, as a new conversation. The LLM judge is chosen when the session is graded."],
+  repeatLabel: ["Jumlah Pengulangan (1–5)", "Repetitions (1–5)"],
+  repeatHelpCount: ["Standar 3 kali (rentang 1 sampai 5).", "The usual number is 3 (from 1 to 5)."],
+  repeatNote: ["Catatan:", "Note:"],
+  repeatOnce: ["1x pengulangan disarankan hanya jika model berjalan dalam mode deterministik (temperature 0).", "One repetition is recommended only when the model runs in deterministic mode (temperature 0)."],
+  costTitle: ["5. Ringkasan & Perkiraan Biaya", "5. Summary and cost estimate"],
+  costHelp: ["Tinjau perkiraan biaya sebelum menekan Mulai (AC5).", "Review the estimated cost before starting."],
+  calculating: ["Menghitung…", "Calculating…"],
+  reviewCost: ["Tinjau Ringkasan Biaya", "Review cost summary"],
+  start: ["Mulai Pengukuran", "Start measurement"],
+  confirmTitle: ["Konfirmasi Mulai Pengukuran", "Confirm starting the measurement"],
+  confirmLead: ["Pengukuran", "Measurement"],
+  confirmMiddle: ["akan dijalankan sebanyak", "will run"],
+  confirmCalls: ["{calls} panggilan", "{calls} AI calls"],
+  confirmTail: ["({cases} kasus × {repeat} pengulangan). Sesi akan masuk ke antrean eksekusi sistem.", "({cases} cases × {repeat} repetitions). The session will join the system execution queue."],
+  starting: ["Memulai…", "Starting…"],
+  confirm: ["Ya, Mulai Pengukuran", "Yes, start the measurement"],
+  created: ["Sesi pengukuran berhasil dibuat", "Measurement session created"],
+  summaryFailed: ["Gagal memuat ringkasan pengukuran.", "Could not load the measurement summary."],
+  startFailed: ["Gagal memulai pengukuran.", "Could not start the measurement."],
+  needSuite: ["minimal satu suite", "at least one suite"],
+  needProduct: ["produk AI", "an AI product"],
+  needRepeat: ["jumlah pengulangan 1 sampai 5", "a repetition count from 1 to 5"],
+  needLabel: ["label sesi", "a session label"],
+  needPurpose: ["tujuan sesi", "a session purpose"],
+  startingNow: ["Pengukuran sedang dimulai.", "The measurement is starting."],
+  summaryLoading: ["Ringkasan biaya sedang dihitung.", "The cost summary is being calculated."],
+  overBudget: ["Perkiraan biaya melebihi sisa anggaran produk.", "The estimated cost is over the product's remaining budget."],
+  reviewFirst: ["Tinjau ringkasan biaya dulu untuk mengaktifkan tombol ini.", "Review the cost summary first to enable this button."],
+}));
 
 function openAsModal(dialog: HTMLDialogElement | null) {
   if (!dialog) return;
@@ -34,6 +88,9 @@ function openAsModal(dialog: HTMLDialogElement | null) {
 export function CreateMeasurementForm() {
   const router = useRouter();
   const { showToast } = useToast();
+  const copy = useText(COPY);
+  const chrome = useText(CHROME);
+  const locale = useLocale();
 
   const activeSuites = useSuites("active");
 
@@ -57,23 +114,27 @@ export function CreateMeasurementForm() {
   // Step 5: Summary & Error State
   const [summary, setSummary] = useState<SummaryResponse | null>(null);
   const [isSummaryLoading, setIsSummaryLoading] = useState(false);
-  const [summaryError, setSummaryError] = useState<string | null>(null);
-  const [budgetExceeded, setBudgetExceeded] = useState<BudgetExceededInfo | null>(null);
+  const [summaryFailure, setSummaryFailure] = useState<unknown>(null);
+  const [budgetExceeded, setBudgetExceeded] = useState<ReturnType<typeof extractBudgetExceeded>>(null);
   const summaryRequestIdRef = useRef(0);
 
   // Step 6: Confirmation Dialog & Starting
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
-  const [startError, setStartError] = useState<string | null>(null);
+  const [startFailure, setStartFailure] = useState<unknown>(null);
+  const summaryError =
+    summaryFailure === null ? null : measurementErrorMessage(summaryFailure, copy.summaryFailed);
+  const startError =
+    startFailure === null ? null : measurementErrorMessage(startFailure, copy.startFailed);
 
   // Invalidate summary if relevant inputs change
   function invalidateSummary() {
     summaryRequestIdRef.current += 1;
     setIsSummaryLoading(false);
-    if (summary !== null || budgetExceeded !== null || summaryError !== null) {
+    if (summary !== null || budgetExceeded !== null || summaryFailure !== null) {
       setSummary(null);
       setBudgetExceeded(null);
-      setSummaryError(null);
+      setSummaryFailure(null);
     }
   }
 
@@ -102,7 +163,7 @@ export function CreateMeasurementForm() {
 
     const currentRequestId = ++summaryRequestIdRef.current;
     setIsSummaryLoading(true);
-    setSummaryError(null);
+    setSummaryFailure(null);
     setBudgetExceeded(null);
 
     try {
@@ -121,7 +182,7 @@ export function CreateMeasurementForm() {
         if (budgetInfo) {
           setBudgetExceeded(budgetInfo);
         } else {
-          setSummaryError(measurementErrorMessage(err, "Gagal memuat ringkasan pengukuran."));
+          setSummaryFailure(err);
         }
       }
     } finally {
@@ -143,7 +204,7 @@ export function CreateMeasurementForm() {
       return;
 
     setIsStarting(true);
-    setStartError(null);
+    setStartFailure(null);
 
     try {
       const payload: StartMeasurementRequest = {
@@ -156,7 +217,7 @@ export function CreateMeasurementForm() {
       };
 
       const res = await startMeasurement(payload);
-      showToast("Sesi pengukuran berhasil dibuat");
+      showToast(copy.created);
       setIsConfirmOpen(false);
       router.push(`/runs/${res.session_id}`);
     } catch (err: unknown) {
@@ -165,7 +226,7 @@ export function CreateMeasurementForm() {
         setBudgetExceeded(budgetInfo);
         setIsConfirmOpen(false);
       } else {
-        setStartError(measurementErrorMessage(err, "Gagal memulai pengukuran."));
+        setStartFailure(err);
       }
     } finally {
       setIsStarting(false);
@@ -173,25 +234,28 @@ export function CreateMeasurementForm() {
   }
 
   const choiceRequirements = [
-    ["minimal satu suite", selectedSuiteIds.length > 0],
-    ["produk AI", Boolean(productId)],
-    ["jumlah pengulangan 1 sampai 5", hasValidRepeat],
+    [copy.needSuite, selectedSuiteIds.length > 0],
+    [copy.needProduct, Boolean(productId)],
+    [copy.needRepeat, hasValidRepeat],
   ] as const;
-  const missingChoices = missingRequirementsText(choiceRequirements);
+  const missingChoices = missingRequirementsText(choiceRequirements, locale);
   const canRequestSummary = missingChoices === null;
   const summaryBlockedReason = isSummaryLoading ? null : missingChoices;
   const startBlockedReason =
-    missingRequirementsText([
-      ["label sesi", label.trim().length > 0],
-      ["tujuan sesi", Boolean(purpose)],
-      ...choiceRequirements,
-    ]) ?? startStateReason();
+    missingRequirementsText(
+      [
+        [copy.needLabel, label.trim().length > 0],
+        [copy.needPurpose, Boolean(purpose)],
+        ...choiceRequirements,
+      ],
+      locale,
+    ) ?? startStateReason();
   const canStart = startBlockedReason === null;
   function startStateReason(): string | null {
-    if (isStarting) return "Pengukuran sedang dimulai.";
-    if (isSummaryLoading) return "Ringkasan biaya sedang dihitung.";
-    if (budgetExceeded !== null) return "Perkiraan biaya melebihi sisa anggaran produk.";
-    if (summary === null) return "Tinjau ringkasan biaya dulu untuk mengaktifkan tombol ini.";
+    if (isStarting) return copy.startingNow;
+    if (isSummaryLoading) return copy.summaryLoading;
+    if (budgetExceeded !== null) return copy.overBudget;
+    if (summary === null) return copy.reviewFirst;
     return null;
   }
   const summaryReasonId = useId();
@@ -203,34 +267,34 @@ export function CreateMeasurementForm() {
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
         <header className="border-b border-slate-100 pb-3">
           <h2 className="text-base font-semibold text-slate-900">
-            1. Informasi Sesi
+            {copy.sessionTitle}
           </h2>
           <p className="text-xs text-slate-500">
-            Nama pengenal sesi dan penanda tujuan pengukuran.
+            {copy.sessionHelp}
           </p>
         </header>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor={labelId} className="block text-sm font-medium text-slate-700">
-              Nama / Label Sesi <span className="text-red-500">*</span>
+              {copy.label} <span className="text-red-500">*</span>
             </label>
             <input
               id={labelId}
               type="text"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="Contoh: Evaluasi Perdata v1.2"
+              placeholder={copy.labelPlaceholder}
               maxLength={200}
               required
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
             />
-            <p className="mt-1 text-xs text-slate-500">Maksimal 200 karakter.</p>
+            <p className="mt-1 text-xs text-slate-500">{copy.labelHelp}</p>
           </div>
 
           <div>
             <span className="block text-sm font-medium text-slate-700">
-              Tujuan Sesi <span className="text-red-500">*</span>
+              {copy.purpose} <span className="text-red-500">*</span>
             </span>
             <div className="mt-2 flex flex-wrap gap-3">
               {(["official", "trial"] as const).map((p) => {
@@ -247,14 +311,14 @@ export function CreateMeasurementForm() {
                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
-                    {MEASUREMENT_PURPOSE_LABEL[p]}
+                    {measurementPurposeLabel(p, locale)}
                   </button>
                 );
               })}
             </div>
             {!purpose && (
               <p className="mt-1.5 text-xs text-slate-500">
-                Pilih tujuan sesi untuk mengaktifkan tombol mulai.
+                {copy.purposeHelp}
               </p>
             )}
           </div>
@@ -266,10 +330,10 @@ export function CreateMeasurementForm() {
         <header className="border-b border-slate-100 pb-3 flex items-center justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              2. Pilih Suite Kasus & Filter
+              {copy.suiteTitle}
             </h2>
             <p className="text-xs text-slate-500">
-              Pilih satu atau beberapa suite, serta tentukan kumpulan kasus yang diikutsertakan.
+              {copy.suiteHelp}
             </p>
           </div>
           {activeSuites.status === "ready" && activeSuites.suites.length > 0 && (
@@ -279,7 +343,7 @@ export function CreateMeasurementForm() {
                 onClick={handleSelectAllSuites}
                 className="text-indigo-600 hover:text-indigo-800 font-medium"
               >
-                Pilih Semua
+                {copy.selectAll}
               </button>
               <span className="text-slate-300">|</span>
               <button
@@ -287,7 +351,7 @@ export function CreateMeasurementForm() {
                 onClick={handleClearSuites}
                 className="text-slate-600 hover:text-slate-800 font-medium"
               >
-                Hapus Pilihan
+                {copy.clear}
               </button>
             </div>
           )}
@@ -296,7 +360,7 @@ export function CreateMeasurementForm() {
         <div className="space-y-4">
           <div>
             <span className="block text-sm font-medium text-slate-700 mb-2">
-              Daftar Suite Aktif <span className="text-red-500">*</span>
+              {copy.suiteList} <span className="text-red-500">*</span>
             </span>
 
             {activeSuites.status === "loading" && (
@@ -308,7 +372,7 @@ export function CreateMeasurementForm() {
                   aria-hidden="true"
                   className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600 align-middle"
                 />
-                <span>Memuat daftar suite…</span>
+                <span>{copy.suitesLoading}</span>
               </div>
             )}
 
@@ -317,13 +381,13 @@ export function CreateMeasurementForm() {
                 data-testid="suites-error"
                 className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 flex justify-between items-center"
               >
-                <span>Gagal memuat suite aktif.</span>
+                <span>{copy.suitesFailed}</span>
                 <button
                   type="button"
                   onClick={activeSuites.reload}
                   className="font-medium underline hover:text-red-900"
                 >
-                  Coba lagi
+                  {chrome.retry}
                 </button>
               </div>
             )}
@@ -333,7 +397,7 @@ export function CreateMeasurementForm() {
                 data-testid="suites-empty"
                 className="rounded-md border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500"
               >
-                Tidak ada suite aktif yang tersedia.
+                {copy.suitesEmpty}
               </p>
             )}
 
@@ -364,13 +428,15 @@ export function CreateMeasurementForm() {
               </div>
             )}
             <p className="mt-1.5 text-xs text-slate-500">
-              {selectedSuiteIds.length} suite dipilih.
+              {fill(selectedSuiteIds.length === 1 ? copy.selectedOne : copy.selectedMany, {
+                count: formatCount(selectedSuiteIds.length, locale),
+              })}
             </p>
           </div>
 
           <div>
             <span className="block text-sm font-medium text-slate-700">
-              Filter Kasus <span className="text-red-500">*</span>
+              {copy.filter} <span className="text-red-500">*</span>
             </span>
             <div className="mt-2 flex flex-wrap gap-3">
               {(["both", "dev", "test"] as const).map((cf) => {
@@ -390,13 +456,13 @@ export function CreateMeasurementForm() {
                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
-                    {CASE_FILTER_LABEL[cf]}
+                    {caseFilterLabel(cf, locale)}
                   </button>
                 );
               })}
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              Hanya kasus yang sudah disetujui (Approved) dan bertag sesuai filter yang akan diuji.
+              {copy.filterHelp}
             </p>
           </div>
         </div>
@@ -406,16 +472,16 @@ export function CreateMeasurementForm() {
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
         <header className="border-b border-slate-100 pb-3">
           <h2 className="text-base font-semibold text-slate-900">
-            3. Pilih Produk AI Otomatis
+            {copy.productTitle}
           </h2>
           <p className="text-xs text-slate-500">
-            Hanya produk AI aktif berjenis Otomatis yang dapat diuji (AC1).
+            {copy.productHelp}
           </p>
         </header>
 
         <div>
           <ProductSelect
-            label="Pilih Produk AI"
+            label={copy.productLabel}
             purpose="automatic_run"
             value={productId}
             onChange={(id) => {
@@ -430,18 +496,17 @@ export function CreateMeasurementForm() {
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
         <header className="border-b border-slate-100 pb-3">
           <h2 className="text-base font-semibold text-slate-900">
-            4. Pengulangan
+            {copy.repeatTitle}
           </h2>
           <p className="text-xs text-slate-500">
-            Setiap kasus akan dikirim sebanyak jumlah pengulangan sebagai percakapan baru. LLM judge
-            dipilih saat sesi dinilai.
+            {copy.repeatHelp}
           </p>
         </header>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="repeat-count-input" className="block text-sm font-medium text-slate-700">
-              Jumlah Pengulangan (1–5) <span className="text-red-500">*</span>
+              {copy.repeatLabel} <span className="text-red-500">*</span>
             </label>
             <input
               id="repeat-count-input"
@@ -477,15 +542,14 @@ export function CreateMeasurementForm() {
               required
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
             />
-            <p className="mt-1 text-xs text-slate-500">Standar 3 kali (rentang 1 sampai 5).</p>
+            <p className="mt-1 text-xs text-slate-500">{copy.repeatHelpCount}</p>
 
             {hasValidRepeat && repeatCount === 1 && (
               <div
                 data-testid="repeat-single-warning"
                 className="mt-2 rounded-md border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800"
               >
-                <strong>Catatan:</strong> 1x pengulangan disarankan hanya jika model berjalan
-                dalam mode deterministik (temperature 0).
+                <strong>{copy.repeatNote}</strong> {copy.repeatOnce}
               </div>
             )}
           </div>
@@ -497,10 +561,10 @@ export function CreateMeasurementForm() {
         <header className="border-b border-slate-100 pb-3 flex items-center justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              5. Ringkasan & Perkiraan Biaya
+              {copy.costTitle}
             </h2>
             <p className="text-xs text-slate-500">
-              Tinjau perkiraan biaya sebelum menekan Mulai (AC5).
+              {copy.costHelp}
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
@@ -511,7 +575,7 @@ export function CreateMeasurementForm() {
               aria-describedby={summaryBlockedReason ? summaryReasonId : undefined}
               className="rounded-md border border-indigo-600 bg-white px-4 py-2 text-sm font-semibold text-indigo-600 shadow-xs hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSummaryLoading ? "Menghitung…" : "Tinjau Ringkasan Biaya"}
+              {isSummaryLoading ? copy.calculating : copy.reviewCost}
             </button>
             {summaryBlockedReason && (
               <p id={summaryReasonId} className="text-right text-xs text-ink-soft">
@@ -536,7 +600,7 @@ export function CreateMeasurementForm() {
           onClick={() => router.push("/runs")}
           className="rounded-md border border-slate-300 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50"
         >
-          Batal
+          {chrome.cancel}
         </button>
 
         <div className="flex min-w-0 flex-1 flex-wrap-reverse items-center justify-end gap-x-3 gap-y-2">
@@ -552,7 +616,7 @@ export function CreateMeasurementForm() {
             aria-describedby={startBlockedReason ? startReasonId : undefined}
             className="shrink-0 rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Mulai Pengukuran
+            {copy.start}
           </button>
         </div>
       </div>
@@ -572,15 +636,18 @@ export function CreateMeasurementForm() {
           className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg backdrop:bg-slate-900/40 space-y-4"
         >
           <h3 id="confirm-modal-title" className="text-lg font-semibold text-slate-900">
-            Konfirmasi Mulai Pengukuran
+            {copy.confirmTitle}
           </h3>
 
           {summary && (
             <p className="text-sm text-slate-600">
-              Pengukuran <strong className="text-slate-900">&quot;{label.trim()}&quot;</strong> akan
-              dijalankan sebanyak{" "}
-              <strong>{summary.total_calls} panggilan</strong> ({summary.case_count} kasus × {repeatCount} pengulangan). Sesi akan
-              masuk ke antrean eksekusi sistem.
+              {copy.confirmLead} <strong className="text-slate-900">&quot;{label.trim()}&quot;</strong>{" "}
+              {copy.confirmMiddle}{" "}
+              <strong>{fill(copy.confirmCalls, { calls: formatCount(summary.total_calls, locale) })}</strong>{" "}
+              {fill(copy.confirmTail, {
+                cases: formatCount(summary.case_count, locale),
+                repeat: formatCount(Number(repeatCount), locale),
+              })}
             </p>
           )}
 
@@ -600,7 +667,7 @@ export function CreateMeasurementForm() {
               disabled={isStarting}
               className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
-              Batal
+              {chrome.cancel}
             </button>
             <button
               type="button"
@@ -608,7 +675,7 @@ export function CreateMeasurementForm() {
               disabled={isStarting}
               className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
-              {isStarting ? "Memulai…" : "Ya, Mulai Pengukuran"}
+              {isStarting ? copy.starting : copy.confirm}
             </button>
           </div>
         </dialog>

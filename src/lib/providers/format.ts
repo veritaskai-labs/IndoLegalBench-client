@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/language";
 import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text } from "@/lib/i18n/locale";
 import type { MeasurementType, ProviderType } from "@/types/provider";
 
 export const PROVIDER_TYPE_LABEL: Record<ProviderType, string> = {
@@ -8,10 +9,20 @@ export const PROVIDER_TYPE_LABEL: Record<ProviderType, string> = {
   anthropic_messages: "Anthropic Messages",
 };
 
+const MEASUREMENT_TYPE_COPY = messages(both({
+  automatic: ["Otomatis", "Automatic"],
+  manual: ["Manual", "Manual"],
+}));
+
+/** Label Indonesia. Pencarian dan uji kontrak membaca rekaman ini. */
 export const MEASUREMENT_TYPE_LABEL: Record<MeasurementType, string> = {
-  automatic: "Otomatis",
-  manual: "Manual",
+  automatic: MEASUREMENT_TYPE_COPY.id.automatic,
+  manual: MEASUREMENT_TYPE_COPY.id.manual,
 };
+
+export function measurementTypeLabel(type: MeasurementType, locale: Language = getLanguage()): string {
+  return text(MEASUREMENT_TYPE_COPY, locale)[type];
+}
 
 /** Kode lokal Intl per bahasa. Rupiah tetap IDR; hanya cara menulisnya yang ikut bahasa (PBI-26 AC5). */
 const INTL_LOCALE: Readonly<Record<Language, string>> = { id: "id-ID", en: "en-US" };

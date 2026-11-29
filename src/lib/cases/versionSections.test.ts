@@ -38,6 +38,10 @@ describe("sectionLabel", () => {
     // Assert
     expect(label).toBe("toString");
   });
+
+  it("names a section in English", () => {
+    expect(sectionLabel("legal_refs", "en")).toBe("Legal references");
+  });
 });
 
 describe("describeChanged", () => {
@@ -164,6 +168,17 @@ describe("sectionLines", () => {
     ]);
   });
 
+  it("keeps Tahun in a legacy citation in both languages", () => {
+    const version = sections({
+      legal_refs: [
+        { regulation_type: "UU", regulation_number: "13", year: 2003, pasal: "151" },
+      ],
+    });
+
+    expect(sectionLines("legal_refs", version, "id")).toEqual(["UU No. 13 Tahun 2003, Pasal 151"]);
+    expect(sectionLines("legal_refs", version, "en")).toEqual(["UU No. 13 Tahun 2003, Pasal 151"]);
+  });
+
   it("writes the answer criteria with only the parts that are filled", () => {
     // Arrange
     const version = sections({
@@ -179,6 +194,21 @@ describe("sectionLines", () => {
 
     // Assert
     expect(lines).toEqual(["Wajib ada: Pasal 151; pemberitahuan tertulis", "Kesimpulan: Wajib."]);
+  });
+
+  it("translates the criteria labels and leaves the typed phrases in English", () => {
+    const version = sections({
+      answer_criteria: {
+        must_contain: ["Pasal 151", "pemberitahuan tertulis"],
+        must_not_contain: [],
+        expected_conclusion: "Wajib.",
+      },
+    });
+
+    expect(sectionLines("answer_criteria", version, "en")).toEqual([
+      "Must include: Pasal 151; pemberitahuan tertulis",
+      "Conclusion: Wajib.",
+    ]);
   });
 
   // Edge: nothing filled in.

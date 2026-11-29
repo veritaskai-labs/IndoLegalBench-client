@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { deleteProduct } from "@/lib/providers/providerApi";
 import type { AiProduct } from "@/types/provider";
 import { DeleteProductDialog } from "./DeleteProductDialog";
@@ -71,6 +72,21 @@ describe("DeleteProductDialog (SCRUM-134 #2)", () => {
     );
   });
 
+  it("locks dismissal and accepts only one delete while confirmation is pending", () => {
+    const onClose = vi.fn();
+    remove.mockReturnValue(new Promise(() => undefined));
+    render(<DeleteProductDialog product={product} onClose={onClose} onDone={vi.fn()} />);
+    const confirm = screen.getByRole("button", { name: "Hapus produk" });
+    act(() => {
+      fireEvent.click(confirm);
+      fireEvent.click(confirm);
+    });
+    expect(screen.getByRole("button", { name: "Batal" })).toBeDisabled();
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(remove).toHaveBeenCalledExactlyOnceWith(product.id);
+  });
+
   it("locks the confirm button while the request runs, so it is not sent twice", async () => {
     const user = userEvent.setup();
     remove.mockReturnValue(new Promise(() => undefined));
@@ -103,5 +119,15 @@ describe("DeleteProductDialog (SCRUM-134 #2)", () => {
     const dialog = screen.getByRole("dialog", { name: "Hapus produk AI" });
     expect(dialog).toHaveTextContent(`Hapus ${name}?`);
     expect(dialog.querySelector("img")).toBeNull();
+  });
+
+  it("asks in English and keeps the product name", () => {
+    render(
+      <LocaleProvider locale="en">
+        <DeleteProductDialog product={product} onClose={vi.fn()} onDone={vi.fn()} />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole("heading", { name: "Delete DeepSeek?" })).toBeInTheDocument();
   });
 });

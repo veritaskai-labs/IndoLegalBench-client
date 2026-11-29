@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { setLanguage } from "@/i18n/languageStore";
 import { listAwaitingRevision } from "@/lib/reviews/reviewApi";
 import { makeAwaiting, OTHER_ASSIGNMENT_ID } from "@/test/reviewFixtures";
 import { useAwaitingRevisionReviews } from "./useAwaitingRevisionReviews";
@@ -73,6 +74,18 @@ describe("useAwaitingRevisionReviews", () => {
     expect(result.current).toMatchObject({
       status: "error",
       message: "Gagal memuat kasus yang menunggu revisi. Coba lagi.",
+    });
+  });
+
+  it("maps a failure in English when the language mock is English", async () => {
+    setLanguage("en");
+    listMock.mockRejectedValue(new ApiError(500, "INTERNAL"));
+
+    const { result } = renderHook(() => useAwaitingRevisionReviews(true));
+    await waitFor(() => expect(result.current.status).toBe("error"));
+
+    expect(result.current).toMatchObject({
+      message: "Could not load cases awaiting revision. Try again.",
     });
   });
 

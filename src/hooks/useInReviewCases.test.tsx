@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 
 vi.mock("@/lib/reviews/inReviewApi", () => ({ listInReviewCases: vi.fn() }));
 
@@ -57,6 +58,18 @@ describe("useInReviewCases", () => {
     await waitFor(() => expect(result.current.status).toBe("error"));
     expect(result.current).toMatchObject({
       message: "Hanya Admin yang boleh membuka pemantauan review.",
+    });
+  });
+
+  it("says the page is admin only in English when the language mock is English", async () => {
+    setLanguage("en");
+    listMock.mockReturnValue(rejectedWith(new ApiError(403, "FORBIDDEN")));
+
+    const { result } = renderHook(() => useInReviewCases());
+
+    await waitFor(() => expect(result.current.status).toBe("error"));
+    expect(result.current).toMatchObject({
+      message: "Only an Admin can open review monitoring.",
     });
   });
 

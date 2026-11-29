@@ -1,7 +1,35 @@
+"use client";
+
 import type { SummaryResponse } from "@/types/measurement";
-import { CASE_FILTER_LABEL } from "@/types/measurement";
 import { formatRupiah } from "@/lib/providers/format";
 import type { BudgetExceededInfo } from "@/lib/measurements/measurementApi";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { both, fill, formatCount, messages, type Locale } from "@/lib/i18n/locale";
+import { caseFilterLabel } from "@/lib/runs/sessionDetail";
+
+function filterName(filter: string, locale: Locale): string {
+  if (filter === "both" || filter === "dev" || filter === "test") return caseFilterLabel(filter, locale);
+  return filter;
+}
+
+const COPY = messages(both({
+  loading: ["Menghitung perkiraan biaya dan memeriksa kelayakan kasus…", "Calculating the estimated cost and checking which cases qualify…"],
+  overBudgetTitle: ["Anggaran Produk Tidak Mencukupi", "The product budget is not enough"],
+  overBudgetNamed: ["Perkiraan biaya melebihi sisa anggaran produk {name}.", "The estimated cost is over the remaining budget for {name}."],
+  budgetLeft: ["Sisa Anggaran Produk:", "Product budget left:"],
+  estimated: ["Perkiraan Biaya Pengukuran:", "Estimated measurement cost:"],
+  cannotRun: ["Pengukuran tidak dapat dijalankan. Kurangi pengulangan atau pilih produk lain.", "The measurement cannot run. Lower the repetitions or choose another product."],
+  empty: ["Pilih suite dan produk AI, lalu tinjau ringkasan untuk melihat perkiraan biaya.", "Choose suites and an AI product, then review the summary to see the estimated cost."],
+  title: ["Ringkasan Pengukuran & Perkiraan Biaya", "Measurement summary and cost estimate"],
+  eligible: ["Kasus Layak", "Eligible cases"],
+  cases: ["kasus", "cases"],
+  perCase: ["Pengulangan per Kasus", "Repetitions per case"],
+  calls: ["Total Panggilan AI", "Total AI calls"],
+  callUnit: ["panggilan", "calls"],
+  filter: ["Filter Kasus", "Case filter"],
+  cost: ["Perkiraan Biaya (+margin 20%)", "Estimated cost (+20% margin)"],
+  remaining: ["Sisa Anggaran Produk", "Product budget left"],
+}));
 
 interface Props {
   summary: SummaryResponse | null;
@@ -16,6 +44,8 @@ export function MeasurementSummaryCard({
   errorMessage,
   isLoading = false,
 }: Readonly<Props>) {
+  const copy = useText(COPY);
+  const locale = useLocale();
   if (isLoading) {
     return (
       <div
@@ -26,7 +56,7 @@ export function MeasurementSummaryCard({
           aria-hidden="true"
           className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600 align-middle"
         />
-        <span>Menghitung perkiraan biaya dan memeriksa kelayakan kasus…</span>
+        <span>{copy.loading}</span>
       </div>
     );
   }
@@ -53,17 +83,17 @@ export function MeasurementSummaryCard({
               d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
             />
           </svg>
-          <span>Anggaran Produk Tidak Mencukupi</span>
+          <span>{copy.overBudgetTitle}</span>
         </div>
         <p>
           {budgetExceeded.productName
-            ? `Perkiraan biaya melebihi sisa anggaran produk ${budgetExceeded.productName}.`
+            ? fill(copy.overBudgetNamed, { name: budgetExceeded.productName })
             : budgetExceeded.message}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
           {budgetExceeded.remainingBudgetIdr && (
             <div>
-              <span className="text-red-700">Sisa Anggaran Produk:</span>{" "}
+              <span className="text-red-700">{copy.budgetLeft}</span>{" "}
               <strong className="font-semibold text-red-950">
                 {formatRupiah(budgetExceeded.remainingBudgetIdr)}
               </strong>
@@ -71,7 +101,7 @@ export function MeasurementSummaryCard({
           )}
           {budgetExceeded.estimatedCostIdr && (
             <div>
-              <span className="text-red-700">Perkiraan Biaya Pengukuran:</span>{" "}
+              <span className="text-red-700">{copy.estimated}</span>{" "}
               <strong className="font-semibold text-red-950">
                 {formatRupiah(budgetExceeded.estimatedCostIdr)}
               </strong>
@@ -79,7 +109,7 @@ export function MeasurementSummaryCard({
           )}
         </div>
         <p className="text-xs text-red-700 pt-1">
-          Pengukuran tidak dapat dijalankan. Kurangi pengulangan atau pilih produk lain.
+          {copy.cannotRun}
         </p>
       </div>
     );
@@ -103,7 +133,7 @@ export function MeasurementSummaryCard({
         data-testid="summary-empty"
         className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500"
       >
-        Pilih suite dan produk AI, lalu tinjau ringkasan untuk melihat perkiraan biaya.
+        {copy.empty}
       </div>
     );
   }
@@ -114,49 +144,49 @@ export function MeasurementSummaryCard({
       className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3"
     >
       <h3 className="text-sm font-semibold text-slate-900">
-        Ringkasan Pengukuran & Perkiraan Biaya
+        {copy.title}
       </h3>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 text-sm">
         <div className="rounded border border-slate-200 bg-white p-2.5">
-          <p className="text-xs text-slate-500">Kasus Layak</p>
+          <p className="text-xs text-slate-500">{copy.eligible}</p>
           <p className="text-base font-semibold text-slate-900">
-            {summary.case_count}{" "}
-            <span className="text-xs font-normal text-slate-600">kasus</span>
+            {formatCount(summary.case_count, locale)}{" "}
+            <span className="text-xs font-normal text-slate-600">{copy.cases}</span>
           </p>
         </div>
 
         <div className="rounded border border-slate-200 bg-white p-2.5">
-          <p className="text-xs text-slate-500">Pengulangan per Kasus</p>
+          <p className="text-xs text-slate-500">{copy.perCase}</p>
           <p className="text-base font-semibold text-slate-900">
             {summary.repeat_count}x
           </p>
         </div>
 
         <div className="rounded border border-slate-200 bg-white p-2.5">
-          <p className="text-xs text-slate-500">Total Panggilan AI</p>
+          <p className="text-xs text-slate-500">{copy.calls}</p>
           <p className="text-base font-semibold text-indigo-700">
-            {summary.total_calls}{" "}
-            <span className="text-xs font-normal text-slate-600">panggilan</span>
+            {formatCount(summary.total_calls, locale)}{" "}
+            <span className="text-xs font-normal text-slate-600">{copy.callUnit}</span>
           </p>
         </div>
 
         <div className="rounded border border-slate-200 bg-white p-2.5">
-          <p className="text-xs text-slate-500">Filter Kasus</p>
+          <p className="text-xs text-slate-500">{copy.filter}</p>
           <p className="text-sm font-medium text-slate-900">
-            {CASE_FILTER_LABEL[summary.case_filter] ?? summary.case_filter}
+            {filterName(summary.case_filter, locale)}
           </p>
         </div>
 
         <div className="rounded border border-slate-200 bg-white p-2.5">
-          <p className="text-xs text-slate-500">Perkiraan Biaya (+margin 20%)</p>
+          <p className="text-xs text-slate-500">{copy.cost}</p>
           <p className="text-sm font-semibold text-emerald-700">
             {formatRupiah(summary.estimated_cost_idr)}
           </p>
         </div>
 
         <div className="rounded border border-slate-200 bg-white p-2.5">
-          <p className="text-xs text-slate-500">Sisa Anggaran Produk</p>
+          <p className="text-xs text-slate-500">{copy.remaining}</p>
           <p className="text-sm font-medium text-slate-800">
             {formatRupiah(summary.remaining_budget_idr)}
           </p>

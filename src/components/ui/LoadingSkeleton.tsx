@@ -1,3 +1,12 @@
+"use client";
+
+import { useText } from "@/lib/i18n/LocaleProvider";
+import { both, messages } from "@/lib/i18n/locale";
+
+const COPY = messages(both({
+  table: ["Memuat data tabel…", "Loading table data…"],
+}));
+
 export interface LoadingSkeletonProps {
   variant?: "table" | "cards" | "lines";
   cardType?: "case" | "metric" | "provider" | "generic";
@@ -13,6 +22,7 @@ export function LoadingSkeleton({
   columns = 5,
   className = "",
 }: Readonly<LoadingSkeletonProps>) {
+  const copy = useText(COPY);
 
   // Table Skeleton
   if (variant === "table") {
@@ -34,7 +44,7 @@ export function LoadingSkeleton({
                 />
                 {colIndex === 0 && (
                   <span role="status" className="sr-only">
-                    Memuat data tabel…
+                    {copy.table}
                   </span>
                 )}
               </td>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useCallback, useState } from "react";
 import { mapSaveError, type FieldSaveError } from "@/lib/cases/saveError";
 
@@ -8,16 +9,17 @@ import { mapSaveError, type FieldSaveError } from "@/lib/cases/saveError";
  * error milik field dikembalikan ke form, sisanya menjadi banner.
  */
 export function useSaveErrorBanner() {
-  const [message, setMessage] = useState<string | null>(null);
+  const locale = useLocale();
+  const [failure, setFailure] = useState<{ cause: unknown } | null>(null);
 
-  const clear = useCallback(() => setMessage(null), []);
+  const clear = useCallback(() => setFailure(null), []);
 
   const handle = useCallback((error: unknown): FieldSaveError | null => {
-    const mapped = mapSaveError(error);
+    const mapped = mapSaveError(error, locale);
     if (mapped.kind === "field") return mapped;
-    setMessage(mapped.message);
+    setFailure({ cause: error });
     return null;
-  }, []);
+  }, [locale]);
 
-  return { message, clear, handle };
+  return { message: failure && mapSaveError(failure.cause, locale).message, clear, handle };
 }

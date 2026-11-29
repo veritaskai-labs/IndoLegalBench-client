@@ -1,4 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import type { IconName } from "@/lib/icons";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { Role } from "@/types";
 
 export type NavItem = { label: string; href: string; icon: IconName; roles: Role[] };
@@ -51,11 +53,35 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export function navForRole(role: Role): NavGroup[] {
-  return NAV_GROUPS.map((group) => ({
-    ...group,
-    items: group.items.filter((item) => item.roles.includes(role)),
-  })).filter((group) => group.items.length > 0);
+/** Menus for the four modules in SCRUM-357. Other items stay Indonesian until SCRUM-358. */
+const MENU_LABEL = messages(both({
+  "/suites": ["Suite dan kasus", "Suites and cases"],
+  "/reviews": ["Antrean tinjauan", "Review queue"],
+  "/admin/reviews": ["Review kasus", "Case review"],
+  "/admin/providers": ["Produk AI", "AI products"],
+  "/runs": ["Pengukuran otomatis", "Automatic measurement"],
+  "/manual-runs": ["Pengukuran manual", "Manual measurement"],
+  measurement: ["Pengukuran", "Measurement"],
+}));
+
+function localize(groups: readonly NavGroup[], locale: Locale): NavGroup[] {
+  const label = text(MENU_LABEL, locale);
+  return groups.map((group) => ({
+    heading: group.heading === "Pengukuran" ? label.measurement : group.heading,
+    items: group.items.map((item) => {
+      const translated = label[item.href as keyof typeof label];
+      return translated === undefined ? item : { ...item, label: translated };
+    }),
+  }));
+}
+
+export function navForRole(role: Role, locale: Locale = getLanguage()): NavGroup[] {
+  return localize(NAV_GROUPS, locale)
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.roles.includes(role)),
+    }))
+    .filter((group) => group.items.length > 0);
 }
 
 const isAtOrBelow = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,11 +22,60 @@ import {
   type CaseDirectorySort,
 } from "@/lib/cases/caseDirectory";
 import { caseEditPath } from "@/lib/cases/casePaths";
-import { CASE_STATUS_LABEL } from "@/lib/cases/caseStatus";
+import { caseStatusLabel } from "@/lib/cases/caseStatus";
 import { canCreateCase } from "@/lib/cases/permissions";
 import { formatLastModified, formatWib } from "@/lib/datetime/formatWib";
+import { both, fill, messages, type Locale } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { SortState } from "@/lib/ui/tableModel";
 import type { CaseStatus } from "@/types/case";
+
+const STATUSES: readonly CaseStatus[] = ["draft", "in_review", "needs_revision", "approved"];
+
+const COPY = messages(both({
+  forbidden: ["Anda tidak memiliki izin untuk melihat daftar kasus ini.", "You do not have permission to view this case list."],
+  back: ["Kembali", "Back"],
+  heading: ["Suite dan kasus", "Suites and cases"],
+  intro: ["Cari, pratinjau, dan duplikasi kasus uji hukum dari seluruh suite.", "Search, preview, and duplicate legal test cases from every suite."],
+  searchLabel: ["Cari kasus", "Search cases"],
+  searchPlaceholder: ["Cari ID atau judul kasus", "Search by case ID or title"],
+  statusFilter: ["Filter Status:", "Status filter:"],
+  statusGroup: ["Filter status kasus", "Filter cases by status"],
+  all: ["Semua", "All"],
+  suiteLabel: ["Pilih suite", "Choose a suite"],
+  allSuites: ["Semua suite", "All suites"],
+  suiteMissing: ["Suite tidak tersedia", "Suite unavailable"],
+  archivedSuffix: [" (Arsip)", " (Archived)"],
+  archivedMark: ["Arsip", "Archived"],
+  reset: ["Reset filter", "Reset filters"],
+  suitesFailed: ["Gagal memuat daftar suite.", "Could not load the suite list."],
+  casesFailed: ["Gagal memuat daftar kasus.", "Could not load the case list."],
+  loading: ["Memuat kasus…", "Loading cases…"],
+  countOne: ["{total} kasus", "{total} case"],
+  countMany: ["{total} kasus", "{total} cases"],
+  noMatch: ["Tidak ada kasus yang sesuai", "No matching cases"],
+  noMatchHint: ["Ubah kata kunci atau filter untuk melihat hasil lain.", "Change the keyword or filters to see other results."],
+  empty: ["Belum ada kasus", "No cases yet"],
+  emptyHint: ["Kasus yang ditambahkan ke suite akan muncul di sini.", "Cases added to a suite will appear here."],
+  caption: ["Daftar kasus", "Case list"],
+  caseId: ["ID Kasus", "Case ID"],
+  questionTitle: ["Judul Pertanyaan", "Question title"],
+  untitled: ["Kasus tanpa judul", "Untitled case"],
+  suite: ["Suite", "Suite"],
+  tag: ["Tag", "Tag"],
+  status: ["Status", "Status"],
+  updated: ["Terakhir Kali Diubah", "Last modified"],
+  actions: ["Aksi", "Actions"],
+  previewLabel: ["Pratinjau {code}", "Preview {code}"],
+  preview: ["Pratinjau", "Preview"],
+  openEditor: ["Buka editor", "Open editor"],
+  openEditorLabel: ["Buka editor {code}", "Open editor for {code}"],
+  openEditorTitle: ["Buka editor kasus {code}", "Open editor for case {code}"],
+  duplicateLabel: ["Duplikat {code}", "Duplicate {code}"],
+  duplicate: ["Duplikat", "Duplicate"],
+}));
+
+type CaseCopy = (typeof COPY)["id"];
 
 /** The page always asks with a sort, so unlike the API query it is never left out here. */
 type CaseListRequest = CaseDirectoryQuery & { sort: CaseDirectorySort };
@@ -35,15 +83,15 @@ type CaseListRequest = CaseDirectoryQuery & { sort: CaseDirectorySort };
 const FIRST_PAGE: CaseListRequest = { q: "", status: "", suiteId: "", page: 1, sort: DEFAULT_CASE_SORT };
 
 export default function CasesPage() {
-  useLanguage();
   const auth = useAuth();
+  const copy = useText(COPY);
   if (auth.status !== "authenticated") return <LoadingState />;
   if (!canCreateCase(auth.user.role)) {
     return (
       <div className="space-y-4">
-        <ErrorState message="Anda tidak memiliki izin untuk melihat daftar kasus ini." />
+        <ErrorState message={copy.forbidden} />
         <Link href={auth.user.role === "developer_ai" ? "/suites" : "/reports"} className="text-sm font-medium text-indigo-700">
-          Kembali
+          {copy.back}
         </Link>
       </div>
     );
@@ -52,6 +100,8 @@ export default function CasesPage() {
 }
 
 function CaseDirectory() {
+  const labels = useText(COPY);
+  const locale = useLocale();
   const router = useRouter();
   const active = useSuites("active");
   const archived = useSuites("archived");
@@ -87,17 +137,15 @@ function CaseDirectory() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-4xl leading-10 text-ink">Suite dan kasus</h1>
-        <p className="mt-2 text-sm text-muted">
-          Cari, pratinjau, dan duplikasi kasus uji hukum dari seluruh suite.
-        </p>
+        <h1 className="font-serif text-4xl leading-10 text-ink">{labels.heading}</h1>
+        <p className="mt-2 text-sm text-muted">{labels.intro}</p>
       </header>
 
       <SuiteCaseNav current="/cases" />
 
       <div className="space-y-3">
         <label className="relative block w-full sm:max-w-sm">
-          <span className="sr-only">Cari kasus</span>
+          <span className="sr-only">{labels.searchLabel}</span>
           <Icon
             name="cari"
             className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
@@ -108,7 +156,7 @@ function CaseDirectory() {
             maxLength={200}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cari ID atau judul kasus"
+            placeholder={labels.searchPlaceholder}
             className="pl-9"
           />
         </label>
@@ -116,10 +164,10 @@ function CaseDirectory() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-ink-soft">Filter Status:</span>
+              <span className="text-xs font-medium text-ink-soft">{labels.statusFilter}</span>
               <fieldset
                 className="m-0 flex min-w-0 flex-wrap items-center gap-1.5 border-0 p-0"
-                aria-label="Filter status kasus"
+                aria-label={labels.statusGroup}
               >
                 <button
                   type="button"
@@ -131,9 +179,10 @@ function CaseDirectory() {
                       : "border-line bg-paper text-ink-soft hover:bg-surface"
                   }`}
                 >
-                  Semua
+                  {labels.all}
                 </button>
-                {Object.entries(CASE_STATUS_LABEL).map(([value, label]) => {
+                {STATUSES.map((value) => {
+                  const label = caseStatusLabel(value, locale);
                   const selected = request.status === value;
                   return (
                     <button
@@ -143,7 +192,7 @@ function CaseDirectory() {
                       onClick={() =>
                         setRequest((current) => ({
                           ...current,
-                          status: value as CaseStatus,
+                          status: value,
                           page: 1,
                         }))
                       }
@@ -162,7 +211,7 @@ function CaseDirectory() {
 
             <div className="flex items-center gap-2">
               <label htmlFor="case-directory-suite" className="text-xs font-medium text-ink-soft">
-                Pilih suite
+                {labels.suiteLabel}
               </label>
               <div className="relative">
                 <select
@@ -175,14 +224,14 @@ function CaseDirectory() {
                   disabled={!suitesReady}
                   className="h-8 min-w-0 appearance-none rounded-control border border-line bg-paper pl-3 pr-9 text-xs text-ink disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-ink"
                 >
-                  <option value="">Semua suite</option>
+                  <option value="">{labels.allSuites}</option>
                   {request.suiteId && !suites.some(({ id }) => id === request.suiteId) && (
-                    <option value={request.suiteId}>Suite tidak tersedia</option>
+                    <option value={request.suiteId}>{labels.suiteMissing}</option>
                   )}
                   {suites.map((suite) => (
                     <option key={suite.id} value={suite.id}>
                       {suite.name}
-                      {suite.status === "archived" ? " (Arsip)" : ""}
+                      {suite.status === "archived" ? labels.archivedSuffix : ""}
                     </option>
                   ))}
                 </select>
@@ -214,11 +263,11 @@ function CaseDirectory() {
             }}
             disabled={!canReset}
           >
-            Reset filter
+            {labels.reset}
           </Button>
         </div>
       </div>
-      {suitesFailed && <ErrorState message="Gagal memuat daftar suite." onRetry={refreshSuites} />}
+      {suitesFailed && <ErrorState message={labels.suitesFailed} onRetry={refreshSuites} />}
       <CaseResults
         request={request}
         revision={listRevision}
@@ -253,88 +302,90 @@ function CaseDirectory() {
 }
 
 function buildCaseColumns(
+  labels: CaseCopy,
+  locale: Locale,
   onPreview: (row: CaseDirectoryRow) => void,
   onDuplicate: (row: CaseDirectoryRow) => void,
 ): Column<CaseDirectoryRow>[] {
   return [
     {
       key: "case_code",
-      header: "ID Kasus",
+      header: labels.caseId,
       sortable: true,
       cell: (row) => <span className="font-mono text-xs font-semibold text-ink">{row.case_code}</span>,
     },
     {
       key: "title",
-      header: "Judul Pertanyaan",
+      header: labels.questionTitle,
       sortable: true,
       cell: (row) => (
         <span className="font-medium text-ink">
-          {row.title || "Kasus tanpa judul"}
+          {row.title || labels.untitled}
         </span>
       ),
     },
     {
       key: "suite_name",
-      header: "Suite",
+      header: labels.suite,
       sortable: true,
       cell: (row) => (
         <span className="text-ink-soft">
           {row.suite_name}
-          {row.suite_archived && <span className="block text-xs text-muted">Arsip</span>}
+          {row.suite_archived && <span className="block text-xs text-muted">{labels.archivedMark}</span>}
         </span>
       ),
     },
     {
       key: "split_tag",
-      header: "Tag",
+      header: labels.tag,
       sortable: true,
       cell: (row) => <SplitTagBadge tag={row.split_tag} />,
     },
     {
       key: "status",
-      header: "Status",
+      header: labels.status,
       sortable: true,
       cell: (row) => <CaseStatusBadge status={row.status} />,
     },
     {
       key: "updated_at",
-      header: "Terakhir Kali Diubah",
+      header: labels.updated,
       sortable: true,
       cell: (row) => (
         <span title={formatWib(row.updated_at)} className="text-ink-soft">
-          {formatLastModified(row.updated_at)}
+          {formatLastModified(row.updated_at, locale)}
         </span>
       ),
     },
     {
       key: "actions",
-      header: "Aksi",
+      header: labels.actions,
       cell: (row) => (
         <div className="flex gap-1.5">
           <button
             type="button"
-            aria-label={`Pratinjau ${row.case_code}`}
+            aria-label={fill(labels.previewLabel, { code: row.case_code })}
             onClick={() => onPreview(row)}
             className={buttonClasses({ variant: "ghost", size: "sm" })}
           >
-            Pratinjau
+            {labels.preview}
           </button>
           <Link
             href={caseEditPath(row.id)}
-            aria-label={`Buka editor ${row.case_code}`}
-            title={`Buka editor kasus ${row.case_code}`}
+            aria-label={fill(labels.openEditorLabel, { code: row.case_code })}
+            title={fill(labels.openEditorTitle, { code: row.case_code })}
             className={buttonClasses({ variant: "ghost", size: "sm" })}
           >
-            Buka editor
+            {labels.openEditor}
           </Link>
           {!row.suite_archived && (
             <button
               type="button"
-              aria-label={`Duplikat ${row.case_code}`}
+              aria-label={fill(labels.duplicateLabel, { code: row.case_code })}
               onClick={() => onDuplicate(row)}
               className="inline-flex h-8 cursor-pointer items-center justify-center rounded-control px-3 text-[13px] font-medium text-accent-ink transition-colors hover:bg-accent-wash"
             >
-              Duplikat
+              {labels.duplicate}
             </button>
           )}
         </div>
@@ -351,10 +402,12 @@ function CaseResults({ request, revision, onPageChange, onSortChange, onPreview,
   onPreview: (row: CaseDirectoryRow) => void;
   onDuplicate: (row: CaseDirectoryRow) => void;
 }>) {
+  const labels = useText(COPY);
+  const locale = useLocale();
   const resource = useAsyncResource(
     JSON.stringify([revision, request.q, request.status, request.suiteId, request.page, request.sort]),
     () => listDirectoryCases(request),
-    () => "Gagal memuat daftar kasus.",
+    () => labels.casesFailed,
   );
   // Keep the last rows that loaded, so a new sort or page keeps the table (and the focus on its header) on screen.
   const [shown, setShown] = useState<Awaited<ReturnType<typeof listDirectoryCases>> | null>(null);
@@ -368,12 +421,12 @@ function CaseResults({ request, revision, onPageChange, onSortChange, onPreview,
   }, [pastEnd, lastPage, onPageChange]);
 
   const columns = useMemo<Column<CaseDirectoryRow>[]>(
-    () => buildCaseColumns(onPreview, onDuplicate),
-    [onDuplicate, onPreview],
+    () => buildCaseColumns(labels, locale, onPreview, onDuplicate),
+    [labels, locale, onDuplicate, onPreview],
   );
 
   if (resource.status === "error") return <ErrorState message={resource.message} onRetry={resource.reload} />;
-  if (shown === null || pastEnd) return <LoadingState label="Memuat kasus…" />;
+  if (shown === null || pastEnd) return <LoadingState label={labels.loading} />;
 
   const { items, total, page } = shown;
   const busy = resource.status === "loading";
@@ -381,11 +434,13 @@ function CaseResults({ request, revision, onPageChange, onSortChange, onPreview,
 
   return (
     <div className="space-y-3">
-      <output className="block text-[13px] text-muted">{total} kasus</output>
+      <output className="block text-[13px] text-muted">
+        {fill(total === 1 ? labels.countOne : labels.countMany, { total })}
+      </output>
       {items.length === 0 ? (
         <div className="rounded-control border border-line bg-paper">
-          <EmptyState title={filtered ? "Tidak ada kasus yang sesuai" : "Belum ada kasus"}
-            description={filtered ? "Ubah kata kunci atau filter untuk melihat hasil lain." : "Kasus yang ditambahkan ke suite akan muncul di sini."}
+          <EmptyState title={filtered ? labels.noMatch : labels.empty}
+            description={filtered ? labels.noMatchHint : labels.emptyHint}
           />
         </div>
       ) : (
@@ -395,7 +450,7 @@ function CaseResults({ request, revision, onPageChange, onSortChange, onPreview,
             rows={items}
             rowKey={(row) => row.id}
             pageSize={20}
-            caption="Daftar kasus"
+            caption={labels.caption}
             controlledSort={request.sort}
             onSortChange={onSortChange}
             busy={busy}

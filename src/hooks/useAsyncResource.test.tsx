@@ -117,6 +117,20 @@ describe("useAsyncResource", () => {
     expect(result.current).toMatchObject({ status: "ready", data: "untuk B" });
   });
 
+  it("rewrites an error that is already visible when toMessage changes, without loading again", async () => {
+    const load = vi.fn().mockRejectedValue(new Error("putus"));
+    const { result, rerender } = renderHook(
+      ({ map }: { map: (error: unknown) => string }) => useAsyncResource("k", load, map),
+      { initialProps: { map: () => "Gagal memuat." } },
+    );
+    await waitFor(() => expect(result.current.status).toBe("error"));
+
+    rerender({ map: () => "Could not load." });
+
+    expect(result.current).toMatchObject({ status: "error", message: "Could not load." });
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
   // Edge: callers pass inline functions, which are new on every render and must not refetch.
   it("does not load again when only the load function changes", async () => {
     // Arrange

@@ -26,4 +26,18 @@ describe("missingRequirementsText", () => {
       ]),
     ).toBe("Lengkapi dulu: label sesi, tujuan sesi, dan produk AI.");
   });
+
+  it("joins the missing names in English when asked", () => {
+    expect(
+      missingRequirementsText(
+        [
+          ["a session label", false],
+          ["a session purpose", false],
+          ["at least one suite", false],
+          ["an AI product", false],
+        ],
+        "en",
+      ),
+    ).toBe("Fill these in first: a session label, a session purpose, at least one suite, and an AI product.");
+  });
 });
