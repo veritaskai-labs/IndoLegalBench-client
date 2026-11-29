@@ -5,7 +5,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { forgetDrilldownMemory } from "@/hooks/useReportDrilldown";
 import { ApiError } from "@/lib/apiClient";
 import type { DrilldownGateway } from "@/lib/reports/drilldownApi";
-import { HIDDEN_DRILLDOWN } from "@/lib/reports/drilldownRules";
+import { hiddenDrilldownText } from "@/lib/reports/drilldownRules";
 import type { ReportsGateway } from "@/lib/reports/reportsApi";
 import { caseScore, firstReport, reportResult, reportSession, resultCases } from "@/test/reportFixtures";
 import type { SortState } from "@/lib/ui/tableModel";
@@ -164,7 +164,7 @@ describe("ResultCaseList", () => {
   it("offers no retry for a hidden number", async () => {
     renderList(vi.fn().mockRejectedValue(new ApiError(404, "REPORT_RESULT_NOT_FOUND")));
 
-    expect(await screen.findByText(HIDDEN_DRILLDOWN)).toBeInTheDocument();
+    expect(await screen.findByText(hiddenDrilldownText())).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Coba lagi" })).not.toBeInTheDocument();
   });
 

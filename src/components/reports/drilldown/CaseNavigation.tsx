@@ -3,6 +3,9 @@
 import Link from "next/link";
 
 import { buttonClasses } from "@/components/ui/Button";
+import { CHROME } from "@/lib/i18n/chrome";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { useResultCases } from "@/hooks/useReportDrilldown";
 import { type DrilldownGateway, httpDrilldownGateway } from "@/lib/reports/drilldownApi";
 import { canRetryDrilldown, caseNeighbours, resultCaseHref } from "@/lib/reports/drilldownRules";
@@ -17,10 +20,15 @@ const STEP_OFF = `${buttonClasses({ variant: "ghost", multiline: true, disabled:
 
 type Direction = "previous" | "next";
 
-const STEP_LABEL: Readonly<Record<Direction, string>> = {
-  previous: "Kasus sebelumnya",
-  next: "Kasus berikutnya",
-};
+const COPY = messages(
+  both({
+    previous: ["Kasus sebelumnya", "Previous case"],
+    next: ["Kasus berikutnya", "Next case"],
+    nav: ["Kasus lain di angka ini", "Other cases in this number"],
+    position: ["Kasus {position} dari {total}", "Case {position} of {total}"],
+    failed: ["Kasus sebelumnya dan berikutnya gagal dimuat.", "Previous and next cases could not be loaded."],
+  }),
+);
 
 /**
  * Satu arah. Di kasus pertama atau terakhir tautannya tetap terlihat tetapi nonaktif, supaya tata letaknya tidak
@@ -31,6 +39,8 @@ function Step({
   target,
   href,
 }: Readonly<{ direction: Direction; target: ReportCaseScoreRead | null; href: (caseId: string) => string }>) {
+  const copy = useText(COPY);
+  const label = copy[direction];
   const arrowBefore = direction === "previous" ? <span aria-hidden="true">‹</span> : null;
   const arrowAfter = direction === "next" ? <span aria-hidden="true">›</span> : null;
   // Ponsel: dua kolom di bawah posisi. Layar lebar: sebelumnya, posisi, berikutnya dalam satu baris.
@@ -41,7 +51,7 @@ function Step({
       // role="link" (review #135, Sonar: role link tanpa href), jadi disembunyikan dari pembaca layar.
       <span aria-hidden="true" className={`${STEP_OFF} ${place}`}>
         {arrowBefore}
-        {STEP_LABEL[direction]}
+        {label}
         {arrowAfter}
       </span>
     );
@@ -50,7 +60,7 @@ function Step({
     <Link href={href(target.case_id)} className={`${STEP} ${place}`}>
       {/* Panah ikut labelnya; bila sempit, hanya kode yang turun baris. */}
       <span className="whitespace-nowrap">
-        {arrowBefore} {STEP_LABEL[direction]} {arrowAfter}
+        {arrowBefore} {label} {arrowAfter}
       </span>
       {/* Spasi sungguhan, supaya nama tautan dibacakan "Kasus berikutnya ILB-004", bukan digabung. */}{" "}
       {/* Kode kasus boleh sampai 64 karakter tanpa spasi, jadi boleh dipotong di mana saja. */}
@@ -81,15 +91,17 @@ export function CaseNavigation({
   sort: SortState | null;
   gateway?: DrilldownGateway;
 }>) {
+  const copy = useText(COPY);
+  const chrome = useText(CHROME);
   const cases = useResultCases(reportId, resultId, gateway);
   if (cases.status === "loading") return null;
   if (cases.status === "error") {
     if (!canRetryDrilldown(cases.message)) return null;
     return (
       <p className="text-sm text-muted">
-        Kasus sebelumnya dan berikutnya gagal dimuat.{" "}
+        {copy.failed}{" "}
         <button type="button" onClick={cases.reload} className="font-medium text-accent-ink hover:underline">
-          Coba lagi
+          {chrome.retry}
         </button>
       </p>
     );
@@ -99,9 +111,9 @@ export function CaseNavigation({
   const href = (target: string) => resultCaseHref(reportId, resultId, target, sort);
 
   return (
-    <nav aria-label="Kasus lain di angka ini" className="grid grid-cols-2 items-start gap-2 sm:flex sm:items-center sm:justify-between">
+    <nav aria-label={copy.nav} className="grid grid-cols-2 items-start gap-2 sm:flex sm:items-center sm:justify-between">
       <p className="col-span-2 text-center text-sm text-muted sm:order-2 sm:col-span-1">
-        Kasus {found.position} dari {found.total}
+        {fill(copy.position, { position: found.position, total: found.total })}
       </p>
       <Step direction="previous" target={found.previous} href={href} />
       <Step direction="next" target={found.next} href={href} />

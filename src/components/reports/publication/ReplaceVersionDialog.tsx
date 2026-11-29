@@ -6,6 +6,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { ApiError } from "@/lib/apiClient";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { httpPublicationGateway, type PublicationGateway } from "@/lib/reports/publicationApi";
 import {
   REPORT_NOT_PUBLISHABLE,
@@ -19,6 +21,33 @@ import type { PublicationRead, ReplaceCandidate } from "@/types/reports";
 type Choices = { replaces: string | null; candidates: ReplaceCandidate[] };
 
 const NOT_CURRENT: Choices = { replaces: null, candidates: [] };
+
+const COPY = messages(
+  both({
+    title: ["Ganti versi laporan?", "Replace the report version?"],
+    confirm: ["Ganti versi", "Replace version"],
+    busy: ["Mengganti…", "Replacing…"],
+    intro: [
+      "” diganti oleh laporan yang Anda pilih, yang terbit sebagai versi berikutnya. Hanya laporan yang membandingkan produk yang sama yang bisa dipilih.",
+      "” is replaced by the report you choose, which is published as the next version. Only reports that compare the same products can be chosen.",
+    ],
+    oldStays: [
+      "Versi lama tetap tersimpan dan masih bisa dibuka, tetapi tidak lagi ada di daftar terbit.",
+      "The old version stays saved and can still be opened, but is no longer in the published list.",
+    ],
+    loading: ["Memuat laporan dengan produk yang sama…", "Loading the reports with the same products…"],
+    notCurrent: [
+      "Laporan ini sudah tidak sedang terbit. Tutup dialog lalu muat ulang halaman.",
+      "This report is no longer published. Close the dialog and reload the page.",
+    ],
+    noCandidates: [
+      "Belum ada laporan tersimpan bernilai Test yang membandingkan produk yang sama. Buat laporan baru dengan produk yang sama dulu.",
+      "No saved report with Test values compares the same products yet. Create a new report with the same products first.",
+    ],
+    replacement: ["Laporan pengganti", "Replacement report"],
+    chooseReport: ["Pilih laporan…", "Choose a report…"],
+  }),
+);
 
 /**
  * Laporan tersimpan bernilai Test dengan produk yang sama yang boleh menggantikan laporan ini (SCRUM-371). Halaman
@@ -55,20 +84,21 @@ export function ReplaceVersionDialog({
   onReplaced: (publication: PublicationRead) => void;
   onClose: (afterError: boolean) => void;
 }>) {
+  const copy = useText(COPY);
   const selectId = useId();
   const [replacement, setReplacement] = useState("");
   const choices = useAsyncResource<Choices>(
     `replace|${report.id}`,
     () => loadChoices(report.id, gateway),
-    replaceCandidatesErrorMessage,
+    () => replaceCandidatesErrorMessage(),
   );
   const replaces = choices.status === "ready" ? choices.data.replaces : null;
 
   return (
     <ConfirmDialog
-      title="Ganti versi laporan?"
-      confirmLabel="Ganti versi"
-      busyLabel="Mengganti…"
+      title={copy.title}
+      confirmLabel={copy.confirm}
+      busyLabel={copy.busy}
       confirmDisabled={replaces === null || replacement === ""}
       onConfirm={() => gateway.publish(replacement, replaces ?? undefined)}
       errorMessage={publishErrorMessage}
@@ -76,26 +106,23 @@ export function ReplaceVersionDialog({
       onClose={onClose}
     >
       <p className="mt-2 text-sm text-slate-600">
-        “{report.title}” diganti oleh laporan yang Anda pilih, yang terbit sebagai versi berikutnya. Hanya laporan yang
-        membandingkan produk yang sama yang bisa dipilih.
+        “{report.title}
+        {copy.intro}
       </p>
-      <p className="mt-2 text-sm text-slate-600">Versi lama tetap tersimpan dan masih bisa dibuka, tetapi tidak lagi ada di daftar terbit.</p>
+      <p className="mt-2 text-sm text-slate-600">{copy.oldStays}</p>
       <div className="mt-3 text-sm">
-        {choices.status === "loading" && <p className="text-slate-500">Memuat laporan dengan produk yang sama…</p>}
+        {choices.status === "loading" && <p className="text-slate-500">{copy.loading}</p>}
         {choices.status === "error" && <ErrorState message={choices.message} onRetry={choices.reload} />}
         {choices.status === "ready" && replaces === null && (
-          <p className="text-slate-600">Laporan ini sudah tidak sedang terbit. Tutup dialog lalu muat ulang halaman.</p>
+          <p className="text-slate-600">{copy.notCurrent}</p>
         )}
         {choices.status === "ready" && replaces !== null && choices.data.candidates.length === 0 && (
-          <p className="text-slate-600">
-            Belum ada laporan tersimpan bernilai Test yang membandingkan produk yang sama. Buat laporan baru dengan
-            produk yang sama dulu.
-          </p>
+          <p className="text-slate-600">{copy.noCandidates}</p>
         )}
         {choices.status === "ready" && replaces !== null && choices.data.candidates.length > 0 && (
           <>
             <label htmlFor={selectId} className="block font-medium text-slate-900">
-              Laporan pengganti
+              {copy.replacement}
             </label>
             <select
               id={selectId}
@@ -103,7 +130,7 @@ export function ReplaceVersionDialog({
               onChange={(event) => setReplacement(event.target.value)}
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
             >
-              <option value="">Pilih laporan…</option>
+              <option value="">{copy.chooseReport}</option>
               {choices.data.candidates.map((candidate) => (
                 <option key={candidate.report_id} value={candidate.report_id}>
                   {replaceCandidateLabel(candidate)}
