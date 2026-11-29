@@ -73,4 +73,17 @@ describe("GradeEstimateTable (PBI-14 AC6)", () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+
+  // SCRUM-397: the value column reads from the left like every other table.
+  it("aligns the value cells to the left, not to the right", () => {
+    // Arrange
+    render(<GradeEstimateTable estimate={ready()} />);
+
+    // Act
+    const cells = within(screen.getByRole("table", { name: "Perkiraan biaya penilaian" })).getAllByRole("cell");
+
+    // Assert
+    expect(cells).toHaveLength(4);
+    for (const cell of cells) expect(cell).not.toHaveClass("text-right");
+  });
 });

@@ -201,4 +201,17 @@ describe("SessionScoreTable (PBI-14 AC3, AC8)", () => {
     expect(table).toHaveTextContent("Belum ada kasus yang dinilai.");
     expect(within(table).getByText("Belum ada kasus yang dinilai.").closest("td")).toHaveAttribute("colspan", "5");
   });
+
+  // SCRUM-397: every column reads from the left, number columns included.
+  it("aligns every header and cell to the left, not to the right", () => {
+    // Arrange
+    const table = renderTable(twoCases);
+
+    // Act
+    const cells = [...within(table).getAllByRole("columnheader"), ...within(table).getAllByRole("cell")];
+
+    // Assert
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells) expect(cell).not.toHaveClass("text-right");
+  });
 });
