@@ -146,3 +146,43 @@ describe("RubricsGateway surface", () => {
     expect(members).toEqual(["createVersion", "listVersions"]);
   });
 });
+
+describe("getVersion (GET /admin/rubrics/{id})", () => {
+  // Positive: the sidebar reads the full content of the one version that was chosen.
+  it("returns the full version the server sends for that id", async () => {
+    // Arrange
+    fetchMock.mockResolvedValue(fakeResponse(200, version));
+
+    // Act
+    const result = await httpRubricsGateway.getVersion("v-1");
+
+    // Assert
+    expect(result).toEqual(version);
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/admin\/rubrics\/v-1$/);
+  });
+
+  // Negative: a version that does not exist reaches the caller as an ApiError, so the sidebar can say so.
+  it("rejects with the status of a 404", async () => {
+    // Arrange
+    fetchMock.mockResolvedValue(fakeResponse(404, { detail: "not found" }));
+
+    // Act
+    const result = httpRubricsGateway.getVersion("missing");
+
+    // Assert
+    await expect(result).rejects.toMatchObject({ status: 404 });
+  });
+
+  // Edge: the page is Admin only, so a 403 is a real change of role and goes to /forbidden like the list.
+  it("fires the forbidden redirect on a 403", async () => {
+    // Arrange
+    const listener = listenForbidden();
+    fetchMock.mockResolvedValue(fakeResponse(403, { detail: "forbidden" }));
+
+    // Act
+    await httpRubricsGateway.getVersion("v-1").catch(() => undefined);
+
+    // Assert
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});

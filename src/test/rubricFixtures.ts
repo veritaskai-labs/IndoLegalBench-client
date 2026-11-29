@@ -48,6 +48,7 @@ export function makeFakeGateway(overrides: Partial<RubricsGateway> = {}): Rubric
   const unset = (name: string) => vi.fn().mockRejectedValue(new Error(`${name} tidak diatur`));
   return {
     listVersions: unset("listVersions"),
+    getVersion: unset("getVersion"),
     createVersion: unset("createVersion"),
     ...overrides,
   };
