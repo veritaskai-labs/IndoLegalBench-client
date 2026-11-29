@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { gradeEstimate } from "@/test/gradingFixtures";
-import { BUDGET_SHORT_TEXT, canStartGrading, NO_ATTEMPTS_TEXT, toEstimateView } from "./gradeEstimate";
+import { budgetShortText, canStartGrading, noAttemptsText, toEstimateView } from "./gradeEstimate";
 
 // Intl puts a no-break space after "Rp"; the screen shows it as a normal space.
 function plain(text: string): string {
@@ -114,12 +114,12 @@ describe("canStartGrading (PBI-14 AC6)", () => {
 
 describe("estimate texts", () => {
   it("tells the Admin what a short budget means for the start button", () => {
-    expect(BUDGET_SHORT_TEXT).toBe(
+    expect(budgetShortText()).toBe(
       "Perkiraan biaya melebihi sisa anggaran bulanan penilai ini. Penilaian belum bisa dimulai. Tambah anggaran produk ini di halaman Produk AI atau pilih penilai lain.",
     );
   });
 
   it("explains an estimate with no attempts to grade", () => {
-    expect(NO_ATTEMPTS_TEXT).toBe("Tidak ada percobaan yang perlu dikirim ke penilai LLM, jadi penilaian ini tidak memakai anggaran.");
+    expect(noAttemptsText()).toBe("Tidak ada percobaan yang perlu dikirim ke penilai LLM, jadi penilaian ini tidak memakai anggaran.");
   });
 });

@@ -70,9 +70,9 @@ describe("grading components in English", () => {
   });
 
   it("names the progress bar states in English", () => {
-    const common = { reload, started: vi.fn() } as never;
+    const common: Record<string, unknown> = { reload, started: vi.fn() };
     const { unmount } = render(
-      <GradingProgressBar progress={{ status: "ready", data: gradingProgress({ status: "running", attempts_graded: 2, attempts_total: 5, percent: 40 }), active: true, ...common }} />,
+      <GradingProgressBar progress={{ status: "ready", data: gradingProgress({ status: "running", attempts_graded: 2, attempts_total: 5, percent: 40 }), active: true, ...common } as never} />,
     );
     expect(screen.getByText("Grading is running in the background")).toBeInTheDocument();
     expect(screen.getByText("2 of 5 attempts graded (40%)")).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("grading components in English", () => {
     render(
       <GradingProgressBar
         onRetry={vi.fn()}
-        progress={{ status: "ready", data: gradingProgress({ status: "failed", error_code: "GRADING_ERROR" }), active: false, ...common }}
+        progress={{ status: "ready", data: gradingProgress({ status: "failed", error_code: "GRADING_ERROR" }), active: false, ...common } as never}
       />,
     );
     expect(screen.getByRole("alert")).toHaveTextContent("The last grading failed. An error occurred while grading. No results were saved.");

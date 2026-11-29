@@ -12,7 +12,7 @@ import { useDrilldownReport, useResultCase } from "@/hooks/useReportDrilldown";
 import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { formatWibDate } from "@/lib/datetime/formatWib";
-import { ATTEMPT_SOURCE_LABEL, reasonLabel } from "@/lib/grading/gradingView";
+import { attemptSourceLabel, reasonLabel } from "@/lib/grading/gradingView";
 import { formatScore } from "@/lib/grading/scoreFormat";
 import { httpDrilldownGateway, type DrilldownGateway } from "@/lib/reports/drilldownApi";
 import {
@@ -105,7 +105,8 @@ function AttemptCard({
   evidence,
   nested = false,
 }: Readonly<{ attempt: ReportAttemptRead; evidence: EvidenceTarget; nested?: boolean }>) {
-  const copy = useText(COPY);
+  const locale = useLocale();
+  const copy = COPY[locale];
   const headingId = `attempt-${attempt.attempt_id}`;
   const Heading = nested ? "h4" : "h3";
   return (
@@ -114,7 +115,7 @@ function AttemptCard({
         <Heading id={headingId} className="text-sm font-semibold text-slate-900">
           {fill(copy.attempt, { n: attempt.repetition_no })}
         </Heading>
-        <span className={`${BADGE} bg-slate-100 text-slate-700`}>{ATTEMPT_SOURCE_LABEL[attempt.source]}</span>
+        <span className={`${BADGE} bg-slate-100 text-slate-700`}>{attemptSourceLabel(attempt.source, locale)}</span>
         {!attempt.graded && <span className={`${BADGE} bg-amber-100 text-amber-900`}>{notGradedLabel()}</span>}
       </div>
       {attempt.source === "manual" && <ManualFacts attempt={attempt} />}
@@ -133,7 +134,7 @@ function AttemptCard({
       )}
       {attempt.reasons.length > 0 && (
         <p className="text-sm text-slate-700">
-          <span className="font-medium">{copy.reasons}</span> {attempt.reasons.map(reasonLabel).join(", ")}
+          <span className="font-medium">{copy.reasons}</span> {attempt.reasons.map((code) => reasonLabel(code, locale)).join(", ")}
         </p>
       )}
       {evidence && attempt.source === "manual" && <AttemptEvidence {...evidence} attemptNo={attempt.repetition_no} />}

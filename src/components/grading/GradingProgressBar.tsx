@@ -1,6 +1,8 @@
 import { ErrorState } from "@/components/ui/ErrorState";
 import type { GradingProgressResource } from "@/hooks/useGradingProgress";
 import { canRetryGrading, gradingFailureMessage, isGradingActive } from "@/lib/grading/gradingRules";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 const BAR =
   "h-2 w-full appearance-none overflow-hidden rounded-full bg-slate-100 [&::-webkit-progress-bar]:bg-slate-100 [&::-webkit-progress-value]:bg-indigo-600 [&::-moz-progress-bar]:bg-indigo-600";
@@ -14,10 +16,25 @@ const BAR =
  * pemanggil yang tidak boleh menilai (bukan Admin, sesi diarsipkan) tidak memberinya. Tombol hilang
  * sendiri begitu run baru antre karena tampilan beralih ke progres.
  */
+const COPY = messages(
+  both({
+    running: ["Penilaian berjalan", "Grading is running"],
+    background: ["Penilaian berjalan di latar belakang", "Grading is running in the background"],
+    progress: ["Progres penilaian", "Grading progress"],
+    graded: ["{graded} dari {total} percobaan dinilai ({percent}%)", "{graded} of {total} attempts graded ({percent}%)"],
+    waiting: ["Menunggu giliran penilaian", "Waiting for its turn to be graded"],
+    counts: [" · {graded} dari {total} percobaan ({percent}%)", " · {graded} of {total} attempts ({percent}%)"],
+    lastFailed: ["Penilaian terakhir gagal.", "The last grading failed."],
+    retry: ["Coba Nilai Ulang", "Retry grading"],
+  }),
+);
+
 export function GradingProgressBar({
   progress,
   onRetry,
 }: Readonly<{ progress: GradingProgressResource; onRetry?: () => void }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   if (progress.status === "error") return <ErrorState message={progress.message} onRetry={progress.reload} />;
   if (progress.status === "loading") return null;
 
@@ -27,15 +44,16 @@ export function GradingProgressBar({
     const current = isGradingActive(data) ? data : null;
     const percent = current?.percent ?? 0;
     const graded = current?.attempts_graded ?? 0;
-    const counts = current === null ? "" : ` · ${graded} dari ${current.attempts_total} percobaan (${percent}%)`;
+    const numbers = { graded, total: current?.attempts_total ?? 0, percent };
+    const counts = current === null ? "" : fill(copy.counts, numbers);
     return (
-      <section aria-label="Penilaian berjalan" className="space-y-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3">
-        <p className="text-sm font-medium text-indigo-900">Penilaian berjalan di latar belakang</p>
-        <progress value={percent} max={100} aria-label="Progres penilaian" className={BAR} />
+      <section aria-label={copy.running} className="space-y-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3">
+        <p className="text-sm font-medium text-indigo-900">{copy.background}</p>
+        <progress value={percent} max={100} aria-label={copy.progress} className={BAR} />
         <p className="text-sm text-indigo-900">
           {current?.status === "running"
-            ? `${graded} dari ${current.attempts_total} percobaan dinilai (${percent}%)`
-            : `Menunggu giliran penilaian${counts}`}
+            ? fill(copy.graded, numbers)
+            : `${copy.waiting}${counts}`}
         </p>
       </section>
     );
@@ -47,14 +65,14 @@ export function GradingProgressBar({
         role="alert"
         className="flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
       >
-        <p>Penilaian terakhir gagal. {gradingFailureMessage(data.error_code)}</p>
+        <p>{copy.lastFailed} {gradingFailureMessage(data.error_code, locale)}</p>
         {onRetry && canRetryGrading(data.error_code) && (
           <button
             type="button"
             onClick={onRetry}
             className="shrink-0 self-start rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 sm:self-auto"
           >
-            Coba Nilai Ulang
+            {copy.retry}
           </button>
         )}
       </div>

@@ -11,6 +11,8 @@ import { versionText } from "@/lib/rubrics/gradingRun";
 import type { SessionGradingResponse } from "@/types/grading";
 import { SessionScoreSummary } from "./SessionScoreSummary";
 import { SessionScoreTable } from "./SessionScoreTable";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 function Meta({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
@@ -30,6 +32,19 @@ function Meta({ label, children }: Readonly<{ label: string; children: ReactNode
  * daftar rubrik hanya bila rubricHref diberikan, karena Laporan juga dibuka peran yang tidak boleh
  * membuka /admin/rubrics.
  */
+const COPY = messages(
+  both({
+    emptyTitle: ["Sesi ini belum dinilai.", "This session has not been graded yet."],
+    emptyBody: ["Hasil tampil di sini setelah Admin menilai sesi ini.", "Results appear here once an Admin has graded this session."],
+    rubric: ["Rubrik", "Rubric"],
+    judge: ["Penilai LLM", "LLM judge"],
+    graded: ["Dinilai", "Graded"],
+    average: ["Rata-rata skor", "Average scores"],
+    perCase: ["Skor per kasus", "Scores per case"],
+    hint: ["Klik baris untuk melihat skor tiap percobaan.", "Click a row to see the score of each attempt."],
+  }),
+);
+
 export function GradingResultsBody({
   results,
   gradeAction,
@@ -41,13 +56,15 @@ export function GradingResultsBody({
   /** Tautan versi rubrik; hanya untuk peran yang boleh membuka daftar rubrik. */
   rubricHref?: string;
 }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   if (results.status === "loading") return <LoadingState />;
   if (results.status === "error") return <ErrorState variant="card" message={results.message} onRetry={results.reload} />;
   if (results.data === null) {
     return (
       <EmptyState
-        title="Sesi ini belum dinilai."
-        description="Hasil tampil di sini setelah Admin menilai sesi ini."
+        title={copy.emptyTitle}
+        description={copy.emptyBody}
         action={gradeAction}
         className="rounded-control border border-line bg-paper"
       />
@@ -59,7 +76,7 @@ export function GradingResultsBody({
   return (
     <div className="space-y-5">
       <dl className="flex flex-wrap gap-x-8 gap-y-2">
-        <Meta label="Rubrik">
+        <Meta label={copy.rubric}>
           {rubricHref ? (
             <Link href={rubricHref} className="text-accent-ink underline underline-offset-2">
               {version}
@@ -69,17 +86,17 @@ export function GradingResultsBody({
           )}
         </Meta>
         {/* K-11 (SCRUM-291): produk dan model LLM judge yang menilai run ini, di semua halaman hasil. */}
-        <Meta label="Penilai LLM">{resultJudgeText(result.judge)}</Meta>
-        <Meta label="Dinilai">{formatWib(result.triggered_at)}</Meta>
+        <Meta label={copy.judge}>{resultJudgeText(result.judge, locale)}</Meta>
+        <Meta label={copy.graded}>{formatWib(result.triggered_at)}</Meta>
       </dl>
       <section className="space-y-2">
-        <h3 className="font-serif text-lg leading-6 text-ink">Rata-rata skor</h3>
+        <h3 className="font-serif text-lg leading-6 text-ink">{copy.average}</h3>
         <SessionScoreSummary scores={result.scores} versionLabel={version} />
       </section>
       <section className="space-y-2">
-        <h3 className="font-serif text-lg leading-6 text-ink">Skor per kasus</h3>
+        <h3 className="font-serif text-lg leading-6 text-ink">{copy.perCase}</h3>
         <SessionScoreTable cases={result.cases ?? []} rubricVersion={result.rubric_version} />
-        <p className="text-xs text-muted">Klik baris untuk melihat skor tiap percobaan.</p>
+        <p className="text-xs text-muted">{copy.hint}</p>
       </section>
     </div>
   );

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { JudgeOptionsApi } from "@/hooks/useJudgeOptions";
 import { ApiError } from "@/lib/apiClient";
 import type { GradingGateway } from "@/lib/grading/gradingApi";
-import { BUDGET_SHORT_TEXT } from "@/lib/grading/gradeEstimate";
+import { budgetShortText } from "@/lib/grading/gradeEstimate";
 import { gradeEstimate, gradingRunQueued } from "@/test/gradingFixtures";
 import { makeRubricSummary } from "@/test/rubricFixtures";
 import type { JudgeProviderOption } from "@/types/provider";
@@ -262,7 +262,7 @@ describe("RegradeDialog (AC6, AC7, K-17/K-18)", () => {
     await user.click(dialog.getByRole("button", { name: "Nilai ulang" }));
 
     // Assert
-    expect(dialog.getByRole("alert")).toHaveTextContent(BUDGET_SHORT_TEXT);
+    expect(dialog.getByRole("alert")).toHaveTextContent(budgetShortText());
     expect(dialog.getByRole("button", { name: "Nilai ulang" })).toBeDisabled();
     expect(gateway.enqueue).not.toHaveBeenCalled();
   });

@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { GradeSessionDialog } from "@/components/grading/GradeSessionDialog";
 import { GradingProgressBar } from "@/components/grading/GradingProgressBar";
-import { RETRY_GRADING_DIALOG } from "@/lib/grading/gradingRules";
+import { retryGradingDialog } from "@/lib/grading/gradingRules";
 import { FinalizeSessionDialog } from "@/components/manual-runs/FinalizeSessionDialog";
 import { ScoreDownloadButton, gradingOf } from "@/components/runs/ScoreDownloadButton";
 import { SessionStatusBadge } from "@/components/runs/SessionStatusBadge";
@@ -359,7 +359,7 @@ export function ManualSessionHeader({
         <GradeSessionDialog
           session={{ id: session.id, label: session.label }}
           gateway={gradingGateway}
-          {...(gradeDialog === "retry" ? RETRY_GRADING_DIALOG : {})}
+          {...(gradeDialog === "retry" ? retryGradingDialog() : {})}
           onQueued={(queued) => {
             setGradeDialog(null);
             grading.started(queued);

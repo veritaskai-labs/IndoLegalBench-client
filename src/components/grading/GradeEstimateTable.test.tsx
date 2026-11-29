@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { BUDGET_SHORT_TEXT, NO_ATTEMPTS_TEXT, toEstimateView } from "@/lib/grading/gradeEstimate";
+import { budgetShortText, noAttemptsText, toEstimateView } from "@/lib/grading/gradeEstimate";
 import { gradeEstimate } from "@/test/gradingFixtures";
 import { GradeEstimateTable } from "./GradeEstimateTable";
 
@@ -31,21 +31,21 @@ describe("GradeEstimateTable (PBI-14 AC6)", () => {
   it("warns when the estimated cost is above the remaining budget", () => {
     render(<GradeEstimateTable estimate={ready({ budget_sufficient: false, estimated_cost_idr: "600000.00" })} />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent(BUDGET_SHORT_TEXT);
+    expect(screen.getByRole("alert")).toHaveTextContent(budgetShortText());
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
   it("says nothing is sent to the judge when there are no attempts to grade", () => {
     render(<GradeEstimateTable estimate={ready({ attempts_to_grade: 0, estimated_cost_idr: "0.00" })} />);
 
-    expect(screen.getByText(NO_ATTEMPTS_TEXT)).toBeInTheDocument();
+    expect(screen.getByText(noAttemptsText())).toBeInTheDocument();
     expect(screen.getByRole("rowheader", { name: "Perkiraan biaya" }).nextElementSibling).toHaveTextContent("Rp 0");
   });
 
   it("does not mention an empty grading when there are attempts", () => {
     render(<GradeEstimateTable estimate={ready()} />);
 
-    expect(screen.queryByText(NO_ATTEMPTS_TEXT)).not.toBeInTheDocument();
+    expect(screen.queryByText(noAttemptsText())).not.toBeInTheDocument();
   });
 
   it("shows a loading state and no table while the estimate loads", () => {

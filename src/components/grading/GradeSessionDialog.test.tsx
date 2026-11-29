@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { JudgeOptionsApi } from "@/hooks/useJudgeOptions";
 import { ApiError } from "@/lib/apiClient";
 import type { GradingGateway } from "@/lib/grading/gradingApi";
-import { BUDGET_SHORT_TEXT, NO_ATTEMPTS_TEXT } from "@/lib/grading/gradeEstimate";
+import { budgetShortText, noAttemptsText } from "@/lib/grading/gradeEstimate";
 import { gradeEstimate, gradingRunQueued } from "@/test/gradingFixtures";
 import type { JudgeProviderOption } from "@/types/provider";
 import { GradeSessionDialog } from "./GradeSessionDialog";
@@ -222,7 +222,7 @@ describe("GradeSessionDialog (PBI-14 AC6, K-14)", () => {
     await user.click(dialog.getByRole("button", { name: "Nilai" }));
 
     // Assert
-    expect(dialog.getByRole("alert")).toHaveTextContent(BUDGET_SHORT_TEXT);
+    expect(dialog.getByRole("alert")).toHaveTextContent(budgetShortText());
     expect(dialog.getByRole("button", { name: "Nilai" })).toBeDisabled();
     expect(gateway.enqueue).not.toHaveBeenCalled();
   });
@@ -259,7 +259,7 @@ describe("GradeSessionDialog (PBI-14 AC6, K-14)", () => {
     await chooseJudge(dialog, user);
 
     // Assert
-    expect(await dialog.findByText(NO_ATTEMPTS_TEXT)).toBeInTheDocument();
+    expect(await dialog.findByText(noAttemptsText())).toBeInTheDocument();
     expect(dialog.getByRole("button", { name: "Nilai" })).toBeEnabled();
   });
 });
