@@ -5,6 +5,8 @@ import { both, messages } from "@/lib/i18n/locale";
 
 const COPY = messages(both({
   table: ["Memuat data tabel…", "Loading table data…"],
+  cards: ["Memuat kartu…", "Loading cards…"],
+  lines: ["Memuat konten…", "Loading content…"],
 }));
 
 export interface LoadingSkeletonProps {
@@ -63,7 +65,7 @@ export function LoadingSkeleton({
         aria-busy="true"
         className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ${className}`}
       >
-        <span className="sr-only">Memuat kartu…</span>
+        <span className="sr-only">{copy.cards}</span>
         {Array.from({ length: rows }).map((_, idx) => (
           <div
             key={idx}
@@ -137,7 +139,7 @@ export function LoadingSkeleton({
       aria-busy="true"
       className={`space-y-3 ${className}`}
     >
-      <span className="sr-only">Memuat konten…</span>
+      <span className="sr-only">{copy.lines}</span>
       {Array.from({ length: rows }).map((_, idx) => (
         <div key={idx} className="animate-pulse flex items-center gap-4">
           <div className="h-4 bg-slate-200 rounded w-full" />
