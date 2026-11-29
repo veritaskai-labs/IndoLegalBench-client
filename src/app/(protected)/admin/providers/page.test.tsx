@@ -78,6 +78,15 @@ beforeEach(() => {
 });
 
 describe("ProvidersPage list", () => {
+  it("shows Daftarkan produk with a plus icon on the left, the name unchanged (SCRUM-390)", async () => {
+    list.mockResolvedValue([]);
+    renderPage();
+    const register = screen.getAllByRole("button", { name: "Daftarkan produk" })[0];
+    expect(register).toHaveClass("bg-ink", "text-paper");
+    expect(register.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+    expect(register.firstElementChild).toHaveAttribute("aria-hidden", "true");
+  });
+
   // Positive: every column from the ticket.
   it("lists active products with type, model, masked key, limit, Rupiah budget and status", async () => {
     list.mockResolvedValue([listItem()]);

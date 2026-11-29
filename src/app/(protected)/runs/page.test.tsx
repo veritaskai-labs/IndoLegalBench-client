@@ -74,6 +74,15 @@ describe("RunsPage session list (PBI-11 AC10)", () => {
     expect(screen.getByRole("link", { name: "Pengukuran Baru" })).toHaveAttribute("href", "/runs/new");
   });
 
+  it("shows Pengukuran Baru as a black button with a plus icon on the left (SCRUM-390)", async () => {
+    list.mockResolvedValue([session()]);
+    renderPage();
+    const link = screen.getByRole("link", { name: "Pengukuran Baru" });
+    expect(link).toHaveClass("bg-ink", "text-paper");
+    expect(link.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+    expect(link.firstElementChild).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("shows the AC10 columns in the header", async () => {
     list.mockResolvedValue([session()]);
     renderPage();
