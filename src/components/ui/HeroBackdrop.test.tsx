@@ -29,7 +29,7 @@ describe("HeroBackdrop", () => {
     const { container } = render(<HeroBackdrop direction="right" />);
 
     // Assert
-    expect(container.firstElementChild?.className).toContain("bg-[#0b1a2b]");
+    expect(container.firstElementChild?.className).toContain("bg-hero");
   });
 
   it("darkens from the left edge when the text sits on the left", () => {
