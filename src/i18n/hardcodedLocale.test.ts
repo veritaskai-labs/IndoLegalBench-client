@@ -11,11 +11,7 @@ const READS_LANGUAGE = /\b(?:getLanguage|useLanguage|useI18n|useText|Language|Re
 
 // Still Indonesian in every language. Delete the entry once its fix lands; the last test fails until you do.
 const KNOWN: Record<string, string> = {
-  "src/components/reviews/CommentDiscussion.tsx": "SCRUM-357 (#141)",
-  "src/lib/runs/callDetail.ts": "SCRUM-357 (#141)",
-  "src/lib/runs/sessionErrors.ts": "SCRUM-357 (#141)",
-  "src/lib/runs/sessionProgress.ts": "SCRUM-357 (#141)",
-  "src/lib/reports/trend/trendChart.ts": "SCRUM-358, monthLabel on the trend chart axis",
+  "src/lib/reports/trend/trendChart.ts": "SCRUM-358 (#144), monthLabel on the trend chart axis",
 };
 
 // shortcut: per file, so a file that reads the language once can still hardcode a tag elsewhere; upgrade to a
