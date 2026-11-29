@@ -12,6 +12,7 @@ describe("feedbackPresentation", () => {
       commentInDrawer: true,
       launcherLabel: "Lihat komentar",
       readOnlyNotice: "Kasus sudah disetujui. Komentar dan thread hanya dapat dibaca.",
+      invitesReply: false,
     });
   });
 
@@ -21,7 +22,7 @@ describe("feedbackPresentation", () => {
     const view = feedbackPresentation("needs_revision");
 
     // Assert
-    expect(view).toEqual({ commentInDrawer: false, launcherLabel: "Balas komentar", readOnlyNotice: null });
+    expect(view).toEqual({ commentInDrawer: false, launcherLabel: "Balas komentar", readOnlyNotice: null, invitesReply: true });
   });
 
   // Edge: every other status, and an unknown one, reads the discussion without a promise to reply.
@@ -30,7 +31,7 @@ describe("feedbackPresentation", () => {
     const view = feedbackPresentation(status);
 
     // Assert
-    expect(view).toEqual({ commentInDrawer: false, launcherLabel: "Buka diskusi komentar", readOnlyNotice: null });
+    expect(view).toEqual({ commentInDrawer: false, launcherLabel: "Buka diskusi komentar", readOnlyNotice: null, invitesReply: true });
   });
 });
 
@@ -40,16 +41,44 @@ describe("feedbackPresentation in English", () => {
       commentInDrawer: true,
       launcherLabel: "View comment",
       readOnlyNotice: "The case is approved. Comments and the thread are read-only.",
+      invitesReply: false,
     });
     expect(feedbackPresentation("needs_revision", "en")).toEqual({
       commentInDrawer: false,
       launcherLabel: "Reply to comment",
       readOnlyNotice: null,
+      invitesReply: true,
     });
     expect(feedbackPresentation(null, "en")).toEqual({
       commentInDrawer: false,
       launcherLabel: "Open comment discussion",
       readOnlyNotice: null,
+      invitesReply: true,
+    });
+  });
+});
+
+// SCRUM-395: an Admin only reads the discussion (PBI-6, server discussion.py), so the editor offers to view the
+// comment and does not invite a reply. The thread itself still follows the server's can_reply.
+describe("feedbackPresentation for a reader who cannot reply (SCRUM-395)", () => {
+  it("Negatif: offers Lihat komentar without an invitation while the case needs revision", () => {
+    expect(feedbackPresentation("needs_revision", "id", { readOnly: true })).toEqual({
+      commentInDrawer: false,
+      launcherLabel: "Lihat komentar",
+      readOnlyNotice: null,
+      invitesReply: false,
+    });
+  });
+
+  it("Edge: an open case and an approved case are read the same way as before, without an invitation", () => {
+    expect(feedbackPresentation("in_review", "id", { readOnly: true })).toMatchObject({
+      launcherLabel: "Buka diskusi komentar",
+      invitesReply: false,
+    });
+    expect(feedbackPresentation("approved", "id", { readOnly: true })).toMatchObject({
+      launcherLabel: "Lihat komentar",
+      readOnlyNotice: "Kasus sudah disetujui. Komentar dan thread hanya dapat dibaca.",
+      invitesReply: false,
     });
   });
 });

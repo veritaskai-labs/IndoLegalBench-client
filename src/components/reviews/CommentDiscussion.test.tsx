@@ -19,7 +19,7 @@ describe('CommentDiscussion', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Memuat diskusi');
     expect(await screen.findByText('Mohon perjelas rujukan.')).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('a1');
-    expect(screen.getByRole('link', { name: 'Kembali ke dashboard' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.getByRole('link', { name: 'Kembali ke kasus' })).toHaveAttribute('href', '/cases/c1');
     expect(screen.getByText('Belum ada balasan.')).toBeInTheDocument();
     expect(screen.getByLabelText('Balasan Anda')).toHaveAccessibleDescription(/5.000/);
     expect(screen.getByRole('button', { name: 'Kirim balasan' })).toBeDisabled();
@@ -159,4 +159,42 @@ it('uses English chrome and leaves the reviewer comment unchanged', async () => 
   expect(await screen.findByRole('link', { name: 'Back to dashboard' })).toBeInTheDocument();
   expect(screen.getByText('Mohon perjelas rujukan.')).toBeInTheDocument();
   expect(screen.getByText('Reviewer A')).toBeInTheDocument();
+});
+
+describe('CommentDiscussion read-only thread and way back (SCRUM-395)', () => {
+  it('Negatif: a reader who cannot reply is not invited to start the conversation', async () => {
+    get.mockResolvedValue(thread({ can_reply: false }));
+    render(<CommentDiscussion assignmentId="a1" />);
+    expect(await screen.findByText('Belum ada balasan.')).toBeInTheDocument();
+    expect(screen.queryByText(/Mulai dengan pertanyaan/)).toBeNull();
+    expect(screen.getByText('Hanya penulis kasus dan pemilik komentar yang dapat membalas.')).toBeInTheDocument();
+  });
+
+  it('Edge: a read-only notice from the page also hides the invitation', async () => {
+    render(<CommentDiscussion assignmentId="a1" embedded readOnlyNotice="Kasus sudah disetujui." />);
+    expect(await screen.findByText('Belum ada balasan.')).toBeInTheDocument();
+    expect(screen.queryByText(/Mulai dengan pertanyaan/)).toBeNull();
+  });
+
+  it('Positif: a party who can reply is still invited', async () => {
+    render(<CommentDiscussion assignmentId="a1" />);
+    expect(await screen.findByText(/Mulai dengan pertanyaan/)).toBeInTheDocument();
+  });
+
+  it('Positif: goes back to the case when nothing says where the reader came from', async () => {
+    render(<CommentDiscussion assignmentId="a1" />);
+    const back = await screen.findByRole('link', { name: 'Kembali ke kasus' });
+    expect(back).toHaveAttribute('href', '/cases/c1');
+    expect(screen.queryByRole('link', { name: 'Kembali ke dashboard' })).toBeNull();
+  });
+
+  it('Positif: goes back to the activity log when it came from there', async () => {
+    render(<CommentDiscussion assignmentId="a1" from="/admin/audit" />);
+    expect(await screen.findByRole('link', { name: 'Kembali ke riwayat aktivitas' })).toHaveAttribute('href', '/admin/audit');
+  });
+
+  it('Negatif: ignores an outside address and goes back to the case', async () => {
+    render(<CommentDiscussion assignmentId="a1" from="//evil.example" />);
+    expect(await screen.findByRole('link', { name: 'Kembali ke kasus' })).toHaveAttribute('href', '/cases/c1');
+  });
 });

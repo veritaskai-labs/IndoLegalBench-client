@@ -106,7 +106,7 @@ function Message({ reply, mine }: Readonly<{ reply: CommentReply; mine: boolean 
   );
 }
 
-type Props = { assignmentId: string; embedded?: boolean; draft?: string; onDraftChange?: (value: string) => void; onBusyChange?: (busy: boolean) => void; readOnlyNotice?: string | null };
+type Props = { assignmentId: string; embedded?: boolean; draft?: string; onDraftChange?: (value: string) => void; onBusyChange?: (busy: boolean) => void; readOnlyNotice?: string | null; /** SCRUM-395 red stub. */ from?: string | null };
 
 /** Komponen percakapan yang sama dipakai panel dan tautan langsung dari notifikasi. */
 export function CommentDiscussion({ assignmentId, embedded = false, draft, onDraftChange, onBusyChange, readOnlyNotice = null }: Readonly<Props>) {

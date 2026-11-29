@@ -8,6 +8,8 @@ export type FeedbackPresentation = {
   launcherLabel: string;
   /** Bila ada, panel diskusi hanya dibaca: keterangan ini menggantikan form balasan. */
   readOnlyNotice: string | null;
+  /** SCRUM-395 red stub. */
+  invitesReply: boolean;
 };
 
 const COPY = messages(both({
@@ -18,11 +20,15 @@ const COPY = messages(both({
 }));
 
 /** status null berarti kasus belum dimuat. */
-export function feedbackPresentation(status: CaseStatus | null, locale: Locale = getLanguage()): FeedbackPresentation {
+export function feedbackPresentation(
+  status: CaseStatus | null,
+  locale: Locale = getLanguage(),
+  _options: Readonly<{ readOnly?: boolean }> = {},
+): FeedbackPresentation {
   const copy = text(COPY, locale);
-  if (status === "needs_revision") return { commentInDrawer: false, launcherLabel: copy.reply, readOnlyNotice: null };
+  if (status === "needs_revision") return { commentInDrawer: false, launcherLabel: copy.reply, readOnlyNotice: null, invitesReply: true };
   if (status === "approved") {
-    return { commentInDrawer: true, launcherLabel: copy.view, readOnlyNotice: copy.approvedNotice };
+    return { commentInDrawer: true, launcherLabel: copy.view, readOnlyNotice: copy.approvedNotice, invitesReply: false };
   }
-  return { commentInDrawer: false, launcherLabel: copy.open, readOnlyNotice: null };
+  return { commentInDrawer: false, launcherLabel: copy.open, readOnlyNotice: null, invitesReply: true };
 }
