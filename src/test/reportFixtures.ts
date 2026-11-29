@@ -151,7 +151,11 @@ export function devTestReport(overrides: Partial<ReportDetail> = {}): ReportDeta
   });
 }
 
-/** One row of GET /reports/eligible-sessions (SCRUM-321, case_kinds from SCRUM-361): eligible, automatic, judge-1, product p-1. */
+/**
+ * One row of GET /reports/eligible-sessions (SCRUM-321, case_kinds from SCRUM-361, rubric/suite/counts from SCRUM-387):
+ * eligible, automatic, judge-1, product p-1. Dev and total counts are left out, as the server does for Viewer and
+ * Contributor; pass them for Admin and Developer AI.
+ */
 export function eligibleSession(overrides: Partial<EligibleSession> = {}): EligibleSession {
   return {
     session_id: "s-1",
@@ -164,6 +168,9 @@ export function eligibleSession(overrides: Partial<EligibleSession> = {}): Eligi
     status: "finished",
     judge_model_version: "judge-1",
     case_kinds: ["test"],
+    rubric_label: "Rubrik v3",
+    suite_labels: ["Suite Pidana"],
+    test_case_count: 40,
     eligible: true,
     reasons: [],
     ...overrides,
