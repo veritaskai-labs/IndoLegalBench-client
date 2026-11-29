@@ -9,6 +9,7 @@ export const ICON = {
   otomatis: "M6 4l14 8-14 8z",
   manual: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
   laporan: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  tren: "M22 7l-8.5 8.5-5-5L2 17M16 7h6v6",
   pengguna:
     "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
   riwayat: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",

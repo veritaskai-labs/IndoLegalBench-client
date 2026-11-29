@@ -4,17 +4,22 @@ import Link from "next/link";
 import { useId } from "react";
 
 import { GradedSessionList } from "@/components/grading/GradedSessionList";
+import { buttonClasses, Icon, PageTitle } from "@/components/ui";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useAuth } from "@/hooks/useAuth";
 import { useGradedSessions } from "@/hooks/useGradedSessions";
 import { canSeeGradedSessions } from "@/lib/grading/gradingRules";
+import type { IconName } from "@/lib/icons";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(
   both({
     title: ["Laporan", "Reports"],
+    intro: [
+      "Bandingkan produk AI, buka laporan yang sudah terbit, dan pantau tren kualitas dari waktu ke waktu.",
+      "Compare AI products, open the reports that are published, and follow the quality trend over time.",
+    ],
     comparisonTitle: ["Laporan perbandingan", "Comparison reports"],
     comparisonBody: [
       "Laporan tersimpan yang membandingkan beberapa produk dari hasil beku, lengkap dengan PDF-nya.",
@@ -43,7 +48,8 @@ const COPY = messages(
 
 /**
  * Semua peran membuka laporan perbandingan (PBI-15, D9). Hasil penilaian sesi hanya untuk Admin, Viewer, dan
- * Kontributor (PBI-14 AC8, PBI-24 AC10), karena server menolaknya untuk Developer AI.
+ * Kontributor (PBI-14 AC8, PBI-24 AC10), karena server menolaknya untuk Developer AI. Tata letaknya mengikuti frame
+ * Figma Laporan (SCRUM-392, PBI-25 AC16): subjudul, tiga kartu sejajar, lalu daftar hasil penilaian.
  */
 export function ReportsOverview() {
   const copy = useText(COPY);
@@ -52,80 +58,46 @@ export function ReportsOverview() {
   if (auth.status !== "authenticated") return null;
 
   return (
-    <div className="space-y-6">
-      <PageTitle>{copy.title}</PageTitle>
-      <ComparisonReportsSection />
-      <PublishedReportsSection />
-      <TrendSection />
+    <div className="space-y-8">
+      <div>
+        <PageTitle>{copy.title}</PageTitle>
+        <p className="mt-2 text-sm text-muted">{copy.intro}</p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ReportCard icon="laporan" title={copy.comparisonTitle} body={copy.comparisonBody} href="/reports/comparisons" open={copy.comparisonOpen} />
+        {/* Buka laporan terbit hitam (PBI-25 AC11); dua tombol lain berbingkai seperti di Figma. */}
+        <ReportCard icon="centang" title={copy.publishedTitle} body={copy.publishedBody} href="/reports/published" open={copy.publishedOpen} primary />
+        <ReportCard icon="tren" title={copy.trendTitle} body={copy.trendBody} href="/reports/trend" open={copy.trendOpen} />
+      </div>
       {canSeeGradedSessions(auth.user.role) && <GradedSessionsSection />}
     </div>
   );
 }
 
-function ComparisonReportsSection() {
-  const copy = useText(COPY);
+type CardProps = Readonly<{ icon: IconName; title: string; body: string; href: string; open: string; primary?: boolean }>;
+
+/**
+ * Satu kartu laporan: ikon, judul, penjelasan, dan tombol buka. Tiga kartu laporan memakai ini, jadi bentuknya
+ * satu tempat. Laporan terbit untuk semua pengguna (PBI-17 AC9); tren untuk semua peran, filter jenis kasusnya
+ * yang berbeda per peran (PBI-17 AC1, AC12).
+ */
+function ReportCard({ icon, title, body, href, open, primary = false }: CardProps) {
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <div>
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">
-          {copy.comparisonTitle}
-        </h2>
-        <p className="text-sm text-slate-600">{copy.comparisonBody}</p>
+    <section aria-labelledby={headingId} className="flex flex-col rounded-control border border-line bg-paper p-5">
+      <span className="mb-4 flex size-9 items-center justify-center rounded-control bg-surface text-ink">
+        <Icon name={icon} size={18} />
+      </span>
+      <h2 id={headingId} className="font-serif text-xl font-medium leading-7 text-ink">
+        {title}
+      </h2>
+      <p className="mb-5 mt-1.5 text-sm text-muted">{body}</p>
+      <div className="mt-auto">
+        <Link href={href} className={buttonClasses({ variant: primary ? "primary" : "ghost" })}>
+          {open}
+        </Link>
       </div>
-      <Link
-        href="/reports/comparisons"
-        className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
-      >
-        {copy.comparisonOpen}
-      </Link>
-    </section>
-  );
-}
-
-/** Laporan terbit untuk semua pengguna yang login (PBI-17 AC9). */
-function PublishedReportsSection() {
-  const copy = useText(COPY);
-  const headingId = useId();
-
-  return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <div>
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">
-          {copy.publishedTitle}
-        </h2>
-        <p className="text-sm text-slate-600">{copy.publishedBody}</p>
-      </div>
-      <Link
-        href="/reports/published"
-        className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
-      >
-        {copy.publishedOpen}
-      </Link>
-    </section>
-  );
-}
-
-/** Semua peran membuka tren; filter jenis kasus di halamannya yang berbeda per peran (PBI-17 AC1, AC12). */
-function TrendSection() {
-  const copy = useText(COPY);
-  const headingId = useId();
-
-  return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <div>
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">
-          {copy.trendTitle}
-        </h2>
-        <p className="text-sm text-slate-600">{copy.trendBody}</p>
-      </div>
-      <Link
-        href="/reports/trend"
-        className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
-      >
-        {copy.trendOpen}
-      </Link>
     </section>
   );
 }
@@ -139,10 +111,10 @@ function GradedSessionsSection() {
   return (
     <section aria-labelledby={headingId} className="space-y-3">
       <div>
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">
+        <h2 id={headingId} className="font-serif text-[22px] font-medium leading-7 text-ink">
           {copy.gradedTitle}
         </h2>
-        <p className="text-sm text-slate-600">{copy.gradedBody}</p>
+        <p className="mt-1.5 text-sm text-muted">{copy.gradedBody}</p>
       </div>
       <GradedSessionList sessions={sessions} />
     </section>
