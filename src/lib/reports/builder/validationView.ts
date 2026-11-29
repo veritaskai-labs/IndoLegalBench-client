@@ -49,6 +49,15 @@ export interface ValidationView {
   blocking: boolean;
 }
 
+/**
+ * The general violations to show now. The server answers NEED_AT_LEAST_TWO_PRODUCTS for an empty pick too, which put
+ * an error on the page before the user had done anything (SCRUM-393). That one waits for the first picked session;
+ * every other violation shows as before, and Create stays off either way (view.blocking is unchanged).
+ */
+export function generalToShow(general: readonly ReportViolation[], pickedCount: number): ReportViolation[] {
+  return pickedCount > 0 ? [...general] : general.filter((violation) => violation.code !== "NEED_AT_LEAST_TWO_PRODUCTS");
+}
+
 export interface ScopeOption {
   scope: ScoreScope;
   disabled: boolean;
