@@ -118,7 +118,7 @@ describe("IconButton", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
-  it("does not call onClick when disabled, but still explains the icon on hover", () => {
+  it("does not call onClick when disabled, but stays focusable and still explains the icon on hover", () => {
     // Arrange
     const onClick = vi.fn();
     render(<IconButton icon="hapus" label="Hapus A" tooltip="Hapus suite" onClick={onClick} disabled />);
@@ -126,12 +126,21 @@ describe("IconButton", () => {
 
     // Act
     fireEvent.click(button);
-    fireEvent.mouseEnter(button.parentElement as HTMLElement);
+    fireEvent.mouseEnter(button);
 
     // Assert
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).not.toBeDisabled();
     expect(onClick).not.toHaveBeenCalled();
     expect(screen.getByRole("tooltip")).toHaveTextContent("Hapus suite");
+  });
+
+  it("is not marked aria-disabled while enabled", () => {
+    // Arrange + Act
+    render(<IconButton icon="hapus" label="Hapus A" tooltip="Hapus suite" onClick={vi.fn()} />);
+
+    // Assert
+    expect(screen.getByRole("button", { name: "Hapus A" })).not.toHaveAttribute("aria-disabled");
   });
 
   it("renders a link, not a button, when given an href", () => {

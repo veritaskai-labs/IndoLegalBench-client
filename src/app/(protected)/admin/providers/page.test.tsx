@@ -406,8 +406,8 @@ describe("ProvidersPage connection test (AC3)", () => {
     await user.click(screen.getByRole("button", { name: "Uji koneksi DeepSeek" }));
 
     expect(within(deepseek).getByText(/Menguji koneksi/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Uji koneksi DeepSeek" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Uji koneksi Gemini" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Uji koneksi DeepSeek" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Uji koneksi Gemini" })).not.toHaveAttribute("aria-disabled");
 
     finish({ status: "ok", latency_ms: 420 });
 
