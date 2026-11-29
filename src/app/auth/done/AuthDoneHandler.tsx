@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ApiError, apiFetch } from "@/lib/apiClient";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import {
   ROLE_HOME_PATH,
   isSessionExpiredCode,
@@ -36,20 +38,30 @@ const MESSAGE_CLASS = "mt-3 text-sm text-zinc-600 dark:text-zinc-400";
 const PRIMARY_BUTTON_CLASS =
   "inline-flex w-full items-center justify-center rounded-lg bg-indigo-900 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-900 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-400";
 
-const AUTH_ERROR_COPY: Record<
-  AuthErrorCode,
-  { title: string; message: string }
-> = {
-  USER_NOT_REGISTERED: {
-    title: "Akun Anda belum terdaftar",
-    message:
-      "Akun Veritask Anda belum terdaftar di IndoLegalBench. Hubungi Admin untuk didaftarkan.",
-  },
-  USER_DEACTIVATED: {
-    title: "Akun Anda telah dinonaktifkan",
-    message:
-      "Akun ini tidak dapat digunakan untuk masuk. Hubungi Admin jika Anda merasa ini keliru.",
-  },
+const COPY = messages(both({
+  processing: ["Memproses login Anda...", "Processing your sign-in..."],
+  backToLogin: ["Kembali ke halaman masuk", "Back to the sign-in page"],
+  notRegisteredTitle: ["Akun Anda belum terdaftar", "Your account is not registered"],
+  notRegisteredMessage: [
+    "Akun Veritask Anda belum terdaftar di IndoLegalBench. Hubungi Admin untuk didaftarkan.",
+    "Your Veritask account is not registered in IndoLegalBench. Contact an Admin to get registered.",
+  ],
+  deactivatedTitle: ["Akun Anda telah dinonaktifkan", "Your account has been deactivated"],
+  deactivatedMessage: [
+    "Akun ini tidak dapat digunakan untuk masuk. Hubungi Admin jika Anda merasa ini keliru.",
+    "This account cannot be used to sign in. Contact an Admin if you think this is a mistake.",
+  ],
+  failedTitle: ["Gagal memproses login", "Could not process the sign-in"],
+  failedMessage: [
+    "Terjadi kendala saat mengambil data akun Anda. Silakan coba lagi.",
+    "Something went wrong while fetching your account data. Please try again.",
+  ],
+  retry: ["Coba lagi", "Try again"],
+}));
+
+const AUTH_ERROR_KEYS: Record<AuthErrorCode, { title: "notRegisteredTitle" | "deactivatedTitle"; message: "notRegisteredMessage" | "deactivatedMessage" }> = {
+  USER_NOT_REGISTERED: { title: "notRegisteredTitle", message: "notRegisteredMessage" },
+  USER_DEACTIVATED: { title: "deactivatedTitle", message: "deactivatedMessage" },
 };
 
 // Safely read a field from an unknown JSON body.
@@ -61,6 +73,7 @@ function readField(body: unknown, key: string): unknown {
 }
 
 export function AuthDoneHandler({ initialErrorCode }: Readonly<AuthDoneHandlerProps>) {
+  const copy = useText(COPY);
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<ViewState>(
@@ -131,7 +144,7 @@ export function AuthDoneHandler({ initialErrorCode }: Readonly<AuthDoneHandlerPr
             className="size-8 animate-spin rounded-full border-4 border-zinc-300 border-t-indigo-900 dark:border-zinc-700 dark:border-t-indigo-400"
           />
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Memproses login Anda...
+            {copy.processing}
           </p>
         </div>
       </main>
@@ -139,14 +152,14 @@ export function AuthDoneHandler({ initialErrorCode }: Readonly<AuthDoneHandlerPr
   }
 
   if (state.status === "auth-error") {
-    const copy = AUTH_ERROR_COPY[state.code];
+    const keys = AUTH_ERROR_KEYS[state.code];
     return (
       <main className={PAGE_CLASS}>
         <div role="alert" className={CARD_CLASS}>
-          <h1 className={TITLE_CLASS}>{copy.title}</h1>
-          <p className={MESSAGE_CLASS}>{copy.message}</p>
+          <h1 className={TITLE_CLASS}>{copy[keys.title]}</h1>
+          <p className={MESSAGE_CLASS}>{copy[keys.message]}</p>
           <Link href="/login" className={`mt-8 ${PRIMARY_BUTTON_CLASS}`}>
-            Kembali ke halaman masuk
+            {copy.backToLogin}
           </Link>
         </div>
       </main>
@@ -156,22 +169,22 @@ export function AuthDoneHandler({ initialErrorCode }: Readonly<AuthDoneHandlerPr
   return (
     <main className={PAGE_CLASS}>
       <div role="alert" className={CARD_CLASS}>
-        <h1 className={TITLE_CLASS}>Gagal memproses login</h1>
+        <h1 className={TITLE_CLASS}>{copy.failedTitle}</h1>
         <p className={MESSAGE_CLASS}>
-          Terjadi kendala saat mengambil data akun Anda. Silakan coba lagi.
+          {copy.failedMessage}
         </p>
         <button
           type="button"
           onClick={handleRetry}
           className={`mt-8 ${PRIMARY_BUTTON_CLASS}`}
         >
-          Coba lagi
+          {copy.retry}
         </button>
         <Link
           href="/login"
           className="mt-4 block text-sm text-zinc-600 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
         >
-          Kembali ke halaman masuk
+          {copy.backToLogin}
         </Link>
       </div>
     </main>

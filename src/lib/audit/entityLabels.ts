@@ -16,7 +16,8 @@ const ENTITIES = both({
   report: ["Laporan", "Report"],
 });
 
-export const ENTITY_LABEL: Record<AuditEntityType, string> = ENTITIES.id;
+/** Every entity type the log can name, in the order the filter lists them. */
+export const ENTITY_TYPES = Object.keys(ENTITIES.id) as AuditEntityType[];
 
 export function entityLabel(type: string, locale: Locale = getLanguage()): string {
   return Object.hasOwn(ENTITIES[locale], type) ? ENTITIES[locale][type as AuditEntityType] : type;
