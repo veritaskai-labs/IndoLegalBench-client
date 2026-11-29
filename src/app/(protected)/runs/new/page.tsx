@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { CreateMeasurementForm } from "@/components/measurements/CreateMeasurementForm";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { both, messages } from "@/lib/i18n/locale";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(both({
   list: ["Pengukuran otomatis", "Automatic measurement"],
@@ -50,9 +51,9 @@ export default function NewMeasurementPage() {
       />
 
       <header className="space-y-1">
-        <h1 className="text-xl font-bold text-slate-900">
+        <PageTitle>
           {copy.title}
-        </h1>
+        </PageTitle>
         <p className="text-sm text-slate-500">{copy.description}</p>
       </header>
 

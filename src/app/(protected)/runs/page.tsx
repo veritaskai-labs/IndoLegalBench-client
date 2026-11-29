@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { ActiveSessionsPanel } from "@/components/runs/ActiveSessionsPanel";
 import { ArchivedSessionsPanel } from "@/components/runs/ArchivedSessionsPanel";
-import { Tabs } from "@/components/ui";
+import { PageTitle, Tabs } from "@/components/ui";
 import { tabElementId, tabPanelId } from "@/components/ui/Tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useText } from "@/lib/i18n/LocaleProvider";
@@ -39,7 +39,7 @@ export default function RunsPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{copy.title}</h1>
+          <PageTitle>{copy.title}</PageTitle>
           <p className="text-sm text-slate-500">{copy.description}</p>
         </div>
         <Link

@@ -28,6 +28,7 @@ import { SessionErrorSummary } from "@/components/runs/SessionErrorSummary";
 import { useMeasurementProgress } from "@/hooks/useMeasurementProgress";
 import { useSessionResults } from "@/hooks/useSessionResults";
 import { failedAttempts } from "@/lib/runs/sessionErrors";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(both({
   back: ["Kembali ke Pengukuran otomatis", "Back to Automatic measurement"],
@@ -122,7 +123,7 @@ function SessionDetailView({
       <Breadcrumb items={[{ label: copy.list, href: "/runs" }, { label: session.label }]} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-semibold text-slate-900">{session.label}</h1>
+          <PageTitle>{session.label}</PageTitle>
           <output aria-label={copy.status}>
             <SessionStatusBadge status={session.status} stopReason={session.stop_reason} />
           </output>

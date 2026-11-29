@@ -43,7 +43,7 @@ import { canChangeTagAsAdmin, isTagLockedInEditor } from "@/lib/cases/splitTag";
 import type { CaseRead } from "@/types/case";
 import { caseReadPath } from "@/lib/cases/casePaths";
 import { decodeRouteParam } from "@/lib/routeParams";
-import { Breadcrumb } from "@/components/ui";
+import { Breadcrumb, PageTitle } from "@/components/ui";
 import { useSuiteName } from "@/hooks/useSuiteName";
 import Link from "next/link";
 
@@ -222,7 +222,7 @@ function CaseEditor({ caseId }: Readonly<{ caseId: string }>) {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-serif text-4xl leading-10 text-ink">{saved.case_code}</h1>
+            <PageTitle>{saved.case_code}</PageTitle>
             <CaseStatusBadge status={saved.status} />
             <SplitTagBadge tag={saved.split_tag} wasDev={saved.was_dev} />
           </div>

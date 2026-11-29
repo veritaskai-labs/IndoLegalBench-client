@@ -13,6 +13,7 @@ import { useAwaitingRevisionReviews } from "@/hooks/useAwaitingRevisionReviews";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { isReviewerRole } from "@/lib/reviews/verdictRules";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 type QueueTab = "queue" | "awaiting";
 
@@ -98,7 +99,7 @@ export default function ReviewsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-xl font-semibold text-slate-900">{copy.title}</h1>
+      <PageTitle>{copy.title}</PageTitle>
 
       <Tabs tabs={tabs} active={tab} onChange={showTab} label={copy.tabsLabel} idPrefix={TAB_PREFIX} />
       <div

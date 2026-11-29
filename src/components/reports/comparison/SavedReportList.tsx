@@ -16,6 +16,7 @@ import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsAp
 import type { ReportStatus, ReportSummary } from "@/types/reports";
 
 import { ProductListCell } from "./ProductListCell";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const STATUS_CHIP: Readonly<Record<ReportStatus, string>> = {
   saved: "bg-slate-100 text-slate-700",
@@ -106,7 +107,7 @@ export function SavedReportList({ gateway = httpReportsGateway }: Readonly<{ gat
       <Breadcrumb items={[{ label: words.reports, href: "/reports" }, { label: words.comparisonReports }]} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{words.comparisonReports}</h1>
+          <PageTitle>{words.comparisonReports}</PageTitle>
           <p className="text-sm text-slate-600">{copy.intro}</p>
         </div>
         {/* Semua peran boleh membuat laporan (SCRUM-321), jadi tautan ini tampil di setiap keadaan daftar. */}

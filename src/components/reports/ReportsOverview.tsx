@@ -10,6 +10,7 @@ import { useGradedSessions } from "@/hooks/useGradedSessions";
 import { canSeeGradedSessions } from "@/lib/grading/gradingRules";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(
   both({
@@ -52,7 +53,7 @@ export function ReportsOverview() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold text-slate-900">{copy.title}</h1>
+      <PageTitle>{copy.title}</PageTitle>
       <ComparisonReportsSection />
       <PublishedReportsSection />
       <TrendSection />

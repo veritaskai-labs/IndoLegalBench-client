@@ -19,6 +19,7 @@ import { caseFilterLabel, measurementPurposeLabel } from "@/lib/runs/sessionDeta
 import { AUTOMATIC_SESSION_STANDARD_REPETITIONS } from "@/types/measurement";
 import type { Role } from "@/types";
 import type { ManualSessionDetail } from "@/types/measurement";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(both({
   noAnswers: ["Sesi ini tidak memiliki jawaban untuk diisi.", "This session has no answers to fill in."],
@@ -167,7 +168,7 @@ export function ManualSessionHeader({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-900">{session.label}</h1>
+              <PageTitle>{session.label}</PageTitle>
               <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
                 {copy.manual}
               </span>

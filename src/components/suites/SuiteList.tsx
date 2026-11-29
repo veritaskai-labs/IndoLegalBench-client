@@ -1,17 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useMemo } from "react";
 import {
   Badge,
-  buttonClasses,
   type Column,
   DataTable,
   EmptyState,
   ErrorState,
-  Icon,
+  IconButton,
   LoadingSkeleton,
 } from "@/components/ui";
 import { formatRelativeTime, formatWib, formatWibDate } from "@/lib/datetime/formatWib";
@@ -33,6 +29,8 @@ const COPY = messages(both({
   createCase: ["Buat kasus", "Create case"],
   addCase: ["Tambah kasus", "Add case"],
   caseInSuite: ["{action} di {name}", "{action} in {name}"],
+  openLabel: ["Buka {name}", "Open {name}"],
+  openTip: ["Buka suite", "Open suite"],
   editLabel: ["Ubah {name}", "Edit {name}"],
   editTip: ["Ubah judul atau deskripsi suite", "Edit the suite title or description"],
   activateLabel: ["Aktifkan {name}", "Activate {name}"],
@@ -68,89 +66,6 @@ type Props = {
   onDelete: (suite: Suite) => void;
   onArchive: (suite: Suite) => void;
 };
-
-const TOOLTIP_DELAY_MS = 1000;
-
-function ActionIconButton({
-  ariaLabel,
-  tooltip,
-  tone = "neutral",
-  onClick,
-  children,
-}: Readonly<{
-  ariaLabel: string;
-  tooltip: string;
-  tone?: "neutral" | "danger";
-  onClick: () => void;
-  children: ReactNode;
-}>) {
-  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  function clearTimer() {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }
-
-  function scheduleTooltip() {
-    clearTimer();
-    timerRef.current = setTimeout(() => {
-      const rect = buttonRef.current?.getBoundingClientRect();
-      if (rect) {
-        setCoords({
-          top: rect.top - 6,
-          right: Math.max(8, window.innerWidth - rect.right),
-        });
-      }
-    }, TOOLTIP_DELAY_MS);
-  }
-
-  function hideTooltip() {
-    clearTimer();
-    setCoords(null);
-  }
-
-  useEffect(() => clearTimer, []);
-
-  return (
-    <div className="relative inline-flex">
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-label={ariaLabel}
-        onClick={() => {
-          hideTooltip();
-          onClick();
-        }}
-        onMouseEnter={scheduleTooltip}
-        onMouseLeave={hideTooltip}
-        onFocus={scheduleTooltip}
-        onBlur={hideTooltip}
-        className={`inline-flex size-7 cursor-pointer items-center justify-center rounded-control transition-colors ${
-          tone === "danger"
-            ? "text-danger hover:bg-danger-wash"
-            : "text-ink-soft hover:bg-surface hover:text-ink"
-        }`}
-      >
-        {children}
-      </button>
-      {coords !== null &&
-        createPortal(
-          <span
-            role="tooltip"
-            style={{ top: coords.top, right: coords.right }}
-            className="pointer-events-none fixed z-50 -translate-y-full whitespace-nowrap rounded-tag bg-ink px-2 py-1 text-xs font-medium text-paper shadow-menu"
-          >
-            {tooltip}
-          </span>,
-          document.body,
-        )}
-    </div>
-  );
-}
 
 function renderStatusBadge(status: string, copy: SuiteCopy) {
   if (status === "active") {
@@ -192,12 +107,7 @@ function buildSuiteColumns({
       sortable: true,
       cell: (suite) => (
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/suites/${encodeURIComponent(suite.id)}`}
-            className="font-semibold text-ink hover:underline"
-          >
-            {suite.name}
-          </Link>
+          <span className="font-semibold text-ink">{suite.name}</span>
           {suite.is_empty && <Badge tone="amber">{copy.empty}</Badge>}
         </div>
       ),
@@ -246,61 +156,42 @@ function buildSuiteColumns({
     },
   ];
 
-  if (canManage) {
-    base.push({
-      key: "actions",
-      header: copy.actions,
-      cell: (suite) => {
-        const isZeroCases = suite.case_count === 0;
-        const caseActionText = isZeroCases ? copy.createCase : copy.addCase;
-        const caseActionLabel = fill(copy.caseInSuite, { action: caseActionText, name: suite.name });
+  base.push({
+    key: "actions",
+    header: copy.actions,
+    cell: (suite) => {
+      const caseActionText = suite.case_count === 0 ? copy.createCase : copy.addCase;
+      const suiteHref = `/suites/${encodeURIComponent(suite.id)}`;
 
-        return (
-          <div className="flex items-center justify-end gap-2">
-            {canCreateCase && suite.status === "active" && (
-              <Link
-                href={`/suites/${encodeURIComponent(suite.id)}/cases/new`}
-                aria-label={caseActionLabel}
-                className={`${buttonClasses({ variant: "ghost", size: "sm" })} min-w-[110px] justify-center`}
-              >
-                {caseActionText}
-              </Link>
-            )}
-            <div className="flex items-center gap-0.5">
-              <ActionIconButton
-                ariaLabel={fill(copy.editLabel, { name: suite.name })}
-                tooltip={copy.editTip}
-                onClick={() => onEdit(suite)}
-              >
-                <Icon name="manual" />
-              </ActionIconButton>
-              <ActionIconButton
-                ariaLabel={
-                  suite.status === "archived"
-                    ? fill(copy.activateLabel, { name: suite.name })
-                    : fill(copy.archiveLabel, { name: suite.name })
-                }
+      return (
+        <div className="flex items-center justify-end gap-0.5">
+          <IconButton icon="tinjauan" href={suiteHref} label={fill(copy.openLabel, { name: suite.name })} tooltip={copy.openTip} />
+          {canManage && canCreateCase && suite.status === "active" && (
+            <IconButton
+              icon="tambah"
+              href={`${suiteHref}/cases/new`}
+              label={fill(copy.caseInSuite, { action: caseActionText, name: suite.name })}
+              tooltip={caseActionText}
+            />
+          )}
+          {canManage && (
+            <>
+              <IconButton icon="manual" label={fill(copy.editLabel, { name: suite.name })} tooltip={copy.editTip} onClick={() => onEdit(suite)} />
+              <IconButton
+                icon={suite.status === "archived" ? "aktifkan" : "arsipkan"}
+                label={fill(suite.status === "archived" ? copy.activateLabel : copy.archiveLabel, { name: suite.name })}
                 tooltip={suite.status === "archived" ? copy.activateTip : copy.archiveTip}
                 onClick={() => onArchive(suite)}
-              >
-                <Icon name={suite.status === "archived" ? "aktifkan" : "arsipkan"} />
-              </ActionIconButton>
+              />
               {suite.status === "active" && (
-                <ActionIconButton
-                  ariaLabel={fill(copy.removeLabel, { name: suite.name })}
-                  tooltip={copy.removeTip}
-                  tone="danger"
-                  onClick={() => onDelete(suite)}
-                >
-                  <Icon name="hapus" />
-                </ActionIconButton>
+                <IconButton icon="hapus" label={fill(copy.removeLabel, { name: suite.name })} tooltip={copy.removeTip} tone="danger" onClick={() => onDelete(suite)} />
               )}
-            </div>
-          </div>
-        );
-      },
-    });
-  }
+            </>
+          )}
+        </div>
+      );
+    },
+  });
 
   return base;
 }
@@ -319,7 +210,6 @@ export function SuiteList({
   onArchive,
 }: Readonly<Props>) {
   const copy = useText(COPY);
-  const router = useRouter();
   const columns = useMemo<Column<Suite>[]>(
     () =>
       buildSuiteColumns({
@@ -387,7 +277,6 @@ export function SuiteList({
         caption={copy.caption}
         initialSort={{ key: "updated_at", direction: "desc" }}
         resetPageOnDataChange={false}
-        onRowClick={(suite) => router.push(`/suites/${encodeURIComponent(suite.id)}`)}
       />
     </div>
   );

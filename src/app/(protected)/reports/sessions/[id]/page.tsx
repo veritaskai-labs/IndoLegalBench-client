@@ -8,6 +8,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { useSessionResults } from "@/hooks/useSessionResults";
 import { decodeRouteParam } from "@/lib/routeParams";
 import { nonBlankText } from "@/lib/text";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const GENERAL_TITLE = "Hasil penilaian sesi";
 
@@ -32,7 +33,7 @@ export default function SessionResultsReportPage() {
         items={[{ label: "Laporan", href: "/reports" }, { label: results.status === "loading" ? null : title }]}
       />
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
+        <PageTitle>{title}</PageTitle>
         {productName && <p className="text-sm text-slate-600">Produk: {productName}</p>}
       </div>
       <GradingResultsBody results={results} />
