@@ -35,7 +35,7 @@ const COPY = messages(both({
 function BackToQueue() {
   const copy = useText(COPY);
   return (
-    <Link href="/reviews" className="text-xs font-medium text-indigo-600 hover:text-indigo-800">
+    <Link href="/reviews" className="text-xs font-medium text-accent-ink hover:text-ink">
       {copy.back}
     </Link>
   );

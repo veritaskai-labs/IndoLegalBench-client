@@ -48,6 +48,11 @@ describe("VerdictForm", () => {
     expect(send()).toBeDisabled();
   });
 
+  it("draws the send button black, like every primary button (SCRUM-390)", () => {
+    renderForm();
+    expect(send()).toHaveClass("bg-ink", "text-paper");
+  });
+
   // Positive: the comment is optional when approving.
   it("sends an approval without a comment and hands the result to onSubmitted", async () => {
     // Arrange

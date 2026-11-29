@@ -5,7 +5,7 @@ import { DeleteProductDialog } from "@/components/providers/DeleteProductDialog"
 import { ProviderFormDialog } from "@/components/providers/ProviderFormDialog";
 import { ToggleActiveDialog } from "@/components/providers/ToggleActiveDialog";
 import { CredentialHint } from "@/components/ui/CredentialHint";
-import { EmptyState, ErrorState, IconButton, LoadingSkeleton, PageTitle } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Icon, IconButton, LoadingSkeleton, PageTitle } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { both, fill, messages, text } from "@/lib/i18n/locale";
@@ -96,7 +96,7 @@ const COPY = messages(both({
 }));
 
 const TYPE_BADGE: Record<MeasurementType, string> = {
-  automatic: "bg-indigo-50 text-indigo-800",
+  automatic: "bg-accent-wash text-accent-ink",
   manual: "bg-amber-50 text-amber-800",
 };
 
@@ -224,13 +224,10 @@ export default function ProvidersPage() {
           <PageTitle>{copy.title}</PageTitle>
           <p className="text-sm text-slate-500">{copy.intro}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setDialog({ mode: "create" })}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-        >
+        <Button onClick={() => setDialog({ mode: "create" })}>
+          <Icon name="tambah" />
           {copy.register}
-        </button>
+        </Button>
       </header>
 
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200">
