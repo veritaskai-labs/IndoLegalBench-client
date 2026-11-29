@@ -194,7 +194,6 @@ describe("DashboardPage", () => {
     authenticatedAs("Rina");
     useDashboardMock.mockReturnValue({
       status: "error",
-      message: "Gagal memuat dasbor.",
       reload: vi.fn(),
     });
 

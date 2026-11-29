@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { describe, expect, it } from "vitest";
 import { ManualSessionTable } from "./ManualSessionTable";
@@ -70,7 +71,37 @@ describe("ManualSessionTable (PBI-22 AC8, AC10, AC11)", () => {
     expect(screen.getByText("Sesi 3")).toBeInTheDocument();
     expect(screen.getByText("Selesai")).toBeInTheDocument();
     expect(screen.getByText("20 dari 20 jawaban terisi")).toBeInTheDocument();
-    expect(screen.getByText("Lihat detail")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Lihat detail Sesi 3" })).toHaveAttribute("href", "/manual-runs/s-3");
+  });
+
+  it("shows the session label as plain text and opens the session from icon actions with tooltips (PBI-25 AC12)", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(
+      <ManualSessionTable
+        sessions={[createMockSession({ id: "s-1", label: "Sesi 1", status: "not_filled" })]}
+        loading={false}
+      />,
+    );
+    const fill = screen.getByRole("link", { name: "Isi jawaban Sesi 1" });
+
+    // Act
+    await user.hover(fill);
+
+    // Assert
+    expect(screen.queryByRole("link", { name: "Sesi 1" })).not.toBeInTheDocument();
+    expect(screen.getByText("Sesi 1")).toBeInTheDocument();
+    expect(fill).toHaveAttribute("href", "/manual-runs/s-1");
+    expect(fill.textContent).toBe("");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Isi jawaban");
+  });
+
+  it("names the actions column Aksi", () => {
+    // Arrange + Act
+    render(<ManualSessionTable sessions={[]} loading={false} />);
+
+    // Assert
+    expect(screen.getByText("Aksi")).not.toHaveClass("sr-only");
   });
 
   it("draws the filled answers of each session as a bar", () => {
@@ -121,7 +152,7 @@ describe("ManualSessionTable English", () => {
         <ManualSessionTable sessions={[createMockSession()]} loading={false} />
       </LocaleProvider>,
     );
-    expect(screen.getByRole("link", { name: "Fill in answers" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Fill in answers Uji Manual Justisio" })).toBeInTheDocument();
     expect(screen.getByText("Uji Manual Justisio")).toBeInTheDocument();
   });
 });

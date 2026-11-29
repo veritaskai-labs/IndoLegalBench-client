@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { SessionStatusBadge } from "@/components/runs/SessionStatusBadge";
-import { LoadingSkeleton, ProgressBar } from "@/components/ui";
+import { IconButton, LoadingSkeleton, ProgressBar } from "@/components/ui";
 import { formatWib } from "@/lib/datetime/formatWib";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { both, fill, messages } from "@/lib/i18n/locale";
@@ -22,7 +21,9 @@ const COPY = messages(both({
   filled: ["{completed} dari {total} jawaban terisi", "{completed} of {total} answers filled in"],
   percent: ["Persen jawaban terisi", "Percent of answers filled in"],
   view: ["Lihat detail", "View details"],
+  viewLabel: ["Lihat detail {label}", "View details {label}"],
   fill: ["Isi jawaban", "Fill in answers"],
+  fillLabel: ["Isi jawaban {label}", "Fill in answers {label}"],
 }));
 
 const COLUMNS = 9;
@@ -48,9 +49,7 @@ export function ManualSessionTable({
             <th scope="col" className="px-4 py-3">{copy.repetitions}</th>
             <th scope="col" className="px-4 py-3">{copy.status}</th>
             <th scope="col" className="px-4 py-3">{copy.progress}</th>
-            <th scope="col" className="px-4 py-3">
-              <span className="sr-only">{copy.actions}</span>
-            </th>
+            <th scope="col" className="px-4 py-3">{copy.actions}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -70,14 +69,11 @@ function ManualSessionRow({ session }: Readonly<{ session: SessionListItem }>) {
   const { completed, total } = session.progress;
   const progressText = fill(copy.filled, { completed, total });
   const progressPercent = total > 0 ? (completed / total) * 100 : 0;
+  const finalized = session.status === "finalized";
 
   return (
     <tr className="align-top hover:bg-slate-50/50">
-      <td className="px-4 py-3 font-medium text-slate-900">
-        <Link href={`/manual-runs/${encodeURIComponent(session.id)}`} className="hover:underline">
-          {session.label}
-        </Link>
-      </td>
+      <td className="px-4 py-3 font-medium text-slate-900">{session.label}</td>
       <td className="px-4 py-3 whitespace-nowrap text-slate-600">{formatWib(session.created_at)}</td>
       <td className="px-4 py-3 text-slate-600">{unknownName(session.created_by_name, locale)}</td>
       <td className="px-4 py-3 text-slate-600">{unknownName(session.product_name, locale)}</td>
@@ -90,13 +86,13 @@ function ManualSessionRow({ session }: Readonly<{ session: SessionListItem }>) {
         {progressText}
         <ProgressBar percent={progressPercent} label={copy.percent} className="mt-1.5" />
       </td>
-      <td className="px-4 py-3 text-right whitespace-nowrap">
-        <Link
+      <td className="px-4 py-3 whitespace-nowrap">
+        <IconButton
+          icon={finalized ? "tinjauan" : "manual"}
           href={`/manual-runs/${encodeURIComponent(session.id)}`}
-          className="text-xs font-medium text-accent-ink hover:text-ink hover:underline"
-        >
-          {session.status === "finalized" ? copy.view : copy.fill}
-        </Link>
+          label={fill(finalized ? copy.viewLabel : copy.fillLabel, { label: session.label })}
+          tooltip={finalized ? copy.view : copy.fill}
+        />
       </td>
     </tr>
   );

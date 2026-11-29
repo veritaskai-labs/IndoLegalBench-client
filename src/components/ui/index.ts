@@ -14,6 +14,7 @@ export * from "./EmptyState";
 export * from "./ErrorState";
 export * from "./FormField";
 export * from "./Icon";
+export * from "./IconButton";
 export * from "./Input";
 export * from "./LoadingSkeleton";
 export * from "./LoadingState";
@@ -26,3 +27,6 @@ export * from "./DataTable";
 export * from "./Pager";
 export * from "./ProgressBar";
 export * from "./BarChart";
+export * from "./PageTitle";
+
+export * from "./SideSheet";

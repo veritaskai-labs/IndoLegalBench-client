@@ -14,6 +14,7 @@ import { httpPublicationGateway, type PublicationGateway } from "@/lib/reports/p
 import { productLabelsText, publishedListErrorMessage, versionLabel } from "@/lib/reports/publicationRules";
 import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
 import type { PublishedReportListItem } from "@/types/reports";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const CELL = "px-3 py-2 align-top";
 
@@ -92,7 +93,7 @@ export function PublishedReportList({ gateway = httpPublicationGateway }: Readon
     <div className="space-y-6">
       <Breadcrumb items={[{ label: words.reports, href: "/reports" }, { label: words.publishedReports }]} />
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">{words.publishedReports}</h1>
+        <PageTitle>{words.publishedReports}</PageTitle>
         <p className="text-sm text-slate-600">
           {copy.intro}{" "}
           <Link href="/reports/comparisons" className="font-medium text-indigo-700 hover:underline">

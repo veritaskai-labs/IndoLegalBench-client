@@ -6,6 +6,7 @@ import { both, fill, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { reviewCopyToSections } from "@/lib/reviews/reviewCaseSections";
 import type { ReviewCopy } from "@/types/review";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 /** Kode kasus, pertanyaan, dan tag ada di kepala halaman, jadi tidak diulang di daftar bagian. */
 const HEADER_SECTIONS: readonly string[] = ["case_code", "identity.question", "split_tag"];
@@ -29,7 +30,7 @@ export function ReviewCaseContent({ copy }: Readonly<{ copy: ReviewCopy }>) {
           <span className="text-slate-500">{fill(text.version, { version: copy.version_no })}</span>
           <SplitTagBadge tag={copy.split_tag} infoOnly />
         </p>
-        <h1 className="text-xl font-semibold text-slate-900">{copy.identity.question}</h1>
+        <PageTitle>{copy.identity.question}</PageTitle>
       </header>
 
       <CaseSectionList sections={reviewCopyToSections(copy)} omit={HEADER_SECTIONS} />

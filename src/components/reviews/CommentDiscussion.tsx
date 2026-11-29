@@ -9,6 +9,7 @@ import { formatWib } from "@/lib/datetime/formatWib";
 import { both, fill, formatCount, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { discussionError, getDiscussion, sendReply, type CommentReply } from "@/lib/reviews/discussionApi";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(both({
   loading: ["Memuat diskusi…", "Loading discussion…"],
@@ -123,7 +124,7 @@ export function CommentDiscussion({ assignmentId, embedded = false, draft, onDra
   return (
     <section aria-label={copy.region} className={`${shell} text-slate-900`}>
       <div className="shrink-0 space-y-3 border-b border-slate-200 px-5 py-4">
-        {!embedded && <div className="flex items-start justify-between gap-4"><h1 className="text-xl font-semibold">{copy.title}</h1><Link href="/dashboard" className="shrink-0 text-sm font-medium text-accent-ink hover:underline">{copy.back}</Link></div>}
+        {!embedded && <div className="flex items-start justify-between gap-4"><PageTitle>{copy.title}</PageTitle><Link href="/dashboard" className="shrink-0 text-sm font-medium text-accent-ink hover:underline">{copy.back}</Link></div>}
         <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-accent-wash px-3 py-1 text-xs font-semibold text-accent-ink">{fill(copy.round, { round: data.round_no })}</span><button type="button" onClick={discussion.reload} className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900">{copy.refresh}</button></div>
         <p className="text-xs leading-relaxed text-slate-500">{copy.intro}</p>
       </div>

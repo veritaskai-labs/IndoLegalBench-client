@@ -1,4 +1,25 @@
+"use client";
+
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
+
+// The product and capability names are not translated; only the sentences are.
+const COPY = messages(both({
+  intro: [
+    "Platform internal Veritask untuk menulis, mereview, memversikan, dan menjalankan test case hukum Indonesia terhadap beberapa produk AI sekaligus.",
+    "An internal Veritask platform to write, review, version, and run Indonesian legal test cases against several AI products at once.",
+  ],
+  authoring: ["Editor terstruktur dengan validasi skema saat mengetik", "Structured editor with schema validation while typing"],
+  review: ["Dua reviewer blind dan pengukuran tingkat kesepakatan", "Two blind reviewers and an agreement measure"],
+  measurement: ["Runner multi-provider dengan penilaian dua lapis", "Multi-provider runner with two-layer grading"],
+  footer: [
+    "Fakultas Ilmu Komputer, Universitas Indonesia · Klien: Veritask",
+    "Faculty of Computer Science, Universitas Indonesia · Client: Veritask",
+  ],
+}));
+
 export default function Home() {
+  const copy = useText(COPY);
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-6 font-sans dark:bg-black">
       <main className="w-full max-w-2xl">
@@ -11,24 +32,22 @@ export default function Home() {
         </h1>
 
         <p className="mt-4 text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-          Platform internal Veritask untuk menulis, mereview, memversikan, dan
-          menjalankan test case hukum Indonesia terhadap beberapa produk AI
-          sekaligus.
+          {copy.intro}
         </p>
 
         <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 sm:grid-cols-3 dark:border-zinc-800 dark:bg-zinc-800">
           {[
             {
               title: "Authoring",
-              desc: "Editor terstruktur dengan validasi skema saat mengetik",
+              desc: copy.authoring,
             },
             {
               title: "Review",
-              desc: "Dua reviewer blind dan pengukuran tingkat kesepakatan",
+              desc: copy.review,
             },
             {
               title: "Measurement",
-              desc: "Runner multi-provider dengan penilaian dua lapis",
+              desc: copy.measurement,
             },
           ].map((item) => (
             <div key={item.title} className="bg-white p-5 dark:bg-black">
@@ -43,7 +62,7 @@ export default function Home() {
         </div>
 
         <p className="mt-10 text-sm text-zinc-500 dark:text-zinc-500">
-          Fakultas Ilmu Komputer, Universitas Indonesia &middot; Klien: Veritask
+          {copy.footer}
         </p>
       </main>
     </div>

@@ -18,6 +18,7 @@ import type { Role } from "@/types";
 import type { ScoreScope, TrendMetric, TrendRange } from "@/types/reports";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(
   both({
@@ -57,7 +58,7 @@ export function TrendView({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">{copy.title}</h1>
+        <PageTitle>{copy.title}</PageTitle>
         <p className="text-sm text-slate-600">
           {copy.intro}
         </p>

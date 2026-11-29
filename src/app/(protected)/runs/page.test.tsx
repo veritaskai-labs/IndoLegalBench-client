@@ -93,21 +93,39 @@ describe("RunsPage session list (PBI-11 AC10)", () => {
     }
   });
 
-  // PBI-11 AC7/AC8: the detail page with the snapshot and raw answers opens from the label.
-  it("links each session label to its detail page", async () => {
-    list.mockResolvedValue([session({ id: "a/b" })]);
-    renderPage();
-
-    expect(await screen.findByRole("link", { name: "Uji Coba DeepSeek" })).toHaveAttribute("href", "/runs/a%2Fb");
-  });
-
-  it("offers Lihat detail on every row, next to Arsipkan", async () => {
+  // PBI-25 AC12: no text in a table works as a link, so the label is plain text and the detail page opens from the Aksi column.
+  it("shows each session label as plain text and opens its detail page from the Aksi icon", async () => {
     list.mockResolvedValue([session({ id: "a/b" })]);
     renderPage();
     const cells = within(await row("Uji Coba DeepSeek"));
 
+    expect(cells.queryByRole("link", { name: "Uji Coba DeepSeek" })).not.toBeInTheDocument();
     expect(cells.getByRole("link", { name: "Lihat detail Uji Coba DeepSeek" })).toHaveAttribute("href", "/runs/a%2Fb");
-    expect(cells.getByRole("button", { name: "Arsipkan Uji Coba DeepSeek" })).toBeInTheDocument();
+  });
+
+  it("offers Lihat detail and Arsipkan as icons only, each with a tooltip", async () => {
+    const user = userEvent.setup();
+    list.mockResolvedValue([session({ id: "a/b" })]);
+    renderPage();
+    const cells = within(await row("Uji Coba DeepSeek"));
+    const view = cells.getByRole("link", { name: "Lihat detail Uji Coba DeepSeek" });
+    const archiveIcon = cells.getByRole("button", { name: "Arsipkan Uji Coba DeepSeek" });
+
+    expect(view.textContent).toBe("");
+    expect(archiveIcon.textContent).toBe("");
+    await user.hover(view);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Lihat detail");
+    await user.hover(archiveIcon);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Arsipkan");
+  });
+
+  it("names the actions column Aksi", async () => {
+    list.mockResolvedValue([session()]);
+    renderPage();
+    await row("Uji Coba DeepSeek");
+
+    expect(screen.getByRole("columnheader", { name: "Aksi" })).toBeVisible();
+    expect(screen.getByText("Aksi")).not.toHaveClass("sr-only");
   });
 
   it("draws the case progress of each row as a bar", async () => {
@@ -528,6 +546,23 @@ describe("RunsPage Arsip tab (AC10)", () => {
     expect(screen.queryByRole("button", { name: /Arsipkan/ })).not.toBeInTheDocument();
   });
 
+  it("shows Kembalikan as an icon only, with a tooltip", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    serve([], [session({ id: "a", label: "Milik Dev", created_by: "dev-1" })]);
+    renderPage();
+    await openArchiveTab(user);
+    await row("Milik Dev");
+    const restore = screen.getByRole("button", { name: "Kembalikan Milik Dev" });
+
+    // Act
+    await user.hover(restore);
+
+    // Assert
+    expect(restore.textContent).toBe("");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Kembalikan");
+  });
+
   it("offers Kembalikan to Developer AI only on the sessions it started", async () => {
     // Arrange
     const user = userEvent.setup();
@@ -682,7 +717,7 @@ describe("RunsPage Arsip tab (AC10)", () => {
 });
 
 describe("RunsPage English", () => {
-  it("names the new-measurement link in English and leaves the session label unchanged", async () => {
+  it("names the new-measurement link in English and shows the session label as plain text", async () => {
     list.mockResolvedValue([session()]);
     render(
       <LocaleProvider locale="en">
@@ -692,6 +727,7 @@ describe("RunsPage English", () => {
       </LocaleProvider>,
     );
     expect(screen.getByRole("link", { name: "New measurement" })).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Uji Coba DeepSeek" })).toBeInTheDocument();
+    expect(await screen.findByText("Uji Coba DeepSeek")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Uji Coba DeepSeek" })).not.toBeInTheDocument();
   });
 });

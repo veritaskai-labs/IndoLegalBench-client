@@ -10,6 +10,7 @@ import { ReportGuide } from "./ReportGuide";
 import { ReportHighlightCards } from "./ReportHighlightCards";
 import { ReportRankingTable, type ScoreHref } from "./ReportRankingTable";
 import { ReportScoreCharts } from "./ReportScoreCharts";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 /**
  * Isi laporan perbandingan dalam bahasa laporan (Fase 0 K3), urutannya seperti PDF (pdf.py render). Judul diketik
@@ -33,7 +34,7 @@ export function ReportDocument({
     <article lang={language} className="space-y-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
       <header className="space-y-1">
         <Image src="/veritask-logo.png" alt="Veritask" width={1022} height={256} className="h-8 w-auto" />
-        <h1 className="text-xl font-semibold text-slate-900">{report.title}</h1>
+        <PageTitle>{report.title}</PageTitle>
         <p className="text-sm text-slate-600">{reportInfoLine(report, language)}</p>
         <ReportGuide />
       </header>

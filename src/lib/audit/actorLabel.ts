@@ -14,6 +14,7 @@ type ActorFields = Pick<AuditEntry, "actor_user_id" | "actor_name"> &
   Partial<Pick<AuditEntry, "actor_email">>;
 
 const SYSTEM = { id: "Sistem", en: "System" } as const;
+const INACTIVE = { id: "nonaktif", en: "inactive" } as const;
 
 /** Trimmed text, or null when it is missing or only spaces. */
 function nonBlank(value: string | null | undefined): string | null {
@@ -32,7 +33,10 @@ export function actorIdentity(entry: ActorFields, locale: Locale = getLanguage()
 }
 
 /** Option text in the actor filter: the email tells apart users who share a name. */
-export function actorOptionLabel(actor: Pick<AuditActor, "name" | "email" | "is_active">): string {
+export function actorOptionLabel(
+  actor: Pick<AuditActor, "name" | "email" | "is_active">,
+  locale: Locale = getLanguage(),
+): string {
   const label = `${actor.name} (${actor.email})`;
-  return actor.is_active ? label : `${label} (nonaktif)`;
+  return actor.is_active ? label : `${label} (${INACTIVE[locale]})`;
 }

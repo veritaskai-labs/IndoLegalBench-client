@@ -1,15 +1,22 @@
 import { useId } from "react";
 
 import { Icon } from "@/components/ui/Icon";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
+
+const COPY = messages(both({
+  label: ["Penjelasan", "Explanation"],
+}));
 
 /** Info icon whose explanation shows on hover and on keyboard focus, so it is never mouse-only. */
 export function InfoTip({ text, tone }: Readonly<{ text: string; tone: "accent" | "orange" }>) {
+  const copy = useText(COPY);
   const tipId = useId();
   return (
     <span className="group relative inline-flex">
       <button
         type="button"
-        aria-label="Penjelasan"
+        aria-label={copy.label}
         aria-describedby={tipId}
         className={`grid place-items-center rounded-full ${tone === "accent" ? "text-accent" : "text-[#ff6a1f]"}`}
       >

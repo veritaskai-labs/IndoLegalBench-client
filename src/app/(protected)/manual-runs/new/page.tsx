@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { CreateManualSessionForm } from "@/components/manual-runs/CreateManualSessionForm";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { both, messages } from "@/lib/i18n/locale";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(both({
   list: ["Pengukuran Manual", "Manual measurement"],
@@ -52,9 +53,9 @@ export default function NewManualMeasurementPage() {
       />
 
       <header className="space-y-1">
-        <h1 className="text-xl font-bold text-slate-900">
+        <PageTitle>
           {copy.title}
-        </h1>
+        </PageTitle>
         <p className="text-sm text-slate-500">{copy.description}</p>
       </header>
 
