@@ -4,8 +4,21 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { actorOptionLabel } from "@/lib/audit/actorLabel";
 import type { AuditActor } from "@/lib/audit/auditApi";
-import { ENTITY_LABEL } from "@/lib/audit/entityLabels";
+import { ENTITY_TYPES, entityLabel } from "@/lib/audit/entityLabels";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { AuditEntityType, AuditFilter } from "@/types/audit";
+
+const COPY = messages(both({
+  from: ["Dari tanggal", "From date"],
+  to: ["Sampai tanggal", "To date"],
+  entity: ["Jenis data", "Data type"],
+  allTypes: ["Semua jenis", "All types"],
+  actor: ["Pelaku", "Actor"],
+  allUsers: ["Semua pengguna", "All users"],
+  caseCode: ["Kode kasus", "Case code"],
+  caseCodeExample: ["mis. UAT-PHK-001", "e.g. UAT-PHK-001"],
+}));
 
 type Props = {
   value: AuditFilter;
@@ -28,6 +41,8 @@ const DATE_FIELD =
 const CALENDAR = "pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-ink";
 
 export function AuditFilterBar({ value, actors, minDate, maxDate, onChange }: Readonly<Props>) {
+  const copy = useText(COPY);
+  const locale = useLocale();
   // Kode kasus baru dicari saat Enter atau keluar dari kolom, bukan per ketikan.
   const [caseCode, setCaseCode] = useState(value.case_code ?? "");
 
@@ -44,7 +59,7 @@ export function AuditFilterBar({ value, actors, minDate, maxDate, onChange }: Re
     <div className="flex flex-wrap items-end gap-3">
       <div className="flex flex-col gap-1">
         <label htmlFor="audit-from" className="text-xs font-medium text-slate-600">
-          Dari tanggal
+          {copy.from}
         </label>
         <span className="relative block">
           <input
@@ -62,7 +77,7 @@ export function AuditFilterBar({ value, actors, minDate, maxDate, onChange }: Re
 
       <div className="flex flex-col gap-1">
         <label htmlFor="audit-to" className="text-xs font-medium text-slate-600">
-          Sampai tanggal
+          {copy.to}
         </label>
         <span className="relative block">
           <input
@@ -80,7 +95,7 @@ export function AuditFilterBar({ value, actors, minDate, maxDate, onChange }: Re
 
       <div className="flex flex-col gap-1">
         <label htmlFor="audit-entity" className="text-xs font-medium text-slate-600">
-          Jenis data
+          {copy.entity}
         </label>
         <select
           id="audit-entity"
@@ -90,10 +105,10 @@ export function AuditFilterBar({ value, actors, minDate, maxDate, onChange }: Re
             patch({ entity_type: (e.target.value || undefined) as AuditEntityType | undefined })
           }
         >
-          <option value="">Semua jenis</option>
-          {(Object.keys(ENTITY_LABEL) as AuditEntityType[]).map((type) => (
+          <option value="">{copy.allTypes}</option>
+          {ENTITY_TYPES.map((type) => (
             <option key={type} value={type}>
-              {ENTITY_LABEL[type]}
+              {entityLabel(type, locale)}
             </option>
           ))}
         </select>
@@ -101,7 +116,7 @@ export function AuditFilterBar({ value, actors, minDate, maxDate, onChange }: Re
 
       <div className="flex flex-col gap-1">
         <label htmlFor="audit-actor" className="text-xs font-medium text-slate-600">
-          Pelaku
+          {copy.actor}
         </label>
         <select
           id="audit-actor"
@@ -109,10 +124,10 @@ export function AuditFilterBar({ value, actors, minDate, maxDate, onChange }: Re
           value={value.actor_id ?? ""}
           onChange={(e) => patch({ actor_id: e.target.value || undefined })}
         >
-          <option value="">Semua pengguna</option>
+          <option value="">{copy.allUsers}</option>
           {actors.map((actor) => (
             <option key={actor.id} value={actor.id}>
-              {actorOptionLabel(actor)}
+              {actorOptionLabel(actor, locale)}
             </option>
           ))}
         </select>
@@ -120,13 +135,13 @@ export function AuditFilterBar({ value, actors, minDate, maxDate, onChange }: Re
 
       <div className="flex flex-col gap-1">
         <label htmlFor="audit-case-code" className="text-xs font-medium text-slate-600">
-          Kode kasus
+          {copy.caseCode}
         </label>
         <input
           id="audit-case-code"
           type="search"
           className={FIELD}
-          placeholder="mis. UAT-PHK-001"
+          placeholder={copy.caseCodeExample}
           maxLength={64}
           value={caseCode}
           onChange={(e) => setCaseCode(e.target.value)}

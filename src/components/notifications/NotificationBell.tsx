@@ -35,6 +35,7 @@ const COPY = messages(
   both({
     title: ["Notifikasi", "Notifications"],
     bellUnread: ["Notifikasi, {count} belum dibaca", "Notifications, {count} unread"],
+    unread: ["Belum dibaca", "Unread"],
     loadFailed: ["Gagal memuat notifikasi.", "Could not load the notifications."],
     emptyTitle: ["Belum ada notifikasi", "No notifications yet"],
     emptyBody: ["Pemberitahuan baru akan muncul di sini.", "New notices will appear here."],
@@ -154,7 +155,7 @@ export function NotificationBell() {
                 </span>
                 <span className="block truncate text-xs text-slate-600">{item.body}</span>
                 <span className="block text-[11px] text-slate-400">{formatWib(item.created_at)}</span>
-                {item.read_at === null && <span className="sr-only">Belum dibaca</span>}
+                {item.read_at === null && <span className="sr-only">{copy.unread}</span>}
               </span>
             </button>
           </li>
