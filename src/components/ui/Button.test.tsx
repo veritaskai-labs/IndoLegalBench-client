@@ -122,9 +122,71 @@ describe("buttonClasses", () => {
     expect(classes).not.toContain("whitespace-nowrap");
   });
 
+  // SCRUM-394: the landing and login buttons in the Figma frames are 54 px high with 16 px text.
+  it("gives the large size a 54 px height and 16 px text", () => {
+    // Arrange / Act
+    const classes = buttonClasses({ size: "lg" }).split(" ");
+
+    // Assert
+    expect(classes).toEqual(expect.arrayContaining(["h-[54px]", "text-base"]));
+    expect(classes).not.toContain("h-9");
+  });
+
+  it("gives the large multiline size a minimum height instead of a fixed one", () => {
+    // Arrange / Act
+    const classes = buttonClasses({ size: "lg", multiline: true }).split(" ");
+
+    // Assert
+    expect(classes).toContain("min-h-[54px]");
+    expect(classes).not.toContain("h-[54px]");
+  });
+
+  // SCRUM-394 review: on a 320 px phone the large button must not eat 72 px of padding.
+  it.each([{ multiline: false }, { multiline: true }])("narrows the large padding on phones for %o", (look) => {
+    // Arrange / Act
+    const classes = buttonClasses({ size: "lg", ...look }).split(" ");
+
+    // Assert
+    expect(classes).toEqual(expect.arrayContaining(["px-4", "sm:px-9"]));
+    expect(classes).not.toContain("px-9");
+  });
+
+  it("keeps the label of a large multiline button centred, as in the Figma frame", () => {
+    // Arrange / Act
+    const classes = buttonClasses({ size: "lg", multiline: true }).split(" ");
+
+    // Assert
+    expect(classes).toEqual(expect.arrayContaining(["flex-wrap", "justify-center", "text-center"]));
+    expect(classes).not.toContain("justify-start");
+    expect(classes).not.toContain("text-left");
+  });
+
+  it("keeps the label of a small or medium multiline button on the left", () => {
+    // Arrange / Act
+    const classes = buttonClasses({ size: "md", multiline: true }).split(" ");
+
+    // Assert
+    expect(classes).toEqual(expect.arrayContaining(["justify-start", "text-left"]));
+    expect(classes).not.toContain("justify-center");
+  });
+
+  // SCRUM-394 review: the gap between icon and label belongs to the size, so a caller never has to add a second gap-*.
+  it.each([
+    ["lg", "gap-2.5"],
+    ["md", "gap-1.5"],
+    ["sm", "gap-1.5"],
+  ] as const)("sets exactly one gap for the %s size (%s)", (size, gap) => {
+    // Arrange / Act
+    const classes = buttonClasses({ size }).split(" ");
+
+    // Assert
+    expect(classes.filter((name) => name.startsWith("gap-"))).toEqual([gap]);
+  });
+
   // Edge: no two classes set the same property, so the result never depends on the order of the generated CSS.
   it.each([
     [{}],
+    [{ size: "lg" }],
     [{ variant: "ghost", multiline: true }],
     [{ variant: "ghost", disabled: true, multiline: true }],
     [{ variant: "danger", size: "sm", disabled: true }],
@@ -136,5 +198,6 @@ describe("buttonClasses", () => {
     expect(plain.filter((name) => /^(h|min-h)-/.test(name))).toHaveLength(1);
     expect(plain.filter((name) => /^bg-/.test(name))).toHaveLength(1);
     expect(plain.filter((name) => /^leading-/.test(name))).toHaveLength(1);
+    expect(plain.filter((name) => /^gap-/.test(name))).toHaveLength(1);
   });
 });
