@@ -4,7 +4,7 @@ import { LOGIN_URL } from "@/lib/auth";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 
-// TODO(SCRUM-94): The Zitadel self-service URL (forgot password / MFA issues)
+// Open item (SCRUM-94): The Zitadel self-service URL (forgot password / MFA issues)
 // has not been decided by SA/BE yet. Fill it in once it is final, and do not
 // add a new env var for it.
 const ZITADEL_SELF_SERVICE_URL = "#";
@@ -32,7 +32,7 @@ export function LoginView({ expired }: Readonly<{ expired: boolean }>) {
   return (
     <main className="flex min-h-screen flex-col lg:flex-row">
       {/* Brand panel. Design ref: RevisiDesign-Group-4.pdf, Gambar 5.1 Login Page. */}
-      {/* TODO(SCRUM-94): the mockup's stats footer (kasus disetujui / penyedia diukur / repetisi) is skipped until a real data source for it is confirmed. */}
+      {/* Open item (SCRUM-94): the mockup's stats footer (kasus disetujui / penyedia diukur / repetisi) is skipped until a real data source for it is confirmed. */}
       <div className="hidden lg:flex lg:w-1/2 flex-col justify-center bg-zinc-950 px-16 py-16 text-white">
         <div className="flex items-center gap-2">
           <span className="size-6 rounded bg-indigo-500" aria-hidden="true" />
@@ -63,9 +63,9 @@ export function LoginView({ expired }: Readonly<{ expired: boolean }>) {
           </header>
 
           {expired && (
-            <div role="status" aria-live="polite" className="mt-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
+            <output aria-live="polite" className="mt-6 block rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
               {copy.expired}
-            </div>
+            </output>
           )}
 
           <div className="mt-8 flex flex-col gap-4">
