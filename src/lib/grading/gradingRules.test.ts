@@ -8,12 +8,14 @@ import {
   canSeeGradedSessions,
   estimateErrorMessage,
   gradeErrorMessage,
+  gradedAtSortValue,
   gradingFailureMessage,
   isNotGraded,
   judgeLabel,
   reportRunHref,
   resultJudgeText,
   reportRunStatusLabel,
+  rubricVersionSortValue,
   resultsErrorMessage,
   runResultsErrorMessage,
   runsErrorMessage,
@@ -339,5 +341,46 @@ describe("gradingFailureMessage (K-19, SCRUM-290: alasan run gagal dari error_co
   // Negative and edge: a code this client does not know yet must not hide the failure or leak the raw code.
   it.each([["SOMETHING_NEW"], [""], [null], [undefined]])("falls back to a general sentence for %j", (code) => {
     expect(gradingFailureMessage(code)).toBe(NOTHING_SAVED);
+  });
+});
+
+describe("rubricVersionSortValue (SCRUM-392, sort Versi rubrik di Laporan)", () => {
+  it("turns v2 and v10 into numbers so v2 sorts before v10", () => {
+    // Arrange
+    const versions = ["v10", "v2", "v1"];
+
+    // Act
+    const sorted = [...versions].sort((a, b) => Number(rubricVersionSortValue(a)) - Number(rubricVersionSortValue(b)));
+
+    // Assert
+    expect(sorted).toEqual(["v1", "v2", "v10"]);
+  });
+
+  it("reads the version number case-insensitively", () => {
+    expect(rubricVersionSortValue("V8")).toBe(8);
+  });
+
+  // Edge: a label that is not vN keeps its text, so it still sorts instead of becoming NaN.
+  it("keeps a label that is not vN as it is", () => {
+    expect(rubricVersionSortValue("draft")).toBe("draft");
+  });
+
+  it("keeps an empty label as it is", () => {
+    expect(rubricVersionSortValue("")).toBe("");
+  });
+});
+
+describe("gradedAtSortValue (SCRUM-392, sort Dinilai di Laporan)", () => {
+  it("returns the time in milliseconds so the order follows the clock", () => {
+    expect(gradedAtSortValue("2026-11-07T03:00:00Z")).toBe(Date.parse("2026-11-07T03:00:00Z"));
+  });
+
+  // The same instant written with another offset is the same value, which text order would get wrong.
+  it("gives the same value for one instant written with different offsets", () => {
+    expect(gradedAtSortValue("2026-11-07T10:00:00+07:00")).toBe(gradedAtSortValue("2026-11-07T03:00:00Z"));
+  });
+
+  it("returns null for a time that cannot be read, so the row goes last", () => {
+    expect(gradedAtSortValue("bukan tanggal")).toBeNull();
   });
 });
