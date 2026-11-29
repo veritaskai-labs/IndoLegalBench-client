@@ -18,7 +18,7 @@ export function HeroBackdrop({ direction }: Readonly<{ direction: HeroDirection 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-hero">
       {/* unoptimized: the photo is already sized for the page, and the standalone image needs no image optimizer. */}
-      <Image src="/landing/hero.jpg" alt="" fill priority unoptimized sizes="100vw" className="object-cover" />
+      <Image src="/landing/hero.jpg" alt="" fill preload unoptimized sizes="100vw" className="object-cover" />
       <div data-shade className={`absolute inset-0 ${SHADES[direction]}`} />
     </div>
   );
