@@ -51,4 +51,16 @@ describe("HeroBackdrop", () => {
     expect(shade?.className).toContain("bg-linear-to-b");
     expect(shade?.className).not.toContain("bg-linear-to-r");
   });
+
+  // SCRUM-394 review: the dark end colour is the --hero-scrim token, not a colour written into the component.
+  it.each(["right", "bottom"] as const)("draws the %s gradient from the hero-scrim token instead of a raw colour", (direction) => {
+    // Arrange / Act
+    const { container } = render(<HeroBackdrop direction={direction} />);
+
+    // Assert
+    const shade = container.querySelector("[data-shade]")?.className ?? "";
+    expect(shade).toMatch(/from-hero-scrim\/\d+/);
+    expect(shade).toMatch(/to-hero-scrim\/\d+/);
+    expect(shade).not.toMatch(/rgba?\(/);
+  });
 });
