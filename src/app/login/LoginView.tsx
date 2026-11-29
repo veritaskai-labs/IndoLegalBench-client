@@ -68,7 +68,7 @@ export function LoginView({ expired }: Readonly<{ expired: boolean }>) {
           )}
 
           {/* Plain <a>: full-page navigation into the OIDC flow, not client-side routing */}
-          <a href={LOGIN_URL} className={`${buttonClasses({ variant: "primary", size: "lg" })} mt-9 w-full gap-2.5 ${FOCUS}`}>
+          <a href={LOGIN_URL} className={`${buttonClasses({ variant: "primary", size: "lg", multiline: true })} mt-9 w-full gap-2.5 ${FOCUS}`}>
             <Icon name="kunci" size={18} />
             {copy.signIn}
           </a>

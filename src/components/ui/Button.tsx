@@ -27,10 +27,14 @@ const TURNED_OFF: Record<ButtonVariant, string> = {
 };
 
 // One line and a fixed height, or (multiline) a minimum height so long text such as a case code can wrap.
+// lg has less side padding on phones (px-4) so a long label keeps room, and its wrapped label stays centred.
 const SIZES: Record<ButtonSize, { line: string; multiline: string }> = {
-  lg: { line: "h-[54px] px-9 text-base", multiline: "min-h-[54px] px-9 py-3 text-base" },
-  md: { line: "h-9 px-3.5 text-sm", multiline: "min-h-9 px-3.5 py-2 text-sm" },
-  sm: { line: "h-8 px-3 text-[13px]", multiline: "min-h-8 px-3 py-1.5 text-[13px]" },
+  lg: {
+    line: "h-[54px] px-4 text-base sm:px-9",
+    multiline: "min-h-[54px] justify-center px-4 py-3 text-center text-base sm:px-9",
+  },
+  md: { line: "h-9 px-3.5 text-sm", multiline: "min-h-9 justify-start px-3.5 py-2 text-left text-sm" },
+  sm: { line: "h-8 px-3 text-[13px]", multiline: "min-h-8 justify-start px-3 py-1.5 text-left text-[13px]" },
 };
 
 export type ButtonLook = {
@@ -49,7 +53,7 @@ export type ButtonLook = {
  */
 export function buttonClasses({ variant = "primary", size = "md", disabled = false, multiline = false }: ButtonLook = {}): string {
   const look = disabled ? TURNED_OFF[variant] : `${INTERACTIVE} ${VARIANTS[variant]}`;
-  const flow = multiline ? "flex-wrap justify-start text-left leading-snug" : "justify-center whitespace-nowrap leading-none";
+  const flow = multiline ? "flex-wrap leading-snug" : "justify-center whitespace-nowrap leading-none";
   return `${LAYOUT} ${flow} ${look} ${multiline ? SIZES[size].multiline : SIZES[size].line}`;
 }
 
