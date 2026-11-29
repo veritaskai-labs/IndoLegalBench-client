@@ -73,10 +73,16 @@ describe("ReportBuilderForm in English", () => {
 
     const picked = screen.getByRole("list", { name: "Selected sessions" });
     expect(within(picked).getByRole("button", { name: /Remove/ })).toBeInTheDocument();
-    expect(screen.getByText("All sessions in this list are trial sessions.")).toBeInTheDocument();
+    expect(screen.getByText("Trial")).toBeInTheDocument();
     await user.click(screen.getByRole("textbox", { name: "Report title" }));
     await user.tab();
     expect(await screen.findByText("Enter a report title.")).toBeInTheDocument();
+  });
+
+  it("notes in English that every listed session is a trial session", async () => {
+    render(<ReportBuilderForm gateway={gateway({ eligibleSessions: vi.fn().mockResolvedValue([b1]) })} />);
+
+    expect(await screen.findByText("All sessions in this list are trial sessions.")).toBeInTheDocument();
   });
 
   it("says in English when the search finds nothing", async () => {

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/apiClient";
 import type { ReportsGateway } from "@/lib/reports/reportsApi";
-import { SCOPE_UNAVAILABLE } from "@/lib/reports/builder/validationView";
+import { scopeUnavailableText } from "@/lib/reports/builder/validationView";
 import { eligibleSession, reportValidation } from "@/test/reportFixtures";
 import type { Role } from "@/types";
 import type {
@@ -563,7 +563,7 @@ describe("ReportBuilderForm: live validation (SCRUM-366)", () => {
     await pickTwo(user);
 
     await waitFor(() => expect(screen.getByRole("radio", { name: "Dev" })).toBeDisabled());
-    expect(screen.getByRole("radio", { name: "Dev" })).toHaveAccessibleDescription(SCOPE_UNAVAILABLE.dev);
+    expect(screen.getByRole("radio", { name: "Dev" })).toHaveAccessibleDescription(scopeUnavailableText("dev"));
     expect(screen.getByRole("radio", { name: "Test" })).toBeEnabled();
   });
 

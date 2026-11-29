@@ -151,7 +151,7 @@ export function useReportBuilder(
     score_scope: scoreScope,
     measurement_filter: filter,
     product_label_mode: choices.productLabelMode,
-    // Same as the web report body (PO decision 25 Nov, SCRUM-346 N7). Letting the user choose it is PBI-26.
+    // The language of the account, so the saved report and its PDF use the same words as the web view (PBI-26).
     language: getLanguage(),
   };
 
