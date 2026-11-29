@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+
+import { buttonClasses, HeroBackdrop, Icon } from "@/components/ui";
 import { LOGIN_URL } from "@/lib/auth";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
@@ -12,73 +15,72 @@ const ZITADEL_SELF_SERVICE_URL = "#";
 const COPY = messages(both({
   eyebrow: ["Tolok ukur netral untuk AI hukum Indonesia", "A neutral benchmark for Indonesian legal AI"],
   headline: ["Klaim kualitas menjadi angka yang bisa diperiksa siapa pun.", "Quality claims become numbers anyone can check."],
-  pitch: [
-    "Kasus ditulis oleh advokat, ditinjau dua kali secara buta, dan dijalankan tiga kali per penyedia. Setiap angka bisa dilacak ke versi kasus dan respons mentahnya.",
-    "Cases are written by advocates, reviewed twice blind, and run three times per provider. Every number traces back to the case version and its raw response.",
-  ],
-  title: ["Masuk", "Sign in"],
-  intro: [
-    "Akses diberikan melalui single sign-on Veritask. Peran Anda menentukan apa yang bisa Anda lakukan di setiap layar.",
-    "Access is granted through Veritask single sign-on. Your role decides what you can do on each screen.",
-  ],
+  faculty: ["Fakultas Ilmu Komputer, Universitas Indonesia", "Faculty of Computer Science, Universitas Indonesia"],
+  back: ["Kembali ke beranda", "Back to home"],
+  title: ["Selamat datang!", "Welcome!"],
   expired: ["Sesi Anda telah berakhir, silakan masuk kembali", "Your session has expired, please sign in again"],
   signIn: ["Masuk dengan akun Veritask", "Sign in with your Veritask account"],
+  ssoNote: [
+    "Akses melalui single sign-on, tanpa kata sandi terpisah untuk platform ini.",
+    "Access through single sign-on, with no separate password for this platform.",
+  ],
   help: ["Lupa kata sandi atau masalah MFA", "Forgot password or MFA issues"],
+  course: ["Propensi x PPL 2026 · Kelompok 4", "Propensi x PPL 2026 · Kelompok 4"],
 }));
 
-/** The sign-in screen. `expired` comes from the page, which reads the ?reason= query on the server. */
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+
+/**
+ * The sign-in screen after the Figma frame "Masuk" (SCRUM-394, PBI-25 AC17). What it does is unchanged: the button
+ * leaves the app for the OIDC flow, and `expired` comes from the page, which reads the ?reason= query on the server.
+ */
 export function LoginView({ expired }: Readonly<{ expired: boolean }>) {
   const copy = useText(COPY);
   return (
     <main className="flex min-h-screen flex-col lg:flex-row">
-      {/* Brand panel. Design ref: RevisiDesign-Group-4.pdf, Gambar 5.1 Login Page. */}
-      {/* Open item (SCRUM-94): the mockup's stats footer (kasus disetujui / penyedia diukur / repetisi) is skipped until a real data source for it is confirmed. */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-center bg-zinc-950 px-16 py-16 text-white">
-        <div className="flex items-center gap-2">
-          <span className="size-6 rounded bg-indigo-500" aria-hidden="true" />
-          <span className="text-sm font-semibold">IndoLegalBench</span>
+      {/* Photo panel. Open item (SCRUM-94): the old mockup's stats footer stays out until a real data source for it is confirmed. */}
+      <div className="relative hidden flex-col justify-end overflow-hidden bg-hero p-16 text-white lg:flex lg:flex-[760]">
+        <HeroBackdrop direction="bottom" />
+        <div className="relative max-w-[632px]">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-hero-accent">{copy.eyebrow}</p>
+          {/* Decorative marketing copy from the Figma frame, not the page's primary heading (see <h1> below). */}
+          <p className="mt-4 font-serif text-[46px] font-medium leading-[54px] tracking-[-0.01em]">{copy.headline}</p>
+          <p className="mt-8 text-[13px] text-hero-muted">{copy.faculty}</p>
         </div>
-        <p className="mt-12 text-xs font-medium uppercase tracking-widest text-zinc-400">
-          {copy.eyebrow}
-        </p>
-        {/* Decorative marketing copy from the mockup, not the page's primary heading (see <h1> below). */}
-        <p className="mt-4 max-w-lg text-3xl font-semibold leading-tight">
-          {copy.headline}
-        </p>
-        <p className="mt-4 max-w-md text-sm text-zinc-400">
-          {copy.pitch}
-        </p>
       </div>
 
-      {/* Login form */}
-      <div className="flex flex-1 items-center justify-center bg-zinc-50 px-4 py-12 dark:bg-zinc-950">
-        <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <header>
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-              {copy.title}
-            </h1>
-            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-              {copy.intro}
-            </p>
-          </header>
+      <div className="flex flex-1 flex-col items-center bg-paper px-6 py-10 sm:px-16 lg:flex-[552]">
+        <div className="w-full">
+          <Link href="/" className={`inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink ${FOCUS}`}>
+            <Icon name="kembali" />
+            {copy.back}
+          </Link>
+        </div>
+
+        <div className="flex w-full max-w-[400px] flex-1 flex-col justify-center py-12">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-accent-hover">IndoLegalBench</p>
+          <h1 className="mt-3 font-serif text-[44px] font-medium leading-[50px] tracking-[-0.01em] text-ink">{copy.title}</h1>
 
           {expired && (
-            <output aria-live="polite" className="mt-6 block rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
+            <output aria-live="polite" className="mt-6 block rounded-lg border border-warning-ink/30 bg-warning-wash px-4 py-3 text-sm text-warning-ink">
               {copy.expired}
             </output>
           )}
 
-          <div className="mt-8 flex flex-col gap-4">
-            {/* Plain <a>: full-page navigation into the OIDC flow, not client-side routing */}
-            <a href={LOGIN_URL} className="inline-flex w-full items-center justify-center rounded-lg bg-indigo-900 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-900 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-400">
-              {copy.signIn}
-            </a>
+          {/* Plain <a>: full-page navigation into the OIDC flow, not client-side routing */}
+          <a href={LOGIN_URL} className={`${buttonClasses({ variant: "primary", size: "lg" })} mt-9 w-full gap-2.5 ${FOCUS}`}>
+            <Icon name="kunci" size={18} />
+            {copy.signIn}
+          </a>
 
-            <a href={ZITADEL_SELF_SERVICE_URL} className="text-center text-sm text-zinc-600 underline-offset-4 hover:text-zinc-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-900 dark:text-zinc-400 dark:hover:text-zinc-100 dark:focus-visible:outline-indigo-400">
-              {copy.help}
-            </a>
-          </div>
+          <p className="mt-5 border-t border-line-soft pt-5 text-[13px] leading-5 text-muted">{copy.ssoNote}</p>
+
+          <a href={ZITADEL_SELF_SERVICE_URL} className={`mt-4 text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline ${FOCUS}`}>
+            {copy.help}
+          </a>
         </div>
+
+        <p className="w-full text-xs text-muted">{copy.course}</p>
       </div>
     </main>
   );
