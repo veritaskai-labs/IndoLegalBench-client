@@ -56,12 +56,13 @@ describe("ReportPdfActions: which buttons appear", () => {
   });
 
   // The server cannot know the reader's browser, so its HTML never offers the preview. The browser adds the
-  // button after hydration if it can show PDFs, instead of the server guessing and causing a mismatch.
+  // button after hydration if it can show PDFs, instead of the server guessing and causing a mismatch. The server
+  // HTML is English, like every server snapshot of the language (SCRUM-356).
   it("renders only the download on the server, whatever the browser can do", () => {
     Object.defineProperty(navigator, "pdfViewerEnabled", { value: true, configurable: true });
     const html = renderToString(<ReportPdfActions reportId={REPORT_ID} gateway={gatewayWith(vi.fn())} />);
-    expect(html).toContain("Unduh PDF");
-    expect(html).not.toContain("Pratinjau PDF</button>");
+    expect(html).toContain("Download PDF");
+    expect(html).not.toContain("Preview PDF</button>");
   });
 
   // Without the prop the component asks the browser itself (navigator.pdfViewerEnabled).

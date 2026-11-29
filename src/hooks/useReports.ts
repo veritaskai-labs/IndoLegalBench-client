@@ -15,5 +15,5 @@ export function useReport(reportId: string, gateway: ReportsGateway = httpReport
 
 /** Daftar laporan, disaring server sesuai peran (D9). */
 export function useReports(gateway: ReportsGateway = httpReportsGateway) {
-  return useAsyncResource<ReportSummary[]>("reports", () => gateway.list(), reportListErrorMessage);
+  return useAsyncResource<ReportSummary[]>("reports", () => gateway.list(), () => reportListErrorMessage());
 }

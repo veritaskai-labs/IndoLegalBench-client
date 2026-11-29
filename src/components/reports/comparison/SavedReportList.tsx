@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import Link from "next/link";
 
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -9,7 +8,10 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useReports } from "@/hooks/useReports";
 import { formatWibDate } from "@/lib/datetime/formatWib";
-import { REPORT_STATUS_LABEL, SCORE_SCOPE_LABEL } from "@/lib/reports/reportRules";
+import { both, messages, text } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { reportStatusLabel, scoreScopeLabel } from "@/lib/reports/reportRules";
+import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
 import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsApi";
 import type { ReportStatus, ReportSummary } from "@/types/reports";
 
@@ -23,21 +25,41 @@ const STATUS_CHIP: Readonly<Record<ReportStatus, string>> = {
 
 const CELL = "px-3 py-2 align-top";
 
+const COPY = messages(
+  both({
+    title: ["Judul", "Title"],
+    products: ["Produk", "Products"],
+    caseType: ["Jenis kasus", "Case type"],
+    status: ["Status", "Status"],
+    created: ["Dibuat", "Created"],
+    intro: [
+      "Setiap laporan tersimpan otomatis saat dibuat dan bisa dibuka ulang di sini.",
+      "Every report is saved automatically when it is created and can be reopened here.",
+    ],
+    create: ["Buat laporan", "Create report"],
+    loading: ["Memuat daftar laporan…", "Loading the report list…"],
+    emptyTitle: ["Belum ada laporan tersimpan", "No saved reports yet"],
+    emptyBody: ["Laporan yang Anda buat akan muncul di sini.", "Reports you create will appear here."],
+  }),
+);
+
 function newestFirst(reports: readonly ReportSummary[]): ReportSummary[] {
   return [...reports].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
 
 function ReportTable({ reports }: Readonly<{ reports: readonly ReportSummary[] }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="w-full min-w-[640px] text-sm text-slate-800">
         <thead className="bg-slate-50 text-left text-xs text-slate-600">
           <tr>
-            <th scope="col" className={CELL}>Judul</th>
-            <th scope="col" className={CELL}>Produk</th>
-            <th scope="col" className={CELL}>Jenis kasus</th>
-            <th scope="col" className={CELL}>Status</th>
-            <th scope="col" className={CELL}>Dibuat</th>
+            <th scope="col" className={CELL}>{copy.title}</th>
+            <th scope="col" className={CELL}>{copy.products}</th>
+            <th scope="col" className={CELL}>{copy.caseType}</th>
+            <th scope="col" className={CELL}>{copy.status}</th>
+            <th scope="col" className={CELL}>{copy.created}</th>
           </tr>
         </thead>
         <tbody>
@@ -54,10 +76,10 @@ function ReportTable({ reports }: Readonly<{ reports: readonly ReportSummary[] }
               <td className={CELL}>
                 <ProductListCell labels={report.products} />
               </td>
-              <td className={CELL}>{SCORE_SCOPE_LABEL[report.score_scope]}</td>
+              <td className={CELL}>{scoreScopeLabel(report.score_scope, locale)}</td>
               <td className={CELL}>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_CHIP[report.status]}`}>
-                  {REPORT_STATUS_LABEL[report.status]}
+                  {reportStatusLabel(report.status, locale)}
                 </span>
               </td>
               <td className={`${CELL} whitespace-nowrap`}>{formatWibDate(report.created_at)}</td>
@@ -74,30 +96,32 @@ function ReportTable({ reports }: Readonly<{ reports: readonly ReportSummary[] }
  * (PBI-17 SCRUM-335). Kolom Produk menggantikan kolom bahasa (SCRUM-364, AC9 dan AC10).
  */
 export function SavedReportList({ gateway = httpReportsGateway }: Readonly<{ gateway?: ReportsGateway }>) {
-  useLanguage();
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const words = text(REPORTS_COPY, locale);
   const reports = useReports(gateway);
 
   return (
     <div className="space-y-6">
-      <Breadcrumb items={[{ label: "Laporan", href: "/reports" }, { label: "Laporan perbandingan" }]} />
+      <Breadcrumb items={[{ label: words.reports, href: "/reports" }, { label: words.comparisonReports }]} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Laporan perbandingan</h1>
-          <p className="text-sm text-slate-600">Setiap laporan tersimpan otomatis saat dibuat dan bisa dibuka ulang di sini.</p>
+          <h1 className="text-xl font-semibold text-slate-900">{words.comparisonReports}</h1>
+          <p className="text-sm text-slate-600">{copy.intro}</p>
         </div>
         {/* Semua peran boleh membuat laporan (SCRUM-321), jadi tautan ini tampil di setiap keadaan daftar. */}
         <Link
           href="/reports/comparisons/new"
           className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
         >
-          Buat laporan
+          {copy.create}
         </Link>
       </div>
-      {reports.status === "loading" && <LoadingState label="Memuat daftar laporan…" />}
+      {reports.status === "loading" && <LoadingState label={copy.loading} />}
       {reports.status === "error" && <ErrorState variant="card" message={reports.message} onRetry={reports.reload} />}
       {reports.status === "ready" &&
         (reports.data.length === 0 ? (
-          <EmptyState title="Belum ada laporan tersimpan" description="Laporan yang Anda buat akan muncul di sini." />
+          <EmptyState title={copy.emptyTitle} description={copy.emptyBody} />
         ) : (
           <ReportTable reports={reports.data} />
         ))}

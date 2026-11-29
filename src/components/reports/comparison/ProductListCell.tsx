@@ -2,7 +2,8 @@
 
 import { useId } from "react";
 
-import { productColumn } from "@/lib/reports/reportRules";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { otherProductsLabel, productColumn } from "@/lib/reports/reportRules";
 
 /**
  * Isi kolom Produk di daftar laporan (SCRUM-364, PBI-15 AC9). Daftar panjang dipotong jadi "A, B +2"; daftar
@@ -10,7 +11,8 @@ import { productColumn } from "@/lib/reports/reportRules";
  * aria-describedby (WCAG 1.4.13), jadi tidak hanya untuk pengguna mouse.
  */
 export function ProductListCell({ labels }: Readonly<{ labels: readonly string[] }>) {
-  const column = productColumn(labels);
+  const locale = useLocale();
+  const column = productColumn(labels, locale);
   const tooltipId = useId();
 
   if (column.hiddenCount === 0) return <span>{column.shown}</span>;
@@ -19,7 +21,7 @@ export function ProductListCell({ labels }: Readonly<{ labels: readonly string[]
       <span>{column.shown}</span>
       <button
         type="button"
-        aria-label={`+${column.hiddenCount} produk lain`}
+        aria-label={otherProductsLabel(column.hiddenCount, locale)}
         aria-describedby={tooltipId}
         className="rounded-full bg-slate-100 px-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
