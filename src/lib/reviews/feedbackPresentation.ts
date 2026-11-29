@@ -8,7 +8,7 @@ export type FeedbackPresentation = {
   launcherLabel: string;
   /** Bila ada, panel diskusi hanya dibaca: keterangan ini menggantikan form balasan. */
   readOnlyNotice: string | null;
-  /** SCRUM-395 red stub. */
+  /** Whether the editor invites this reader to discuss the note: never for an Admin, who only reads (SCRUM-395). */
   invitesReply: boolean;
 };
 
@@ -19,16 +19,21 @@ const COPY = messages(both({
   approvedNotice: ["Kasus sudah disetujui. Komentar dan thread hanya dapat dibaca.", "The case is approved. Comments and the thread are read-only."],
 }));
 
-/** status null berarti kasus belum dimuat. */
+/**
+ * status null berarti kasus belum dimuat. readOnly: pembaca yang tidak pernah bisa membalas (Admin, lihat
+ * readsFeedbackOnly) mendapat "Lihat komentar" tanpa ajakan berdiskusi; server tetap memutuskan can_reply.
+ */
 export function feedbackPresentation(
   status: CaseStatus | null,
   locale: Locale = getLanguage(),
-  _options: Readonly<{ readOnly?: boolean }> = {},
+  { readOnly = false }: Readonly<{ readOnly?: boolean }> = {},
 ): FeedbackPresentation {
   const copy = text(COPY, locale);
-  if (status === "needs_revision") return { commentInDrawer: false, launcherLabel: copy.reply, readOnlyNotice: null, invitesReply: true };
   if (status === "approved") {
     return { commentInDrawer: true, launcherLabel: copy.view, readOnlyNotice: copy.approvedNotice, invitesReply: false };
   }
-  return { commentInDrawer: false, launcherLabel: copy.open, readOnlyNotice: null, invitesReply: true };
+  if (status === "needs_revision") {
+    return { commentInDrawer: false, launcherLabel: readOnly ? copy.view : copy.reply, readOnlyNotice: null, invitesReply: !readOnly };
+  }
+  return { commentInDrawer: false, launcherLabel: copy.open, readOnlyNotice: null, invitesReply: !readOnly };
 }

@@ -156,7 +156,7 @@ it('uses English chrome and leaves the reviewer comment unchanged', async () => 
     </LocaleProvider>,
   );
 
-  expect(await screen.findByRole('link', { name: 'Back to dashboard' })).toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: 'Back to the case' })).toBeInTheDocument();
   expect(screen.getByText('Mohon perjelas rujukan.')).toBeInTheDocument();
   expect(screen.getByText('Reviewer A')).toBeInTheDocument();
 });

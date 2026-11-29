@@ -9,13 +9,14 @@ import { formatWib } from "@/lib/datetime/formatWib";
 import { both, fill, formatCount, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { discussionError, getDiscussion, sendReply, type CommentReply } from "@/lib/reviews/discussionApi";
+import { discussionBackLink } from "@/lib/reviews/discussionLinks";
+import { invitesFirstReply } from "@/lib/reviews/discussionRules";
 import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(both({
   loading: ["Memuat diskusi…", "Loading discussion…"],
   region: ["Percakapan review", "Review conversation"],
   title: ["Diskusi komentar peninjau", "Reviewer comment discussion"],
-  back: ["Kembali ke dashboard", "Back to dashboard"],
   round: ["Putaran {round}", "Round {round}"],
   refresh: ["Perbarui diskusi", "Refresh discussion"],
   intro: ["Percakapan antara penulis dan peninjau terkait. Admin dapat membaca diskusi.", "A conversation between the author and the reviewer involved. Admins can read the discussion."],
@@ -79,12 +80,12 @@ function ReplyForm({ assignmentId, body, onChange, onSent, onBusyChange }: Reado
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <div className="flex items-center justify-between gap-3"><label htmlFor={id} className="text-sm font-semibold text-slate-900">{copy.yourReply}</label><span className="text-xs tabular-nums text-slate-400">{formatCount(body.length, locale)} / {formatCount(5000, locale)}</span></div>
+      <div className="flex items-center justify-between gap-3"><label htmlFor={id} className="text-sm font-semibold text-ink">{copy.yourReply}</label><span className="text-xs tabular-nums text-subtle">{formatCount(body.length, locale)} / {formatCount(5000, locale)}</span></div>
       <textarea id={id} value={body} onChange={(e) => onChange(e.target.value)} rows={3} placeholder={copy.placeholder}
         maxLength={5000} required disabled={pending} aria-describedby={`${id}-hint`}
-        className="w-full resize-y rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent-wash disabled:opacity-60" />
+        className="w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-accent focus:bg-paper focus:ring-2 focus:ring-accent-wash disabled:opacity-60" />
       {message !== null && <ErrorState message={message} />}
-      <div className="flex items-center justify-between gap-4"><p id={`${id}-hint`} className="max-w-xs text-xs leading-relaxed text-slate-500">{copy.hint}</p>
+      <div className="flex items-center justify-between gap-4"><p id={`${id}-hint`} className="max-w-xs text-xs leading-relaxed text-muted">{copy.hint}</p>
         <button type="submit" disabled={!valid || pending} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40">
           {pending ? copy.sending : copy.send}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m5 12 14-7-5 14-2-7-7 0Zm7 0 7-7" /></svg>
         </button>
@@ -98,18 +99,18 @@ function Message({ reply, mine }: Readonly<{ reply: CommentReply; mine: boolean 
   return (
     <li className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div className="max-w-[92%] space-y-1.5">
-        <p className={`text-xs text-slate-500 ${mine ? "text-right" : "text-left"}`}><span className="font-semibold text-slate-700">{reply.author_name}</span> · {reply.author_role === "reviewer" ? copy.reviewerRole : copy.authorRole}{mine && copy.youSuffix}</p>
-        <p className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${mine ? "rounded-tr-sm bg-ink text-paper" : "rounded-tl-sm bg-slate-100 text-slate-800"}`}>{reply.body}</p>
-        <p className={`text-[11px] text-slate-400 ${mine ? "text-right" : "text-left"}`}>{formatWib(reply.created_at)}</p>
+        <p className={`text-xs text-muted ${mine ? "text-right" : "text-left"}`}><span className="font-semibold text-ink-soft">{reply.author_name}</span> · {reply.author_role === "reviewer" ? copy.reviewerRole : copy.authorRole}{mine && copy.youSuffix}</p>
+        <p className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${mine ? "rounded-tr-sm bg-ink text-paper" : "rounded-tl-sm bg-surface text-ink-soft"}`}>{reply.body}</p>
+        <p className={`text-[11px] text-subtle ${mine ? "text-right" : "text-left"}`}>{formatWib(reply.created_at)}</p>
       </div>
     </li>
   );
 }
 
-type Props = { assignmentId: string; embedded?: boolean; draft?: string; onDraftChange?: (value: string) => void; onBusyChange?: (busy: boolean) => void; readOnlyNotice?: string | null; /** SCRUM-395 red stub. */ from?: string | null };
+type Props = { assignmentId: string; embedded?: boolean; draft?: string; onDraftChange?: (value: string) => void; onBusyChange?: (busy: boolean) => void; readOnlyNotice?: string | null; /** Where the reader came from (?from=); only known in-app pages, else the case page. */ from?: string | null };
 
 /** Komponen percakapan yang sama dipakai panel dan tautan langsung dari notifikasi. */
-export function CommentDiscussion({ assignmentId, embedded = false, draft, onDraftChange, onBusyChange, readOnlyNotice = null }: Readonly<Props>) {
+export function CommentDiscussion({ assignmentId, embedded = false, draft, onDraftChange, onBusyChange, readOnlyNotice = null, from = null }: Readonly<Props>) {
   const copy = useText(COPY);
   const locale = useLocale();
   const [localDraft, setLocalDraft] = useState("");
@@ -117,29 +118,30 @@ export function CommentDiscussion({ assignmentId, embedded = false, draft, onDra
   const body = draft ?? localDraft;
   const changeDraft = onDraftChange ?? setLocalDraft;
   const discussion = useAsyncResource(assignmentId, () => getDiscussion(assignmentId), (error) => discussionError(error, locale));
-  const shell = embedded ? "flex min-h-0 flex-1 flex-col" : "mx-auto flex max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm";
+  const shell = embedded ? "flex min-h-0 flex-1 flex-col" : "mx-auto flex max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-sm";
   if (discussion.status === "loading") return <div className="p-6"><LoadingState label={copy.loading} /></div>;
   if (discussion.status === "error") return <div className="p-6"><ErrorState message={discussion.message} onRetry={discussion.reload} /></div>;
   const data = discussion.data;
+  const back = discussionBackLink(from, data.case_id, locale);
   return (
-    <section aria-label={copy.region} className={`${shell} text-slate-900`}>
-      <div className="shrink-0 space-y-3 border-b border-slate-200 px-5 py-4">
-        {!embedded && <div className="flex items-start justify-between gap-4"><PageTitle>{copy.title}</PageTitle><Link href="/dashboard" className="shrink-0 text-sm font-medium text-accent-ink hover:underline">{copy.back}</Link></div>}
-        <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-accent-wash px-3 py-1 text-xs font-semibold text-accent-ink">{fill(copy.round, { round: data.round_no })}</span><button type="button" onClick={discussion.reload} className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900">{copy.refresh}</button></div>
-        <p className="text-xs leading-relaxed text-slate-500">{copy.intro}</p>
+    <section aria-label={copy.region} className={`${shell} text-ink`}>
+      <div className="shrink-0 space-y-3 border-b border-line px-5 py-4">
+        {!embedded && <div className="flex items-start justify-between gap-4"><PageTitle>{copy.title}</PageTitle><Link href={back.href} className="shrink-0 text-sm font-medium text-accent-ink hover:underline">{back.label}</Link></div>}
+        <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-accent-wash px-3 py-1 text-xs font-semibold text-accent-ink">{fill(copy.round, { round: data.round_no })}</span><button type="button" onClick={discussion.reload} className="rounded-md px-2 py-1 text-xs font-medium text-muted hover:bg-surface hover:text-ink">{copy.refresh}</button></div>
+        <p className="text-xs leading-relaxed text-muted">{copy.intro}</p>
       </div>
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5">
-        <article className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-amber-700">{copy.initialNote}</p>
-          <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-slate-900">{data.reviewer_name}</p><span className="text-[11px] text-slate-500">{formatWib(data.commented_at)}</span></div>
-          <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">{data.comment}</p>
+        <article className="rounded-xl border border-line bg-warning-wash p-4">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-warning-ink">{copy.initialNote}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-ink">{data.reviewer_name}</p><span className="text-[11px] text-muted">{formatWib(data.commented_at)}</span></div>
+          <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">{data.comment}</p>
         </article>
-        <div className="flex items-center gap-3"><span className="h-px flex-1 bg-slate-200" /><h2 className="text-xs font-semibold text-slate-500">{replyHeading(data.replies.length, copy)}</h2><span className="h-px flex-1 bg-slate-200" /></div>
-        {data.replies.length === 0 ? <div className="rounded-xl border border-dashed border-slate-200 px-5 py-6 text-center"><p className="text-sm font-semibold text-slate-700">{copy.noReplies}</p><p className="mt-1 text-xs leading-relaxed text-slate-500">{copy.start}</p></div> : <ol className="space-y-5" aria-label={copy.repliesLabel}>{data.replies.map((reply) => <Message key={reply.id} reply={reply} mine={reply.author_id === data.viewer_id} />)}</ol>}
-        {sent && <output className="block text-center text-xs font-medium text-emerald-700">{copy.sent}</output>}
+        <div className="flex items-center gap-3"><span className="h-px flex-1 bg-line" /><h2 className="text-xs font-semibold text-muted">{replyHeading(data.replies.length, copy)}</h2><span className="h-px flex-1 bg-line" /></div>
+        {data.replies.length === 0 ? <div className="rounded-xl border border-dashed border-line px-5 py-6 text-center"><p className="text-sm font-semibold text-ink-soft">{copy.noReplies}</p>{invitesFirstReply(data.can_reply, readOnlyNotice) && <p className="mt-1 text-xs leading-relaxed text-muted">{copy.start}</p>}</div> : <ol className="space-y-5" aria-label={copy.repliesLabel}>{data.replies.map((reply) => <Message key={reply.id} reply={reply} mine={reply.author_id === data.viewer_id} />)}</ol>}
+        {sent && <output className="block text-center text-xs font-medium text-success-ink">{copy.sent}</output>}
       </div>
-      <footer className="shrink-0 border-t border-slate-200 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
-        {data.can_reply && readOnlyNotice === null ? <ReplyForm assignmentId={assignmentId} body={body} onChange={changeDraft} onBusyChange={onBusyChange} onSent={() => { setSent(true); discussion.reload(); }} /> : <p className="rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-600">{readOnlyNotice ?? (data.round_status !== "decided" ? copy.opensAfter : copy.onlyParties)}</p>}
+      <footer className="shrink-0 border-t border-line bg-paper px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
+        {invitesFirstReply(data.can_reply, readOnlyNotice) ? <ReplyForm assignmentId={assignmentId} body={body} onChange={changeDraft} onBusyChange={onBusyChange} onSent={() => { setSent(true); discussion.reload(); }} /> : <p className="rounded-lg bg-surface p-3 text-sm leading-relaxed text-muted">{readOnlyNotice ?? (data.round_status !== "decided" ? copy.opensAfter : copy.onlyParties)}</p>}
       </footer>
     </section>
   );
