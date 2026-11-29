@@ -14,6 +14,7 @@ import {
   EmptyState,
   ErrorState,
   Icon,
+  IconButton,
   Input,
   LoadingSkeleton,
   PageTitle,
@@ -68,6 +69,9 @@ const COPY = messages(both({
   searchLabel: ["Cari ID atau judul", "Search by ID or title"],
   searchPlaceholder: ["Cari ID atau judul", "Search by ID or title"],
   caseId: ["ID Kasus", "Case ID"],
+  actions: ["Aksi", "Actions"],
+  openCase: ["Buka kasus", "Open case"],
+  openCaseLabel: ["Buka {code}", "Open {code}"],
   questionTitle: ["Judul Pertanyaan", "Question title"],
   tagHeader: ["Tag", "Tag"],
   status: ["Status", "Status"],
@@ -264,17 +268,11 @@ function buildSuiteCaseColumns(
       key: "case_code",
       header: copy.caseId,
       sortable: true,
-      cell: (item) =>
-        item.masked ? (
-          <span className="font-mono font-medium text-subtle">{item.case_code}</span>
-        ) : (
-          <Link
-            href={casePath(item.id)}
-            className="font-mono font-semibold text-ink hover:underline"
-          >
-            {item.case_code}
-          </Link>
-        ),
+      cell: (item) => (
+        <span className={item.masked ? "font-mono font-medium text-subtle" : "font-mono font-semibold text-ink"}>
+          {item.case_code}
+        </span>
+      ),
     },
     {
       key: "title",
@@ -328,6 +326,14 @@ function buildSuiteCaseColumns(
           {formatRelativeTime(item.updated_at)}
         </span>
       ),
+    },
+    {
+      key: "actions",
+      header: copy.actions,
+      cell: (item) =>
+        item.masked ? null : (
+          <IconButton icon="tinjauan" href={casePath(item.id)} label={fill(copy.openCaseLabel, { code: item.case_code })} tooltip={copy.openCase} />
+        ),
     },
   ];
 }
@@ -615,9 +621,6 @@ export default function SuiteDetailPage({ params }: Readonly<PageProps>) {
             rowKey={(item) => item.id}
             caption={copy.caption}
             rowClassName={(item) => (item.masked ? "bg-surface-hover cursor-default" : undefined)}
-            onRowClick={(item) => {
-              if (!item.masked) router.push(casePath(item.id));
-            }}
           />
         </div>
       )}
