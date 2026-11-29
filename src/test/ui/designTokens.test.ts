@@ -19,7 +19,10 @@ const KNOWN: Record<string, string> = {
   "src/components/ui/Toast.tsx": "SCRUM-?",
 };
 
-const shared = [...sourceFiles("src/components/ui"), ...sourceFiles("src/components/layout")];
+// The case preview sidebar and the section list it draws (SCRUM-389: purple became the accent blue).
+const PREVIEW = new Set(["src/components/cases/CasePreviewDrawer.tsx", "src/components/cases/CaseSectionList.tsx"]);
+const preview = sourceFiles("src/components/cases").filter((file) => PREVIEW.has(file.path));
+const shared = [...sourceFiles("src/components/ui"), ...sourceFiles("src/components/layout"), ...preview];
 const found = violations(shared, (line) => RAW_COLOUR.test(line));
 
 describe("komponen bersama memakai token design system (PBI-25 AC1)", () => {
