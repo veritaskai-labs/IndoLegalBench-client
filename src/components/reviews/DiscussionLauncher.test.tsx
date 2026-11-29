@@ -85,3 +85,7 @@ it('uses English chrome and leaves the reviewer comment unchanged', async () => 
   expect(screen.getByRole('button', { name: 'Close discussion' })).toBeInTheDocument();
   expect(await screen.findByText('Perjelas rujukan')).toBeInTheDocument();
 });
+it('shows Balas komentar as a black button (SCRUM-390)', () => {
+  render(<DiscussionLauncher assignmentId="a1" />);
+  expect(screen.getByRole('button', {name:'Balas komentar'})).toHaveClass('bg-ink', 'text-paper');
+});
