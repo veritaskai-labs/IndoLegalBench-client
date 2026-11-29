@@ -235,6 +235,53 @@ describe("ProvidersPage type filter and columns (PBI-23 AC6)", () => {
     );
   });
 
+  // PBI-25 AC12: the actions column has a visible header, and every action is an icon with a tooltip.
+  it("titles the actions column Aksi", async () => {
+    list.mockResolvedValue([listItem()]);
+    renderPage();
+    await row("DeepSeek");
+
+    expect(screen.getByRole("columnheader", { name: "Aksi" })).toBeVisible();
+    expect(screen.getByText("Aksi")).not.toHaveClass("sr-only");
+  });
+
+  it.each([
+    ["Uji koneksi", "Uji koneksi"],
+    ["Ubah", "Ubah"],
+    ["Nonaktifkan", "Nonaktifkan"],
+    ["Hapus", "Hapus"],
+  ])("shows %s as an icon only, with a tooltip on hover", async (action, tooltip) => {
+    // Arrange
+    const user = userEvent.setup();
+    list.mockResolvedValue([listItem()]);
+    renderPage();
+    await row("DeepSeek");
+    const icon = screen.getByRole("button", { name: `${action} DeepSeek` });
+
+    // Act
+    await user.hover(icon);
+
+    // Assert
+    expect(icon.textContent).toBe("");
+    expect(screen.getByRole("tooltip")).toHaveTextContent(tooltip);
+  });
+
+  it("shows Aktifkan as an icon only on an inactive product", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    list.mockResolvedValue([listItem({ is_active: false })]);
+    renderPage();
+    await row("DeepSeek");
+    const icon = await screen.findByRole("button", { name: "Aktifkan DeepSeek" });
+
+    // Act
+    await user.hover(icon);
+
+    // Assert
+    expect(icon.textContent).toBe("");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Aktifkan");
+  });
+
   it("starts with every type selected", async () => {
     list.mockResolvedValue([listItem()]);
     renderPage();
