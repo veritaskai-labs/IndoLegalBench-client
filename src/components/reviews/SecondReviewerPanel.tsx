@@ -66,7 +66,7 @@ export function SecondReviewerPanel({ review, myAssignmentId }: Readonly<Props>)
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-slate-900">{copy.title}</h2>
         {blind && (
-          <span className="rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-700">
+          <span className="rounded bg-accent-wash px-2 py-0.5 text-[11px] font-semibold tracking-wide text-accent-ink">
             {copy.anonymous}
           </span>
         )}

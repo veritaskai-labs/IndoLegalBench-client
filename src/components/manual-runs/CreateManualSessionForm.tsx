@@ -192,7 +192,7 @@ export function CreateManualSessionForm() {
               placeholder={copy.placeholder}
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <p className="mt-1 text-xs text-slate-500">
               {fill(copy.max, { count: SESSION_LABEL_MAX_LENGTH })}
@@ -214,7 +214,7 @@ export function CreateManualSessionForm() {
                     aria-pressed={isSelected}
                     className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
                       isSelected
-                        ? "border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold shadow-xs"
+                        ? "border-accent bg-accent-wash text-accent-ink font-semibold shadow-xs"
                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
@@ -246,7 +246,7 @@ export function CreateManualSessionForm() {
               <button
                 type="button"
                 onClick={handleSelectAllSuites}
-                className="text-indigo-600 hover:text-indigo-800 font-medium"
+                className="text-accent-ink hover:text-ink font-medium"
               >
                 {copy.selectAll}
               </button>
@@ -287,7 +287,7 @@ export function CreateManualSessionForm() {
                       type="checkbox"
                       checked={selectedSuiteIds.includes(s.id)}
                       onChange={() => handleSuiteToggle(s.id)}
-                      className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-accent-ink focus:ring-accent cursor-pointer"
                     />
                     <span className="truncate font-medium text-slate-900">{s.name}</span>
                   </label>
@@ -314,7 +314,7 @@ export function CreateManualSessionForm() {
                     aria-pressed={isSelected}
                     className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
                       isSelected
-                        ? "border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold shadow-xs"
+                        ? "border-accent bg-accent-wash text-accent-ink font-semibold shadow-xs"
                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
@@ -408,7 +408,7 @@ export function CreateManualSessionForm() {
                 }
               }}
               required
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <p className="mt-1 text-xs text-slate-500">
               {fill(copy.repeatHint, {
@@ -439,7 +439,7 @@ export function CreateManualSessionForm() {
           type="submit"
           disabled={!isFormValid || isSubmitting}
           aria-describedby={submitBlockedReason ? submitReasonId : undefined}
-          className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center justify-center rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-paper shadow-xs hover:bg-ink-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSubmitting ? copy.submitBusy : copy.submit}
         </button>

@@ -93,7 +93,7 @@ function ManualSessionRow({ session }: Readonly<{ session: SessionListItem }>) {
       <td className="px-4 py-3 text-right whitespace-nowrap">
         <Link
           href={`/manual-runs/${encodeURIComponent(session.id)}`}
-          className="text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
+          className="text-xs font-medium text-accent-ink hover:text-ink hover:underline"
         >
           {session.status === "finalized" ? copy.view : copy.fill}
         </Link>

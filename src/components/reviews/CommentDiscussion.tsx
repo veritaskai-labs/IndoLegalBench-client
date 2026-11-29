@@ -81,10 +81,10 @@ function ReplyForm({ assignmentId, body, onChange, onSent, onBusyChange }: Reado
       <div className="flex items-center justify-between gap-3"><label htmlFor={id} className="text-sm font-semibold text-slate-900">{copy.yourReply}</label><span className="text-xs tabular-nums text-slate-400">{formatCount(body.length, locale)} / {formatCount(5000, locale)}</span></div>
       <textarea id={id} value={body} onChange={(e) => onChange(e.target.value)} rows={3} placeholder={copy.placeholder}
         maxLength={5000} required disabled={pending} aria-describedby={`${id}-hint`}
-        className="w-full resize-y rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:opacity-60" />
+        className="w-full resize-y rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent-wash disabled:opacity-60" />
       {message !== null && <ErrorState message={message} />}
       <div className="flex items-center justify-between gap-4"><p id={`${id}-hint`} className="max-w-xs text-xs leading-relaxed text-slate-500">{copy.hint}</p>
-        <button type="submit" disabled={!valid || pending} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-40">
+        <button type="submit" disabled={!valid || pending} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40">
           {pending ? copy.sending : copy.send}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m5 12 14-7-5 14-2-7-7 0Zm7 0 7-7" /></svg>
         </button>
       </div>
@@ -98,7 +98,7 @@ function Message({ reply, mine }: Readonly<{ reply: CommentReply; mine: boolean 
     <li className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div className="max-w-[92%] space-y-1.5">
         <p className={`text-xs text-slate-500 ${mine ? "text-right" : "text-left"}`}><span className="font-semibold text-slate-700">{reply.author_name}</span> · {reply.author_role === "reviewer" ? copy.reviewerRole : copy.authorRole}{mine && copy.youSuffix}</p>
-        <p className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${mine ? "rounded-tr-sm bg-indigo-600 text-white" : "rounded-tl-sm bg-slate-100 text-slate-800"}`}>{reply.body}</p>
+        <p className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${mine ? "rounded-tr-sm bg-ink text-paper" : "rounded-tl-sm bg-slate-100 text-slate-800"}`}>{reply.body}</p>
         <p className={`text-[11px] text-slate-400 ${mine ? "text-right" : "text-left"}`}>{formatWib(reply.created_at)}</p>
       </div>
     </li>
@@ -123,8 +123,8 @@ export function CommentDiscussion({ assignmentId, embedded = false, draft, onDra
   return (
     <section aria-label={copy.region} className={`${shell} text-slate-900`}>
       <div className="shrink-0 space-y-3 border-b border-slate-200 px-5 py-4">
-        {!embedded && <div className="flex items-start justify-between gap-4"><h1 className="text-xl font-semibold">{copy.title}</h1><Link href="/dashboard" className="shrink-0 text-sm font-medium text-indigo-600 hover:underline">{copy.back}</Link></div>}
-        <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">{fill(copy.round, { round: data.round_no })}</span><button type="button" onClick={discussion.reload} className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900">{copy.refresh}</button></div>
+        {!embedded && <div className="flex items-start justify-between gap-4"><h1 className="text-xl font-semibold">{copy.title}</h1><Link href="/dashboard" className="shrink-0 text-sm font-medium text-accent-ink hover:underline">{copy.back}</Link></div>}
+        <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-accent-wash px-3 py-1 text-xs font-semibold text-accent-ink">{fill(copy.round, { round: data.round_no })}</span><button type="button" onClick={discussion.reload} className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900">{copy.refresh}</button></div>
         <p className="text-xs leading-relaxed text-slate-500">{copy.intro}</p>
       </div>
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5">

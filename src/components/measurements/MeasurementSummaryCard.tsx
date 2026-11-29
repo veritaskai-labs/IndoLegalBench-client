@@ -54,7 +54,7 @@ export function MeasurementSummaryCard({
       >
         <span
           aria-hidden="true"
-          className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600 align-middle"
+          className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-accent align-middle"
         />
         <span>{copy.loading}</span>
       </div>
@@ -165,7 +165,7 @@ export function MeasurementSummaryCard({
 
         <div className="rounded border border-slate-200 bg-white p-2.5">
           <p className="text-xs text-slate-500">{copy.calls}</p>
-          <p className="text-base font-semibold text-indigo-700">
+          <p className="text-base font-semibold text-accent-ink">
             {formatCount(summary.total_calls, locale)}{" "}
             <span className="text-xs font-normal text-slate-600">{copy.callUnit}</span>
           </p>
