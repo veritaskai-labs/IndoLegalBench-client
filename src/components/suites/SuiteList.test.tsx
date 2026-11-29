@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
@@ -107,10 +107,54 @@ describe("SuiteList", () => {
     expect(screen.getByText("Perburuhan")).toBeInTheDocument();
     expect(screen.getByText("Sengketa tanah")).toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Pertanahan" })).toHaveAttribute(
+    // PBI-25 AC12: the name is plain text, the suite opens from an icon in the Aksi column.
+    expect(screen.queryByRole("link", { name: "Pertanahan" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Buka Pertanahan" })).toHaveAttribute(
       "href",
       "/suites/22222222-2222-2222-2222-222222222222",
     );
+  });
+
+  it("shows every action as an icon only, with the Aksi header visible", () => {
+    // Arrange + Act
+    render(
+      <SuiteList
+        status="ready"
+        suites={[makeSuite()]}
+        canCreateCase
+        onRetry={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onArchive={vi.fn()}
+      />,
+    );
+
+    // Assert
+    const actions = within(screen.getAllByRole("cell").at(-1) as HTMLElement);
+    const items = actions.getAllByRole("link").concat(actions.getAllByRole("button"));
+    expect(items.map((item) => item.textContent)).toEqual(Array(items.length).fill(""));
+    expect(items).toHaveLength(5);
+    expect(screen.getByRole("columnheader", { name: "Aksi" })).toBeVisible();
+  });
+
+  it("still lets a read-only role open a suite, from the Aksi column", () => {
+    // Arrange + Act
+    render(
+      <SuiteList
+        status="ready"
+        suites={[makeSuite()]}
+        canManage={false}
+        onRetry={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onArchive={vi.fn()}
+      />,
+    );
+
+    // Assert
+    expect(screen.getByRole("columnheader", { name: "Aksi" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Buka Perburuhan" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ubah Perburuhan" })).not.toBeInTheDocument();
   });
 
   it("marks an empty suite with a Kosong badge", () => {
@@ -349,41 +393,44 @@ describe("SuiteList", () => {
     expect(onResetSearch).toHaveBeenCalled();
   });
 
-  it("shows tooltips on action icon buttons after 1 second of hover", () => {
-    vi.useFakeTimers();
-    try {
-      render(
-        <SuiteList
-          status="ready"
-          suites={[makeSuite()]}
-          onRetry={vi.fn()}
-          onEdit={vi.fn()}
-          onDelete={vi.fn()}
-          onArchive={vi.fn()}
-        />,
-      );
+  it("shows a tooltip above each action icon as soon as it is hovered", () => {
+    // Arrange
+    render(
+      <SuiteList
+        status="ready"
+        suites={[makeSuite()]}
+        canCreateCase
+        onRetry={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onArchive={vi.fn()}
+      />,
+    );
+    const expected = [
+      ["link", "Buka Perburuhan", "Buka suite"],
+      ["link", "Tambah kasus di Perburuhan", "Tambah kasus"],
+      ["button", "Ubah Perburuhan", "Ubah judul atau deskripsi suite"],
+      ["button", "Arsipkan Perburuhan", "Arsipkan suite"],
+      ["button", "Hapus Perburuhan", "Hapus suite"],
+    ] as const;
 
-      const editBtn = screen.getByRole("button", { name: "Ubah Perburuhan" });
-      fireEvent.mouseEnter(editBtn);
+    for (const [role, name, tooltip] of expected) {
+      // Act
+      const icon = screen.getByRole(role, { name });
+      fireEvent.mouseEnter(icon);
+
+      // Assert
+      expect(screen.getByRole("tooltip")).toHaveTextContent(tooltip);
+      fireEvent.mouseLeave(icon);
       expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-      expect(screen.getByRole("tooltip")).toHaveTextContent("Ubah judul atau deskripsi suite");
-
-      fireEvent.mouseLeave(editBtn);
-      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
     }
   });
 
-  it("navigates to suite detail when clicking a row, but not when clicking an action button", async () => {
+  it("does not turn a row into a link: clicking it navigates nowhere", async () => {
+    // Arrange
     const user = userEvent.setup();
     const onEdit = vi.fn();
     const suite = makeSuite({ id: "suite-123", description: "Deskripsi uji" });
-
     render(
       <SuiteList
         status="ready"
@@ -395,12 +442,13 @@ describe("SuiteList", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Ubah Perburuhan" }));
-    expect(onEdit).toHaveBeenCalledWith(suite);
-    expect(pushMock).not.toHaveBeenCalled();
-
+    // Act
     await user.click(screen.getByText("Deskripsi uji"));
-    expect(pushMock).toHaveBeenCalledWith("/suites/suite-123");
+    await user.click(screen.getByRole("button", { name: "Ubah Perburuhan" }));
+
+    // Assert
+    expect(pushMock).not.toHaveBeenCalled();
+    expect(onEdit).toHaveBeenCalledWith(suite);
   });
 
   it("names the name column in English and keeps the suite name", () => {
