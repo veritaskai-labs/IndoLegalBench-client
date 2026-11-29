@@ -33,10 +33,7 @@ export default function RubricsPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <PageTitle>{copy.title}</PageTitle>
-          <p className="mt-2 flex items-start gap-1.5 text-sm text-muted">
-            <Icon name="kunci" size={14} className="mt-[3px]" />
-            <span>{copy.note}</span>
-          </p>
+          <p className="mt-2 text-sm text-muted">{copy.note}</p>
         </div>
         {/* Ponsel: tombol utama lebar penuh setinggi 44 px (A3). */}
         <Link

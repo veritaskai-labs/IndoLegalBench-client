@@ -139,16 +139,18 @@ describe("RubricVersionList (AC7 read-only list, SCRUM-375 A1–A3)", () => {
     // Assert
     const [row] = rowsOf(screen.getByRole("table"));
     const cells = within(row).getAllByRole("cell").map((cell) => cell.textContent);
-    expect(cells.slice(3)).toEqual(["-", "-", "Tidak aktif"]);
+    expect(cells.slice(3, 6)).toEqual(["-", "-", "Tidak aktif"]);
   });
 
   // Negative: the list is read-only, a version is never edited in place (new version instead).
-  it("has no buttons or links to change a version", () => {
+  // SCRUM-389: the eye button only looks; it is the one control in a row, and there is no link to edit.
+  it("has only the eye button in a row and no link to change a version", () => {
     // Act
     render(<RubricVersionList versions={versions(2)} />);
 
     // Assert
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    const buttons = within(screen.getByRole("table")).getAllByRole("button").map((button) => button.getAttribute("aria-label"));
+    expect(buttons).toEqual(["Lihat detail Versi 2", "Lihat detail Versi 1"]);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
