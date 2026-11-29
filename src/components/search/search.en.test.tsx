@@ -1,10 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setLanguage } from "@/i18n/languageStore";
+import type { components } from "@/lib/generated/api";
 import { searchAll } from "@/lib/search/searchApi";
-import type { SearchResponse } from "@/lib/search/searchApi";
 import { toGroups } from "@/lib/search/searchResults";
 
 import { GlobalSearch } from "./GlobalSearch";
@@ -12,6 +11,8 @@ import { SearchResults } from "./SearchResults";
 
 vi.mock("@/lib/search/searchApi", () => ({ searchAll: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/dashboard" }));
+
+type SearchResponse = components["schemas"]["SearchResponse"];
 
 const RESPONSE: SearchResponse = {
   suites: [{ id: "s-1", label: "Suite Pidana Dasar", archived: true }],
@@ -32,8 +33,7 @@ function results(state: Parameters<typeof SearchResults>[0]["state"]) {
 
 // SCRUM-358 (PBI-26 AC2): the global search follows the account language; hit labels stay as written.
 describe("global search in English", () => {
-  it("names the search box and its phone button in English", async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  it("names the search box and its phone button in English", () => {
     render(<GlobalSearch role="admin" />);
 
     expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe("global search in English", () => {
       "placeholder",
       "Search suites, cases, sessions…",
     );
-    await user.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
   });
 
