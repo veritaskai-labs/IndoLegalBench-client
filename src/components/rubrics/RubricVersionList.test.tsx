@@ -1,9 +1,23 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { makeRubricVersion } from "@/test/rubricFixtures";
+import { makeFakeGateway, makeRubricVersion } from "@/test/rubricFixtures";
 import { RubricVersionList } from "./RubricVersionList";
+
+// The gateway has its own request tests; here only what the list does with the sidebar matters.
+const gateway = vi.hoisted(() => ({ current: null as unknown as import("@/lib/rubrics/rubricsApi").RubricsGateway }));
+vi.mock("@/lib/rubrics/rubricsApi", () => ({
+  get httpRubricsGateway() {
+    return gateway.current;
+  },
+}));
+
+beforeEach(() => {
+  gateway.current = makeFakeGateway({
+    getVersion: vi.fn((id: string) => Promise.resolve(makeRubricVersion({ id, version_no: Number(id.replace("v-", "")) }))),
+  });
+});
 
 function rowsOf(table: HTMLElement) {
   return within(table).getAllByRole("row").slice(1);
@@ -28,7 +42,7 @@ describe("RubricVersionList (AC7 read-only list, SCRUM-375 A1–A3)", () => {
 
     // Assert
     const headers = screen.getAllByRole("columnheader").map((header) => header.textContent);
-    expect(headers).toEqual(["Versi", "Berlaku sejak", "Dibuat oleh", "Disetujui oleh", "Tanggal persetujuan", "Status"]);
+    expect(headers).toEqual(["Versi", "Berlaku sejak", "Dibuat oleh", "Disetujui oleh", "Tanggal persetujuan", "Status", "Aksi"]);
   });
 
   // Positive: number, dates, creator, approver and status of one version.
@@ -39,7 +53,7 @@ describe("RubricVersionList (AC7 read-only list, SCRUM-375 A1–A3)", () => {
     // Assert
     const [row] = rowsOf(screen.getByRole("table", { name: "Versi rubrik" }));
     const cells = within(row).getAllByRole("cell").map((cell) => cell.textContent);
-    expect(cells).toEqual(["Versi 1", "10 Nov 2026", "Aileen", "Steven & Deanne", "27 Okt 2026", "Aktif"]);
+    expect(cells.slice(0, 6)).toEqual(["Versi 1", "10 Nov 2026", "Aileen", "Steven & Deanne", "27 Okt 2026", "Aktif"]);
   });
 
   // Positive (A1): the active version carries a green edge, so it stands out from the grey "Tidak aktif" rows.
@@ -147,5 +161,90 @@ describe("RubricVersionList (AC7 read-only list, SCRUM-375 A1–A3)", () => {
     expect(screen.getAllByText("Belum ada versi rubrik").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Sesi belum bisa dinilai sebelum ada versi aktif.").length).toBeGreaterThan(0);
     expect(screen.queryByText(/Menampilkan/)).not.toBeInTheDocument();
+  });
+});
+
+describe("RubricVersionList eye icon and version sidebar (SCRUM-389)", () => {
+  // Positive: every table row has an eye icon that names its own version, so a screen reader can tell rows apart.
+  it("gives each table row an eye button named after its version", () => {
+    // Act
+    render(<RubricVersionList versions={versions(2)} />);
+
+    // Assert
+    const rows = rowsOf(screen.getByRole("table", { name: "Versi rubrik" }));
+    expect(rows.map((row) => within(row).getByRole("button", { name: /^Lihat detail/ }).getAttribute("aria-label"))).toEqual([
+      "Lihat detail Versi 2",
+      "Lihat detail Versi 1",
+    ]);
+  });
+
+  // Positive: the phone cards have the same eye button.
+  it("gives each phone card an eye button named after its version", () => {
+    // Act
+    render(<RubricVersionList versions={versions(2)} />);
+
+    // Assert
+    const labels = cardsOf().map((card) => within(card).getByRole("button", { name: /^Lihat detail/ }).getAttribute("aria-label"));
+    expect(labels).toEqual(["Lihat detail Versi 2", "Lihat detail Versi 1"]);
+  });
+
+  // Positive: the eye opens the sidebar for the version of that row, not for another one.
+  it("opens the sidebar with the version of the row that was clicked", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<RubricVersionList versions={versions(2)} />);
+    const [, olderRow] = rowsOf(screen.getByRole("table", { name: "Versi rubrik" }));
+
+    // Act
+    await user.click(within(olderRow).getByRole("button", { name: "Lihat detail Versi 1" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Versi 1", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Detail versi rubrik" })).toBeInTheDocument();
+    expect(gateway.current.getVersion).toHaveBeenCalledWith("v-1");
+  });
+
+  // Positive: closing leaves the list as it was, with the focus back on the eye that opened the sidebar.
+  it("closes the sidebar and puts the focus back on the eye button", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<RubricVersionList versions={versions(1)} />);
+    const eye = within(rowsOf(screen.getByRole("table"))[0]).getByRole("button", { name: "Lihat detail Versi 1" });
+    await user.click(eye);
+    await screen.findByRole("heading", { name: "Versi 1", level: 3 });
+
+    // Act
+    await user.click(screen.getByRole("button", { name: "Tutup detail versi" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(eye).toHaveFocus();
+  });
+
+  // Edge: after one sidebar is closed, another version opens with its own content.
+  it("opens another version after the first one was closed", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<RubricVersionList versions={versions(2)} />);
+    const [newerRow, olderRow] = rowsOf(screen.getByRole("table"));
+    await user.click(within(olderRow).getByRole("button", { name: "Lihat detail Versi 1" }));
+    await screen.findByRole("heading", { name: "Versi 1", level: 3 });
+    await user.click(screen.getByRole("button", { name: "Tutup detail versi" }));
+
+    // Act
+    await user.click(within(newerRow).getByRole("button", { name: "Lihat detail Versi 2" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Versi 2", level: 3 })).toBeInTheDocument();
+  });
+
+  // Edge: the list with no versions has no eye button and no sidebar.
+  it("has no eye button and no sidebar when there is no version", () => {
+    // Act
+    render(<RubricVersionList versions={[]} />);
+
+    // Assert
+    expect(screen.queryByRole("button", { name: /^Lihat detail/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

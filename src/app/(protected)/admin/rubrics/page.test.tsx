@@ -108,4 +108,37 @@ describe("Rubrik page (/admin/rubrics, PBI-14 AC7, SCRUM-375 A)", () => {
     // Assert
     expect(screen.getByRole("link", { name: "Buat versi baru" })).toBeInTheDocument();
   });
+
+  // Positive (SCRUM-389): the page has no padlock icon next to the rule; the text stays.
+  it("shows the rule about versions without a padlock icon", () => {
+    // Arrange
+    gateway.current = makeFakeGateway({ listVersions: vi.fn().mockReturnValue(new Promise(() => undefined)) });
+
+    // Act
+    render(<RubricsPage />);
+
+    // Assert
+    const note = screen.getByText(/Versi rubrik tidak pernah diubah/).closest("p");
+    expect(note).not.toBeNull();
+    expect(note?.querySelector("svg")).toBeNull();
+  });
+
+  // Positive (SCRUM-389): an eye icon in the row opens the detail of that version without leaving the page.
+  it("opens the detail of a version in a sidebar from the list", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    gateway.current = makeFakeGateway({
+      listVersions: vi.fn().mockResolvedValue([v1, v2]),
+      getVersion: vi.fn().mockResolvedValue(makeRubricVersion({ id: "v-2", version_no: 2, judge_prompt_quality: "Prompt mutu v2." })),
+    });
+    render(<RubricsPage />);
+    const table = await screen.findByRole("table", { name: "Versi rubrik" });
+
+    // Act
+    await user.click(within(table).getByRole("button", { name: "Lihat detail Versi 2" }));
+
+    // Assert
+    expect(await screen.findByText("Prompt mutu v2.")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Detail versi rubrik" })).toBeInTheDocument();
+  });
 });
