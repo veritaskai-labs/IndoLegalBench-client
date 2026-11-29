@@ -428,28 +428,52 @@ function ProductRow({
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap text-slate-600">{formatDate(product.created_at)}</td>
       <td className="px-3 py-2.5">
-        <div className="flex items-center gap-0.5">
-          {!manual && (
-            <IconButton
-              icon="otomatis"
-              label={fill(copy.testAria, { name: product.name })}
-              tooltip={testing ? copy.testing : copy.test}
-              onClick={onTest}
-              disabled={testing}
-            />
-          )}
-          <IconButton icon="manual" label={fill(copy.editAria, { name: product.name })} tooltip={copy.edit} onClick={onEdit} />
-          <IconButton
-            icon={product.is_active ? "daya" : "aktifkan"}
-            label={fill(product.is_active ? copy.deactivateAria : copy.activateAria, { name: product.name })}
-            tooltip={product.is_active ? copy.deactivate : copy.activate}
-            tone={product.is_active ? "danger" : "neutral"}
-            onClick={onToggle}
-          />
-          <IconButton icon="hapus" label={fill(copy.deleteAria, { name: product.name })} tooltip={copy.delete} tone="danger" onClick={onDelete} />
-        </div>
+        <ProductActions product={product} manual={manual} testing={testing} onTest={onTest} onEdit={onEdit} onToggle={onToggle} onDelete={onDelete} />
       </td>
     </tr>
+  );
+}
+
+/** The icon actions of one product row. Manual products have no connection test, because they have no API to call. */
+function ProductActions({
+  product,
+  manual,
+  testing,
+  onTest,
+  onEdit,
+  onToggle,
+  onDelete,
+}: Readonly<{
+  product: AiProductListItem;
+  manual: boolean;
+  testing: boolean;
+  onTest: () => void;
+  onEdit: () => void;
+  onToggle: () => void;
+  onDelete: () => void;
+}>) {
+  const copy = useText(COPY);
+  return (
+    <div className="flex items-center gap-0.5">
+      {!manual && (
+        <IconButton
+          icon="otomatis"
+          label={fill(copy.testAria, { name: product.name })}
+          tooltip={testing ? copy.testing : copy.test}
+          onClick={onTest}
+          disabled={testing}
+        />
+      )}
+      <IconButton icon="manual" label={fill(copy.editAria, { name: product.name })} tooltip={copy.edit} onClick={onEdit} />
+      <IconButton
+        icon={product.is_active ? "daya" : "aktifkan"}
+        label={fill(product.is_active ? copy.deactivateAria : copy.activateAria, { name: product.name })}
+        tooltip={product.is_active ? copy.deactivate : copy.activate}
+        tone={product.is_active ? "danger" : "neutral"}
+        onClick={onToggle}
+      />
+      <IconButton icon="hapus" label={fill(copy.deleteAria, { name: product.name })} tooltip={copy.delete} tone="danger" onClick={onDelete} />
+    </div>
   );
 }
 
