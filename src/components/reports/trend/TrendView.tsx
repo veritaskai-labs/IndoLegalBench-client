@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { TrendFilters } from "@/components/reports/trend/TrendFilters";
 import { TrendResult } from "@/components/reports/trend/TrendResult";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -19,6 +20,7 @@ import type { ScoreScope, TrendMetric, TrendRange } from "@/types/reports";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { PageTitle } from "@/components/ui/PageTitle";
+import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
 
 const COPY = messages(
   both({
@@ -51,12 +53,14 @@ export function TrendView({
   reportsGateway = httpReportsGateway,
 }: Readonly<Partial<Gateways>>) {
   const copy = useText(COPY);
+  const words = useText(REPORTS_COPY);
   const auth = useAuth();
   if (auth.status === "loading") return <LoadingState />;
   if (auth.status !== "authenticated") return null;
 
   return (
     <div className="space-y-4">
+      <Breadcrumb items={[{ label: words.reports, href: "/reports" }, { label: copy.title }]} />
       <div>
         <PageTitle>{copy.title}</PageTitle>
         <p className="text-sm text-slate-600">

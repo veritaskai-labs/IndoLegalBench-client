@@ -1,14 +1,12 @@
 "use client";
 
+import { Button } from "@/components/ui/Button";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { saveBlob } from "@/lib/browserDownload";
 import { both, messages } from "@/lib/i18n/locale";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { httpTrendGateway, type TrendGateway, type TrendQuery } from "@/lib/reports/trend/trendApi";
 import { trendPdfErrorMessage, trendPdfFileName } from "@/lib/reports/trend/trendRules";
-
-const BUTTON =
-  "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
  * Unduh PDF dari tren yang sedang tampil (PBI-17 AC8). PDF dibuat server dari pilihan yang sama dengan grafik,
@@ -34,9 +32,9 @@ export function TrendPdfButton({
 
   return (
     <div className="flex flex-col items-start gap-1">
-      <button type="button" className={BUTTON} onClick={run} disabled={pending}>
+      <Button onClick={run} disabled={pending}>
         {pending ? copy.preparing : copy.download}
-      </button>
+      </Button>
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
