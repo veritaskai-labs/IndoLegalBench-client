@@ -17,7 +17,7 @@ describe("rubric components in English", () => {
     render(<RubricVersionList versions={[makeRubricSummary({ version_no: 2, is_active: true, approved_by_name: "Steven & Deanne" })]} />);
 
     const headers = screen.getAllByRole("columnheader").map((header) => header.textContent);
-    expect(headers).toEqual(["Version", "Effective from", "Created by", "Approved by", "Approval date", "Status"]);
+    expect(headers).toEqual(["Version", "Effective from", "Created by", "Approved by", "Approval date", "Status", "Actions"]);
     expect(screen.getAllByText("Version 2").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Active").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Steven & Deanne").length).toBeGreaterThan(0);

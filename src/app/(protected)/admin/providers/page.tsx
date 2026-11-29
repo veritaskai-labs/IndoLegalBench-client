@@ -5,7 +5,7 @@ import { DeleteProductDialog } from "@/components/providers/DeleteProductDialog"
 import { ProviderFormDialog } from "@/components/providers/ProviderFormDialog";
 import { ToggleActiveDialog } from "@/components/providers/ToggleActiveDialog";
 import { CredentialHint } from "@/components/ui/CredentialHint";
-import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Icon, IconButton, LoadingSkeleton, PageTitle } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { both, fill, messages, text } from "@/lib/i18n/locale";
@@ -96,7 +96,7 @@ const COPY = messages(both({
 }));
 
 const TYPE_BADGE: Record<MeasurementType, string> = {
-  automatic: "bg-indigo-50 text-indigo-800",
+  automatic: "bg-accent-wash text-accent-ink",
   manual: "bg-amber-50 text-amber-800",
 };
 
@@ -221,16 +221,13 @@ export default function ProvidersPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{copy.title}</h1>
+          <PageTitle>{copy.title}</PageTitle>
           <p className="text-sm text-slate-500">{copy.intro}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setDialog({ mode: "create" })}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-        >
+        <Button onClick={() => setDialog({ mode: "create" })}>
+          <Icon name="tambah" />
           {copy.register}
-        </button>
+        </Button>
       </header>
 
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200">
@@ -306,9 +303,7 @@ export default function ProvidersPage() {
                 <th scope="col" className="px-3 py-2.5">{copy.colStatus}</th>
                 <th scope="col" className="px-3 py-2.5">{copy.colLastTest}</th>
                 <th scope="col" className="px-3 py-2.5">{copy.colRegistered}</th>
-                <th scope="col" className="px-3 py-2.5">
-                  <span className="sr-only">{copy.colActions}</span>
-                </th>
+                <th scope="col" className="px-3 py-2.5">{copy.colActions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -430,45 +425,52 @@ function ProductRow({
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap text-slate-600">{formatDate(product.created_at)}</td>
       <td className="px-3 py-2.5">
-        <div className="grid grid-cols-[auto_auto] justify-start gap-x-3 gap-y-1 text-xs font-medium whitespace-nowrap">
-          {!manual && (
-            <button
-              type="button"
-              onClick={onTest}
-              disabled={testing}
-              aria-label={fill(copy.testAria, { name: product.name })}
-              className="text-slate-900 hover:underline disabled:opacity-50"
-            >
-              {testing ? copy.testing : copy.test}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onEdit}
-            aria-label={fill(copy.editAria, { name: product.name })}
-            className="text-slate-900 hover:underline"
-          >
-            {copy.edit}
-          </button>
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-label={fill(product.is_active ? copy.deactivateAria : copy.activateAria, { name: product.name })}
-            className={product.is_active ? "text-red-700 hover:underline" : "text-slate-900 hover:underline"}
-          >
-            {product.is_active ? copy.deactivate : copy.activate}
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            aria-label={fill(copy.deleteAria, { name: product.name })}
-            className="text-red-700 hover:underline"
-          >
-            {copy.delete}
-          </button>
-        </div>
+        <ProductActions product={product} manual={manual} testing={testing} onTest={onTest} onEdit={onEdit} onToggle={onToggle} onDelete={onDelete} />
       </td>
     </tr>
+  );
+}
+
+/** The icon actions of one product row. Manual products have no connection test, because they have no API to call. */
+function ProductActions({
+  product,
+  manual,
+  testing,
+  onTest,
+  onEdit,
+  onToggle,
+  onDelete,
+}: Readonly<{
+  product: AiProductListItem;
+  manual: boolean;
+  testing: boolean;
+  onTest: () => void;
+  onEdit: () => void;
+  onToggle: () => void;
+  onDelete: () => void;
+}>) {
+  const copy = useText(COPY);
+  return (
+    <div className="flex items-center gap-0.5">
+      {!manual && (
+        <IconButton
+          icon="otomatis"
+          label={fill(copy.testAria, { name: product.name })}
+          tooltip={testing ? copy.testing : copy.test}
+          onClick={onTest}
+          disabled={testing}
+        />
+      )}
+      <IconButton icon="manual" label={fill(copy.editAria, { name: product.name })} tooltip={copy.edit} onClick={onEdit} />
+      <IconButton
+        icon={product.is_active ? "daya" : "aktifkan"}
+        label={fill(product.is_active ? copy.deactivateAria : copy.activateAria, { name: product.name })}
+        tooltip={product.is_active ? copy.deactivate : copy.activate}
+        tone={product.is_active ? "danger" : "neutral"}
+        onClick={onToggle}
+      />
+      <IconButton icon="hapus" label={fill(copy.deleteAria, { name: product.name })} tooltip={copy.delete} tone="danger" onClick={onDelete} />
+    </div>
   );
 }
 

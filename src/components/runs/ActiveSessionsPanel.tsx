@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { ArchiveSessionDialog } from "@/components/runs/ArchiveSessionDialog";
 import { SessionTable } from "@/components/runs/SessionTable";
-import { EmptyState, ErrorState } from "@/components/ui";
+import { EmptyState, ErrorState, IconButton } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useSessions } from "@/hooks/useSessions";
 import { useText } from "@/lib/i18n/LocaleProvider";
@@ -55,14 +55,7 @@ export function ActiveSessionsPanel({ me }: Readonly<{ me: Pick<Me, "id" | "role
           loading={sessions.status === "loading"}
           renderAction={(item) =>
             me && canArchive(item, me) ? (
-              <button
-                type="button"
-                onClick={() => setTarget(item)}
-                aria-label={fill(copy.archiveLabel, { label: item.label })}
-                className="text-xs font-medium text-slate-900 hover:underline"
-              >
-                {copy.archive}
-              </button>
+              <IconButton icon="arsipkan" label={fill(copy.archiveLabel, { label: item.label })} tooltip={copy.archive} onClick={() => setTarget(item)} />
             ) : null
           }
         />

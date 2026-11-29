@@ -4,7 +4,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { AuditDetailPanel } from "@/components/audit/AuditDetailPanel";
 import { AuditPager } from "@/components/audit/AuditPager";
 import { AuditTable } from "@/components/audit/AuditTable";
-import { EmptyState, ErrorState, Icon, LoadingSkeleton } from "@/components/ui";
+import { EmptyState, ErrorState, Icon, LoadingSkeleton, PageTitle } from "@/components/ui";
 import { auditExportUrl, listAuditActors, type AuditActor } from "@/lib/audit/auditApi";
 import { useAuditLog } from "@/hooks/useAuditLog";
 import type { AuditEntry } from "@/types/audit";
@@ -83,7 +83,7 @@ export default function AuditPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-4xl leading-10 text-ink">{copy.title}</h1>
+          <PageTitle>{copy.title}</PageTitle>
           <p className="mt-2 text-muted">{copy.intro}</p>
         </div>
         <div className="flex gap-2">

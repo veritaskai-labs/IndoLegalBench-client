@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 
+import { buttonClasses } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
 import { both, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
@@ -17,7 +18,8 @@ const PRIMARY =
   "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
 const SECONDARY =
   "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50";
-const LINK = "text-sm font-medium text-indigo-700 hover:underline";
+// Jalan ke daftar laporan terbit adalah tombol hitam, bukan teks ungu (SCRUM-392, PBI-25 AC11).
+const LINK = buttonClasses({ variant: "primary", size: "sm" });
 
 const COPY = messages(
   both({

@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { ActiveSessionsPanel } from "@/components/runs/ActiveSessionsPanel";
 import { ArchivedSessionsPanel } from "@/components/runs/ArchivedSessionsPanel";
-import { Tabs } from "@/components/ui";
+import { buttonClasses, Icon, PageTitle, Tabs } from "@/components/ui";
 import { tabElementId, tabPanelId } from "@/components/ui/Tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useText } from "@/lib/i18n/LocaleProvider";
@@ -39,13 +39,11 @@ export default function RunsPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{copy.title}</h1>
+          <PageTitle>{copy.title}</PageTitle>
           <p className="text-sm text-slate-500">{copy.description}</p>
         </div>
-        <Link
-          href="/runs/new"
-          className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 transition-colors"
-        >
+        <Link href="/runs/new" className={`${buttonClasses()} self-start sm:self-auto`}>
+          <Icon name="tambah" />
           {copy.newRun}
         </Link>
       </header>

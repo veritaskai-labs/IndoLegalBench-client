@@ -30,6 +30,7 @@ import type { EligibleSession, MeasurementFilter, ProductLabelMode } from "@/typ
 import { ProductLabelPreview } from "./ProductLabelPreview";
 import { ValidationMessage } from "./ValidationMessage";
 import { ValidationPanel } from "./ValidationPanel";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(
   both({
@@ -736,7 +737,7 @@ export function ReportBuilderForm({ gateway = httpReportsGateway }: Readonly<{ g
         ]}
       />
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">{copy.pageTitle}</h1>
+        <PageTitle>{copy.pageTitle}</PageTitle>
         <p className="text-sm text-slate-600">{copy.pageIntro}</p>
       </div>
       {/* Peran belum diketahui berarti belum ada jenis nilai yang boleh ditawarkan (allowedScoreScopes). */}

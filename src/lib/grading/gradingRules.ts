@@ -306,3 +306,23 @@ export function reportRunStatusLabel(
   if (item.status === "failed") return words.failedRun;
   return item.is_latest ? words.latest : words.previous;
 }
+
+const RUBRIC_VERSION = /^v(\d+)$/i;
+
+/**
+ * Nilai urut kolom Versi rubrik di Laporan (SCRUM-392): "v2" dan "v10" jadi angka supaya v2 tampil sebelum v10.
+ * Label yang bukan vN tetap teks, jadi tetap bisa diurutkan.
+ */
+export function rubricVersionSortValue(version: string): number | string {
+  const match = RUBRIC_VERSION.exec(version);
+  return match ? Number(match[1]) : version;
+}
+
+/**
+ * Nilai urut kolom Dinilai di Laporan (SCRUM-392): milidetik dari waktu ISO, jadi urutannya mengikuti jam, bukan
+ * teks. Waktu yang tidak terbaca menjadi null supaya barisnya tampil paling akhir.
+ */
+export function gradedAtSortValue(gradedAt: string): number | null {
+  const time = Date.parse(gradedAt);
+  return Number.isNaN(time) ? null : time;
+}

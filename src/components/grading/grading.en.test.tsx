@@ -103,6 +103,7 @@ describe("grading components in English", () => {
       "Measurement cost",
       "Grading cost",
       "Total",
+      "Actions",
     ]);
     expect(within(table).getByText("Latest")).toBeInTheDocument();
   });

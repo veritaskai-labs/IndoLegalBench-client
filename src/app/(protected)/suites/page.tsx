@@ -5,7 +5,7 @@ import { SuiteCaseNav } from "@/components/cases/SuiteCaseNav";
 import { DeleteSuiteDialog } from "@/components/suites/DeleteSuiteDialog";
 import { SuiteFormDialog } from "@/components/suites/SuiteFormDialog";
 import { SuiteList } from "@/components/suites/SuiteList";
-import { Button, ErrorState, Icon, Input } from "@/components/ui";
+import { Button, ErrorState, Icon, Input, PageTitle } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useSuites } from "@/hooks/useSuites";
@@ -99,7 +99,7 @@ export default function SuitesPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-4xl leading-10 text-ink">{copy.heading}</h1>
+        <PageTitle>{copy.heading}</PageTitle>
         <p className="mt-2 text-sm text-muted">{copy.intro}</p>
       </header>
 

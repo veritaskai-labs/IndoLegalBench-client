@@ -22,13 +22,14 @@ function session(): SessionListItem {
 }
 
 describe("SessionTable English", () => {
-  it("names View details in English and leaves the session label unchanged", () => {
+  it("names View details in English and shows the session label as plain text", () => {
     render(
       <LocaleProvider locale="en">
         <SessionTable sessions={[session()]} loading={false} renderAction={() => null} />
       </LocaleProvider>,
     );
     expect(screen.getByRole("link", { name: "View details Uji Coba DeepSeek" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Uji Coba DeepSeek" })).toBeInTheDocument();
+    expect(screen.getByText("Uji Coba DeepSeek")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Uji Coba DeepSeek" })).not.toBeInTheDocument();
   });
 });

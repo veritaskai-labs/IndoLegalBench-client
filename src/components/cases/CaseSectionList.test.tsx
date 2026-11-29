@@ -14,4 +14,21 @@ describe("CaseSectionList", () => {
     expect(screen.getByText("Title")).toBeInTheDocument();
     expect(screen.getByText("Pemberitahuan PHK")).toBeInTheDocument();
   });
+
+  // Positive (SCRUM-389): the section labels are blue from the design system, not purple.
+  it("draws a section label in the accent colour of the design system", () => {
+    // Arrange
+    render(
+      <LocaleProvider locale="en">
+        <CaseSectionList sections={makeSections()} />
+      </LocaleProvider>,
+    );
+
+    // Act
+    const label = screen.getByText("Title");
+
+    // Assert
+    expect(label.className).toContain("text-accent-ink");
+    expect(label.className).not.toContain("indigo");
+  });
 });

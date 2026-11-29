@@ -78,6 +78,15 @@ beforeEach(() => {
 });
 
 describe("ProvidersPage list", () => {
+  it("shows Daftarkan produk with a plus icon on the left, the name unchanged (SCRUM-390)", async () => {
+    list.mockResolvedValue([]);
+    renderPage();
+    const register = screen.getAllByRole("button", { name: "Daftarkan produk" })[0];
+    expect(register).toHaveClass("bg-ink", "text-paper");
+    expect(register.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+    expect(register.firstElementChild).toHaveAttribute("aria-hidden", "true");
+  });
+
   // Positive: every column from the ticket.
   it("lists active products with type, model, masked key, limit, Rupiah budget and status", async () => {
     list.mockResolvedValue([listItem()]);
@@ -235,6 +244,53 @@ describe("ProvidersPage type filter and columns (PBI-23 AC6)", () => {
     );
   });
 
+  // PBI-25 AC12: the actions column has a visible header, and every action is an icon with a tooltip.
+  it("titles the actions column Aksi", async () => {
+    list.mockResolvedValue([listItem()]);
+    renderPage();
+    await row("DeepSeek");
+
+    expect(screen.getByRole("columnheader", { name: "Aksi" })).toBeVisible();
+    expect(screen.getByText("Aksi")).not.toHaveClass("sr-only");
+  });
+
+  it.each([
+    ["Uji koneksi", "Uji koneksi"],
+    ["Ubah", "Ubah"],
+    ["Nonaktifkan", "Nonaktifkan"],
+    ["Hapus", "Hapus"],
+  ])("shows %s as an icon only, with a tooltip on hover", async (action, tooltip) => {
+    // Arrange
+    const user = userEvent.setup();
+    list.mockResolvedValue([listItem()]);
+    renderPage();
+    await row("DeepSeek");
+    const icon = screen.getByRole("button", { name: `${action} DeepSeek` });
+
+    // Act
+    await user.hover(icon);
+
+    // Assert
+    expect(icon.textContent).toBe("");
+    expect(screen.getByRole("tooltip")).toHaveTextContent(tooltip);
+  });
+
+  it("shows Aktifkan as an icon only on an inactive product", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    list.mockResolvedValue([listItem({ is_active: false })]);
+    renderPage();
+    await row("DeepSeek");
+    const icon = await screen.findByRole("button", { name: "Aktifkan DeepSeek" });
+
+    // Act
+    await user.hover(icon);
+
+    // Assert
+    expect(icon.textContent).toBe("");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Aktifkan");
+  });
+
   it("starts with every type selected", async () => {
     list.mockResolvedValue([listItem()]);
     renderPage();
@@ -359,8 +415,8 @@ describe("ProvidersPage connection test (AC3)", () => {
     await user.click(screen.getByRole("button", { name: "Uji koneksi DeepSeek" }));
 
     expect(within(deepseek).getByText(/Menguji koneksi/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Uji koneksi DeepSeek" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Uji koneksi Gemini" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Uji koneksi DeepSeek" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Uji koneksi Gemini" })).not.toHaveAttribute("aria-disabled");
 
     finish({ status: "ok", latency_ms: 420 });
 

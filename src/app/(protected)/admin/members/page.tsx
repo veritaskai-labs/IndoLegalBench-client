@@ -22,6 +22,7 @@ import { activateUser } from "@/lib/userApi";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(both({
   title: ["Pengguna", "Users"],
@@ -201,7 +202,7 @@ export default function AdminMembersPage() {
   return (
     <div className="w-full space-y-6">
       <header>
-        <h1 className="font-serif text-4xl leading-10 text-ink">{copy.title}</h1>
+        <PageTitle>{copy.title}</PageTitle>
         <p className="mt-2 text-muted">{copy.intro}</p>
       </header>
 

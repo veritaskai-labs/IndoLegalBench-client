@@ -30,6 +30,7 @@ import type { MeasurementKind, ReportAttemptRead, ReportCaseDetailRead, ReportOt
 
 import { AttemptEvidence } from "./AttemptEvidence";
 import { CaseNavigation } from "./CaseNavigation";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(
   both({
@@ -311,9 +312,9 @@ function CaseBody({
           <span aria-hidden="true">‹</span> {copy.back}
         </Link>
         {/* Kode kasus boleh sampai 64 karakter tanpa spasi; tanpa ini judul melebar keluar layar ponsel (review #135). */}
-        <h1 className="text-xl font-semibold text-slate-900 [overflow-wrap:anywhere]">
+        <PageTitle>
           {data.case_code} v{data.case_version_no}: {data.title}
-        </h1>
+        </PageTitle>
         <p className="text-sm text-slate-600">
           {data.product_label} · {measurementKindLabel(data.measurement_kind, locale)} ·{" "}
           {fill(copy.caseOf, { tag: data.split_tag })} · {labels.rubric} {data.rubric_version}

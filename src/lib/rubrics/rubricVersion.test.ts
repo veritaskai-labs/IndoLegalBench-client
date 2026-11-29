@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { RubricVersionSummary } from "@/types/rubric";
-import { latestVersion, nextVersionNo, sortNewestFirst, toVersionRow, versionRangeText } from "./rubricVersion";
+import { makeRubricVersion } from "@/test/rubricFixtures";
+import { latestVersion, nextVersionNo, sortNewestFirst, toVersionDetail, toVersionRow, versionRangeText } from "./rubricVersion";
 
 function version(overrides: Partial<RubricVersionSummary> = {}): RubricVersionSummary {
   return {
@@ -242,5 +243,115 @@ describe("latestVersion (AC7: nilai ulang dengan versi terbaru)", () => {
 
     // Assert
     expect(latest?.id).toBe("only");
+  });
+});
+
+const ASPECT_A = { id: "a-1", name: "Ketepatan", grader_path: "llm", weight: "60.00", definition: "Jawaban sesuai hukum.", sort_order: 1 } as const;
+const ASPECT_B = { id: "a-2", name: "Format", grader_path: "deterministic", weight: "40", definition: "Struktur jawaban benar.", sort_order: 0 } as const;
+
+describe("toVersionDetail (SCRUM-389: sidebar detail versi)", () => {
+  // Positive: the head of the version reads like the row of the list.
+  it("shows the head of the version like the list row", () => {
+    // Arrange
+    const source = makeRubricVersion({ version_no: 3, effective_date: "2026-11-10", is_active: false });
+
+    // Act
+    const detail = toVersionDetail(source);
+
+    // Assert
+    expect(detail).toMatchObject({
+      title: "Versi 3",
+      effectiveDate: "10 Nov 2026",
+      createdBy: "Aileen",
+      approverName: "Steven & Deanne",
+      approvedAt: "27 Okt 2026",
+      statusLabel: "Tidak aktif",
+      isActive: false,
+    });
+  });
+
+  // Positive: aspects follow sort_order and say how each one is graded and how much it weighs.
+  it("orders aspects by sort order and labels grader path and weight", () => {
+    // Arrange
+    const source = makeRubricVersion({ aspects: [ASPECT_A, ASPECT_B] });
+
+    // Act
+    const { aspects } = toVersionDetail(source);
+
+    // Assert
+    expect(aspects.map((aspect) => [aspect.name, aspect.pathLabel, aspect.weightLabel])).toEqual([
+      ["Format", "Otomatis (aturan)", "40%"],
+      ["Ketepatan", "Penilai LLM", "60%"],
+    ]);
+  });
+
+  // Positive: levels go from the best score down, with the pass mark and the descriptors per aspect.
+  it("lists levels from the highest score with the pass mark and descriptors", () => {
+    // Arrange
+    const source = makeRubricVersion({
+      levels: [
+        { id: "l-0", score: 0, label: "Salah", is_passing: false, descriptors: [] },
+        { id: "l-5", score: 5, label: "Sempurna", is_passing: true, descriptors: [{ aspect_id: "a-1", aspect_name: "Ketepatan", descriptor: "Semua benar." }] },
+      ],
+    });
+
+    // Act
+    const { levels } = toVersionDetail(source);
+
+    // Assert
+    expect(levels).toEqual([
+      { id: "l-5", heading: "5 · Sempurna", passingLabel: "Lulus", isPassing: true, descriptors: [{ aspectName: "Ketepatan", text: "Semua benar." }] },
+      { id: "l-0", heading: "0 · Salah", passingLabel: "Tidak lulus", isPassing: false, descriptors: [] },
+    ]);
+  });
+
+  // Positive: the Admin sees both judge prompts as written.
+  it("carries both judge prompts unchanged", () => {
+    // Arrange
+    const source = makeRubricVersion({ judge_prompt_quality: "Nilai mutu.", judge_prompt_format: "Nilai format." });
+
+    // Act
+    const detail = toVersionDetail(source);
+
+    // Assert
+    expect(detail.judgePrompts).toEqual({ quality: "Nilai mutu.", format: "Nilai format." });
+  });
+
+  // Edge: a version without approver, creator, aspects or levels shows dashes and empty lists, never "null".
+  it("shows dashes and empty lists for a version with no approver, creator, aspects or levels", () => {
+    // Arrange
+    const source = makeRubricVersion({ approved_by_name: null, approved_at: null, created_by_name: null });
+
+    // Act
+    const detail = toVersionDetail(source);
+
+    // Assert
+    expect(detail).toMatchObject({ createdBy: "-", approverName: "-", approvedAt: "-", aspects: [], levels: [] });
+  });
+
+  // Edge: weight is optional on the server, a missing or unreadable weight is a dash and not "NaN%".
+  it("shows a dash for a weight that is missing or not a number", () => {
+    // Arrange
+    const source = makeRubricVersion({ aspects: [{ ...ASPECT_A, weight: null }, { ...ASPECT_B, weight: "abc", sort_order: 2 }] });
+
+    // Act
+    const { aspects } = toVersionDetail(source);
+
+    // Assert
+    expect(aspects.map((aspect) => aspect.weightLabel)).toEqual(["-", "-"]);
+  });
+
+  // Edge: the English labels follow the chosen language.
+  it("uses English words in English", () => {
+    // Arrange
+    const source = makeRubricVersion({ aspects: [ASPECT_B], levels: [{ id: "l-4", score: 4, label: "Good", is_passing: true, descriptors: [] }] });
+
+    // Act
+    const detail = toVersionDetail(source, "en");
+
+    // Assert
+    expect(detail.title).toBe("Version 1");
+    expect(detail.aspects[0].pathLabel).toBe("Automatic (rules)");
+    expect(detail.levels[0].passingLabel).toBe("Passing");
   });
 });
