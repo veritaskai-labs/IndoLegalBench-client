@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import type { User } from "@/types/user-management";
+import { CHROME } from "@/lib/i18n/chrome";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { adminErrorMessage } from "./errorMessage";
+
+const COPY = messages(both({
+  processing: ["Memproses…", "Processing…"],
+}));
 
 export interface MemberConfirmModalProps {
   user: User | null;
@@ -40,6 +47,8 @@ export function MemberConfirmModal({
   failureMessage,
   confirmClassName,
 }: Readonly<MemberConfirmModalProps & MemberConfirmCopy>) {
+  const copy = useText(COPY);
+  const chrome = useText(CHROME);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -89,7 +98,7 @@ export function MemberConfirmModal({
             disabled={isProcessing}
             className="w-1/2 rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50"
           >
-            Batal
+            {chrome.cancel}
           </button>
           <button
             type="button"
@@ -97,7 +106,7 @@ export function MemberConfirmModal({
             disabled={isProcessing}
             className={`w-1/2 rounded-lg px-4 py-2 text-xs font-medium text-white transition-colors disabled:opacity-50 ${confirmClassName}`}
           >
-            {isProcessing ? "Memproses…" : confirmLabel}
+            {isProcessing ? copy.processing : confirmLabel}
           </button>
         </div>
       </div>

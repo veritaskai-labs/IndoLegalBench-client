@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { adminErrorMessage } from "@/components/admin/errorMessage";
+import { adminErrorMessage, adminText } from "@/components/admin/errorMessage";
 import { changeUserRole, confirmationCount, deactivateUser } from "@/lib/userApi";
 import type { Role } from "@/types";
 import type { User } from "@/types/user-management";
@@ -18,8 +18,6 @@ export type PendingMemberChange =
   | { kind: "deactivate"; user: User; count: number };
 
 const DEFAULT_API: MemberChangeApi = { changeUserRole, deactivateUser };
-const ROLE_FAILED = "Gagal mengubah peran pengguna.";
-const DEACTIVATE_FAILED = "Gagal menonaktifkan akun.";
 
 /**
  * Alur ubah peran dan nonaktifkan anggota dengan konfirmasi (PBI-24 AC8). Permintaan pertama
@@ -45,7 +43,7 @@ export function useMemberChange(
       onChanged(await api.changeUserRole(user.id, role));
     } catch (failure) {
       const count = confirmationCount(failure);
-      if (count === null) setError(adminErrorMessage(failure, ROLE_FAILED));
+      if (count === null) setError(adminErrorMessage(failure, adminText("roleFailed")));
       else setPending({ kind: "role", user, role, count });
     } finally {
       inFlight.current = false;
@@ -86,7 +84,7 @@ export function useMemberChange(
         setPending({ ...pending, count });
       } else {
         setPending(null);
-        setError(adminErrorMessage(failure, pending.kind === "role" ? ROLE_FAILED : DEACTIVATE_FAILED));
+        setError(adminErrorMessage(failure, adminText(pending.kind === "role" ? "roleFailed" : "deactivateFailed")));
       }
     } finally {
       inFlight.current = false;
