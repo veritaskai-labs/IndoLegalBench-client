@@ -37,13 +37,14 @@ describe("RubricVersionDrawer (SCRUM-389: detail of one version in a right sideb
   it("shows a loading state first and then the version that was chosen", async () => {
     // Arrange
     const { gateway } = renderDrawer();
-    const loading = screen.getByText("Memuat detail versi…");
+    const loadingShown = screen.queryByText("Memuat detail versi…") !== null;
 
     // Act
     const article = await ready();
 
     // Assert
-    expect(loading).toBeInTheDocument();
+    expect(loadingShown).toBe(true);
+    expect(screen.queryByText("Memuat detail versi…")).not.toBeInTheDocument();
     expect(gateway.getVersion).toHaveBeenCalledWith("v-2");
     expect(screen.getByRole("dialog", { name: "Detail versi rubrik" })).toBeInTheDocument();
     expect(article.getByRole("heading", { name: "Versi 2" })).toBeInTheDocument();
