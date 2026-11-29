@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { caseEditPath } from "@/lib/cases/casePaths";
 import {
-  FILTERS,
-  STATUS_LABEL,
+  filterLabel,
+  importFilters,
+  statusLabel,
   defaultFilter,
   emptyFilterMessage,
   filterCount,
@@ -15,6 +16,36 @@ import {
 } from "@/lib/cases/importSummary";
 import { formatWib } from "@/lib/datetime/formatWib";
 import type { ImportRow, ImportRowStatus, ImportSummary } from "@/types/caseImport";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+
+const COPY = messages(
+  both({
+    read: ["Dibaca", "Read"],
+    created: ["Berhasil", "Created"],
+    failed: ["Gagal", "Failed"],
+    skipped: ["Dilewati", "Skipped"],
+    heading: ["Ringkasan impor", "Import summary"],
+    file: ["Berkas", "File"],
+    time: ["Waktu", "Time"],
+    suite: ["Suite sementara", "Temporary suite"],
+    noCases: [
+      "Tidak ada kasus yang masuk; suite sementara diarsipkan.",
+      "No case came in; the temporary suite is archived.",
+    ],
+    counts: ["Jumlah baris", "Number of rows"],
+    draftNote: [
+      "Kasus yang berhasil masuk berstatus draf. Lengkapi field yang kosong, pilih tag dev/test, lalu ajukan review ke dua reviewer.",
+      "Cases that came in are drafts. Complete the empty fields, choose the dev/test tag, then submit them for review by two reviewers.",
+    ],
+    filter: ["Saring baris", "Filter rows"],
+    table: ["Hasil per baris", "Result per row"],
+    row: ["Baris", "Row"],
+    status: ["Status", "Status"],
+    code: ["Kode kasus", "Case code"],
+    reason: ["Alasan", "Reason"],
+  }),
+);
 
 const BADGE: Readonly<Record<ImportRowStatus, string>> = {
   created: "bg-emerald-50 text-emerald-800",
@@ -38,40 +69,42 @@ function CaseCode({ row }: Readonly<{ row: ImportRow }>) {
  * dengan filter. Semua teks dari server (nama berkas, alasan) dirender sebagai teks React, tidak pernah HTML.
  */
 export function ImportSummaryView({ summary }: Readonly<{ summary: ImportSummary }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const [filter, setFilter] = useState<ImportFilter>(() => defaultFilter(summary));
   const rows = rowsForFilter(summary.rows, filter);
   const created = hasCreatedCases(summary);
   const counts = [
-    { label: "Dibaca", value: summary.total_rows },
-    { label: "Berhasil", value: summary.success_count },
-    { label: "Gagal", value: summary.failed_count },
-    { label: "Dilewati", value: summary.skipped_count },
+    { label: copy.read, value: summary.total_rows },
+    { label: copy.created, value: summary.success_count },
+    { label: copy.failed, value: summary.failed_count },
+    { label: copy.skipped, value: summary.skipped_count },
   ];
 
   return (
     <section aria-labelledby="ringkasan-impor" className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
       <h2 id="ringkasan-impor" className="text-base font-semibold text-slate-900">
-        Ringkasan impor
+        {copy.heading}
       </h2>
 
       <dl className="grid gap-2 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-4">
-        <dt className="text-slate-500">Berkas</dt>
+        <dt className="text-slate-500">{copy.file}</dt>
         <dd className="break-all text-slate-900">{summary.file_name}</dd>
-        <dt className="text-slate-500">Waktu</dt>
+        <dt className="text-slate-500">{copy.time}</dt>
         <dd className="text-slate-900">{formatWib(summary.imported_at)}</dd>
-        <dt className="text-slate-500">Suite sementara</dt>
+        <dt className="text-slate-500">{copy.suite}</dt>
         <dd className="break-words text-slate-900">
           {created ? (
             <Link href={`/suites/${encodeURIComponent(summary.suite_id)}`} className="text-indigo-700 hover:underline">
               {summary.suite_name}
             </Link>
           ) : (
-            "Tidak ada kasus yang masuk; suite sementara diarsipkan."
+            copy.noCases
           )}
         </dd>
       </dl>
 
-      <ul aria-label="Jumlah baris" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ul aria-label={copy.counts} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {counts.map((count) => (
           <li key={count.label} className="rounded-md bg-slate-50 p-3">
             <span className="block text-xs text-slate-500">{count.label}</span>
@@ -82,43 +115,42 @@ export function ImportSummaryView({ summary }: Readonly<{ summary: ImportSummary
 
       {created && (
         <p className="text-sm text-slate-600">
-          Kasus yang berhasil masuk berstatus draf. Lengkapi field yang kosong, pilih tag dev/test, lalu ajukan review
-          ke dua reviewer.
+          {copy.draftNote}
         </p>
       )}
 
-      <fieldset aria-label="Saring baris" className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0">
-        {FILTERS.map((option) => {
-          const active = option.value === filter;
+      <fieldset aria-label={copy.filter} className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0">
+        {importFilters().map((value) => {
+          const active = value === filter;
           return (
             <button
-              key={option.value}
+              key={value}
               type="button"
               aria-pressed={active}
-              onClick={() => setFilter(option.value)}
+              onClick={() => setFilter(value)}
               className={`${FILTER_BUTTON} ${active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
             >
-              {option.label} ({filterCount(summary.rows, option.value)})
+              {filterLabel(value, locale)} ({filterCount(summary.rows, value)})
             </button>
           );
         })}
       </fieldset>
 
       <div className="overflow-x-auto pt-3">
-        <table aria-label="Hasil per baris" className="min-w-full text-left text-sm">
+        <table aria-label={copy.table} className="min-w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
             <tr>
-              <th scope="col" className="py-2 pr-4">Baris</th>
-              <th scope="col" className="py-2 pr-4">Status</th>
-              <th scope="col" className="py-2 pr-4">Kode kasus</th>
-              <th scope="col" className="py-2">Alasan</th>
+              <th scope="col" className="py-2 pr-4">{copy.row}</th>
+              <th scope="col" className="py-2 pr-4">{copy.status}</th>
+              <th scope="col" className="py-2 pr-4">{copy.code}</th>
+              <th scope="col" className="py-2">{copy.reason}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 align-top text-slate-700">
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={4} className="py-4 text-center text-slate-500">
-                  {emptyFilterMessage(filter)}
+                  {emptyFilterMessage(filter, locale)}
                 </td>
               </tr>
             ) : (
@@ -127,7 +159,7 @@ export function ImportSummaryView({ summary }: Readonly<{ summary: ImportSummary
                   <td className="py-2 pr-4 tabular-nums">{row.row_no}</td>
                   <td className="py-2 pr-4">
                     <span className={`rounded px-2 py-0.5 text-xs font-medium ${BADGE[row.status]}`}>
-                      {STATUS_LABEL[row.status]}
+                      {statusLabel(row.status, locale)}
                     </span>
                   </td>
                   <td className="whitespace-nowrap py-2 pr-4">

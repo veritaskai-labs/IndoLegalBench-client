@@ -4,7 +4,7 @@ import { setLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
 
 import { importErrorMessage, isFileRejected } from "./importErrors";
-import { GUIDE_COLUMNS, jsonFormatReason, jsonListColumns } from "./importGuide";
+import { guideColumns, jsonFormatReason, jsonListColumns } from "./importGuide";
 import { precheckFile } from "./importRules";
 import { emptyFilterMessage, filterLabel, importFilters, statusLabel } from "./importSummary";
 
@@ -43,9 +43,10 @@ describe("import rules and errors in English", () => {
 
 describe("import guide and summary in English", () => {
   it("explains the template columns in English and keeps the example data as written", () => {
-    const legal = GUIDE_COLUMNS.find((column) => column.name === "legal_refs");
+    const columns = guideColumns();
+    const legal = columns.find((column) => column.name === "legal_refs");
 
-    expect(GUIDE_COLUMNS[0].meaning).toBe("The title of the case.");
+    expect(columns[0].meaning).toBe("The title of the case.");
     expect(legal?.meaning).toContain("JSON list");
     expect(legal?.example).toBe('["Pasal 1 Undang-Undang Contoh", "Contoh rujukan kedua"]');
     expect(jsonListColumns().map((column) => column.name)).toEqual(["legal_refs", "must_contain", "must_not_contain"]);

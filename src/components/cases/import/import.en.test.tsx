@@ -15,6 +15,10 @@ import { TemplateDownloadButton } from "./TemplateDownloadButton";
 
 vi.mock("@/lib/browserDownload", () => ({ saveBlob: vi.fn() }));
 
+function stubClipboard(writeText: (text: string) => Promise<void>) {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+}
+
 beforeEach(() => setLanguage("en"));
 
 const SUMMARY: ImportSummary = {
@@ -49,22 +53,20 @@ describe("import components in English", () => {
   });
 
   it("names the JSON callout, its badge and the copy button in English", async () => {
-    const user = userEvent.setup();
-    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    stubClipboard(vi.fn().mockResolvedValue(undefined));
     render(<JsonFieldsCallout columns={jsonListColumns()} />);
 
     expect(screen.getByRole("heading", { name: "Columns that must be a JSON list" })).toBeInTheDocument();
     expect(screen.getAllByText("JSON format").length).toBe(3);
-    await user.click(screen.getByRole("button", { name: "Copy the example of legal_refs" }));
+    await userEvent.click(screen.getByRole("button", { name: "Copy the example of legal_refs" }));
     expect(await screen.findByText("Copied")).toBeInTheDocument();
   });
 
   it("says in English when copying failed", async () => {
-    const user = userEvent.setup();
-    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("no")) } });
+    stubClipboard(vi.fn().mockRejectedValue(new Error("no")));
     render(<CopyExampleButton fieldName="title" text="x" />);
 
-    await user.click(screen.getByRole("button", { name: "Copy the example of title" }));
+    await userEvent.click(screen.getByRole("button", { name: "Copy the example of title" }));
 
     expect(await screen.findByText("Copying failed. Select the example and copy it by hand.")).toBeInTheDocument();
   });

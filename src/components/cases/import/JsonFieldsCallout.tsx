@@ -1,6 +1,10 @@
-import { JSON_FORMAT_REASON, type GuideColumn } from "@/lib/cases/importGuide";
+import { jsonFormatReason, type GuideColumn } from "@/lib/cases/importGuide";
 import { CopyExampleButton } from "./CopyExampleButton";
 import { JsonFormatBadge } from "./JsonFormatBadge";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+
+const COPY = messages(both({ heading: ["Kolom yang wajib berformat list JSON", "Columns that must be a JSON list"] }));
 
 const CODE = "rounded bg-surface px-1 font-mono text-xs text-ink";
 
@@ -10,6 +14,8 @@ const CODE = "rounded bg-surface px-1 font-mono text-xs text-ink";
  * (jsonListColumns), jadi menambah kolom JSON tidak mengubah komponen ini.
  */
 export function JsonFieldsCallout({ columns }: Readonly<{ columns: readonly GuideColumn[] }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   if (columns.length === 0) return null;
 
   return (
@@ -18,9 +24,9 @@ export function JsonFieldsCallout({ columns }: Readonly<{ columns: readonly Guid
       className="space-y-3 rounded-lg border border-warning-ink/30 bg-warning-wash p-4"
     >
       <h2 id="kolom-json" className="text-base font-semibold text-warning-ink">
-        Kolom yang wajib berformat list JSON
+        {copy.heading}
       </h2>
-      <p className="text-sm text-ink">{JSON_FORMAT_REASON}</p>
+      <p className="text-sm text-ink">{jsonFormatReason(locale)}</p>
       <ul className="space-y-3">
         {columns.map((column) => (
           <li key={column.name} className="space-y-1.5 rounded-md bg-paper p-3">
