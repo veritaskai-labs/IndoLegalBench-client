@@ -26,6 +26,18 @@ beforeEach(() => {
 });
 
 describe("TrendPdfButton (AC8)", () => {
+  // SCRUM-396 (PBI-25 AC11): the main action is black, never purple.
+  // Positive
+  it("shows Unduh PDF as a black button", () => {
+    // Arrange / Act
+    render(<TrendPdfButton query={QUERY} gateway={gatewayWith(vi.fn())} />);
+
+    // Assert
+    const button = screen.getByRole("button", { name: "Unduh PDF" });
+    expect(button).toHaveClass("bg-ink", "text-paper");
+    expect(button.className).not.toMatch(/indigo|violet|purple/);
+  });
+
   // Positive
   it("downloads the PDF for the filters on screen under a name that holds all of them", async () => {
     // Arrange

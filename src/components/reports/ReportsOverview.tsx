@@ -65,8 +65,7 @@ export function ReportsOverview() {
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <ReportCard icon="laporan" title={copy.comparisonTitle} body={copy.comparisonBody} href="/reports/comparisons" open={copy.comparisonOpen} />
-        {/* Buka laporan terbit hitam (PBI-25 AC11); dua tombol lain berbingkai seperti di Figma. */}
-        <ReportCard icon="centang" title={copy.publishedTitle} body={copy.publishedBody} href="/reports/published" open={copy.publishedOpen} primary />
+        <ReportCard icon="centang" title={copy.publishedTitle} body={copy.publishedBody} href="/reports/published" open={copy.publishedOpen} />
         <ReportCard icon="tren" title={copy.trendTitle} body={copy.trendBody} href="/reports/trend" open={copy.trendOpen} />
       </div>
       {canSeeGradedSessions(auth.user.role) && <GradedSessionsSection />}
@@ -74,14 +73,14 @@ export function ReportsOverview() {
   );
 }
 
-type CardProps = Readonly<{ icon: IconName; title: string; body: string; href: string; open: string; primary?: boolean }>;
+type CardProps = Readonly<{ icon: IconName; title: string; body: string; href: string; open: string }>;
 
 /**
- * Satu kartu laporan: ikon, judul, penjelasan, dan tombol buka. Tiga kartu laporan memakai ini, jadi bentuknya
- * satu tempat. Laporan terbit untuk semua pengguna (PBI-17 AC9); tren untuk semua peran, filter jenis kasusnya
+ * Satu kartu laporan: ikon, judul, penjelasan, dan tombol buka berbingkai (SCRUM-396: ketiga tombol sama). Tiga
+ * kartu laporan memakai ini, jadi bentuknya satu tempat. Laporan terbit untuk semua pengguna (PBI-17 AC9); tren untuk semua peran, filter jenis kasusnya
  * yang berbeda per peran (PBI-17 AC1, AC12).
  */
-function ReportCard({ icon, title, body, href, open, primary = false }: CardProps) {
+function ReportCard({ icon, title, body, href, open }: CardProps) {
   const headingId = useId();
 
   return (
@@ -94,7 +93,7 @@ function ReportCard({ icon, title, body, href, open, primary = false }: CardProp
       </h2>
       <p className="mb-5 mt-1.5 text-sm text-muted">{body}</p>
       <div className="mt-auto">
-        <Link href={href} className={buttonClasses({ variant: primary ? "primary" : "ghost" })}>
+        <Link href={href} className={buttonClasses({ variant: "ghost" })}>
           {open}
         </Link>
       </div>
