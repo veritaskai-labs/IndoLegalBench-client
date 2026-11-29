@@ -169,6 +169,7 @@ describe("LoginPage, SCRUM-394 desain Figma", () => {
     expect(classes).toEqual(expect.arrayContaining(["flex-wrap", "min-h-[54px]"]));
     expect(classes).not.toContain("whitespace-nowrap");
     expect(classes).not.toContain("h-[54px]");
+    expect(classes.filter((name) => name.startsWith("gap-"))).toEqual(["gap-2.5"]);
   });
 
   it("explains that sign-in goes through single sign-on without a separate password", async () => {

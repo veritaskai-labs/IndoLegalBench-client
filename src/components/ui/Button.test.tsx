@@ -170,6 +170,19 @@ describe("buttonClasses", () => {
     expect(classes).not.toContain("justify-center");
   });
 
+  // SCRUM-394 review: the gap between icon and label belongs to the size, so a caller never has to add a second gap-*.
+  it.each([
+    ["lg", "gap-2.5"],
+    ["md", "gap-1.5"],
+    ["sm", "gap-1.5"],
+  ] as const)("sets exactly one gap for the %s size (%s)", (size, gap) => {
+    // Arrange / Act
+    const classes = buttonClasses({ size }).split(" ");
+
+    // Assert
+    expect(classes.filter((name) => name.startsWith("gap-"))).toEqual([gap]);
+  });
+
   // Edge: no two classes set the same property, so the result never depends on the order of the generated CSS.
   it.each([
     [{}],
@@ -185,5 +198,6 @@ describe("buttonClasses", () => {
     expect(plain.filter((name) => /^(h|min-h)-/.test(name))).toHaveLength(1);
     expect(plain.filter((name) => /^bg-/.test(name))).toHaveLength(1);
     expect(plain.filter((name) => /^leading-/.test(name))).toHaveLength(1);
+    expect(plain.filter((name) => /^gap-/.test(name))).toHaveLength(1);
   });
 });
