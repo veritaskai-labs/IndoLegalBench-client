@@ -13,9 +13,6 @@ const CASE_STATUS_TEXT = messages(both({
   approved: ["Disetujui", "Approved"],
 }));
 
-/** Indonesian names. Dashboard cards still read this until SCRUM-358. */
-export const CASE_STATUS_LABEL: Record<CaseStatus, string> = CASE_STATUS_TEXT.id;
-
 export function caseStatusLabel(status: CaseStatus, locale: Locale = getLanguage()): string {
   return text(CASE_STATUS_TEXT, locale)[status];
 }

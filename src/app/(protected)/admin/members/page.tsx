@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,23 +12,47 @@ import { DeactivateConfirmModal } from "@/components/admin/DeactivateConfirmModa
 import { PendingReviewsModal } from "@/components/admin/PendingReviewsModal";
 import { useMemberChange } from "@/hooks/useMemberChange";
 import { FilterPopover } from "@/components/admin/FilterPopover";
-import { adminErrorMessage } from "@/components/admin/errorMessage";
+import { adminErrorMessage, adminText } from "@/components/admin/errorMessage";
 import { memberToggleAction, replaceMember } from "@/lib/members/memberToggle";
-import { ROLE_OPTIONS } from "@/lib/members/roleOptions";
+import { CHROME } from "@/lib/i18n/chrome";
+import { both, fill, messages, type Locale } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { roleOptions } from "@/lib/members/roleOptions";
 import { activateUser } from "@/lib/userApi";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 
-const LOAD_ERROR = "Gagal memuat daftar anggota.";
-const SELF_LOCKED = "Anda tidak dapat mengubah akun Anda sendiri.";
-const STATUS_SUMMARY: Record<StatusFilter, string | null> = { all: null, active: "Aktif", inactive: "Nonaktif" };
+const COPY = messages(both({
+  title: ["Pengguna", "Users"],
+  intro: ["Kelola pengguna platform, peran akses, dan status aktifnya.", "Manage platform users, access roles and their active status."],
+  searchLabel: ["Cari pengguna", "Search users"],
+  searchPlaceholder: ["Cari ID, nama atau email pengguna", "Search by ID, name or email"],
+  filter: ["Filter", "Filter"],
+  filterPrefix: ["Filter:", "Filter:"],
+  allRoles: ["Semua peran", "All roles"],
+  rolesCount: ["{count} peran", "{count} roles"],
+  oneRole: ["1 peran", "1 role"],
+  active: ["Aktif", "Active"],
+  inactive: ["Nonaktif", "Inactive"],
+  add: ["Tambah pengguna", "Add user"],
+  colName: ["Nama Lengkap", "Full name"],
+  colRole: ["Peran", "Role"],
+  colActive: ["Aktif", "Active"],
+  emptyTitle: ["Tidak ada anggota ditemukan", "No members found"],
+  emptyFiltered: ["Coba sesuaikan kata kunci pencarian atau filter.", "Try adjusting the search keywords or the filter."],
+  emptyNone: ["Belum ada anggota yang terdaftar.", "No members are registered yet."],
+  changeRole: ["Ubah peran {name}", "Change role of {name}"],
+  toggleActive: ["Toggle aktif {name}", "Toggle active {name}"],
+  selfLocked: ["Anda tidak dapat mengubah akun Anda sendiri.", "You cannot change your own account."],
+  checking: ["Memeriksa hak akses…", "Checking access…"],
+}));
 
 /** Teks pada tombol Filter, supaya filter yang aktif terlihat tanpa membuka popover. */
-function rolesSummary(roles: Role[]): string {
-  if (roles.length === 0) return "Semua peran";
-  if (roles.length > 1) return `${roles.length} peran`;
-  return ROLE_OPTIONS.find((option) => option.value === roles[0])?.label ?? "1 peran";
+function rolesSummary(roles: Role[], copy: (typeof COPY)[Locale], locale: Locale): string {
+  if (roles.length === 0) return copy.allRoles;
+  if (roles.length > 1) return fill(copy.rolesCount, { count: roles.length });
+  return roleOptions(locale).find((option) => option.value === roles[0])?.label ?? copy.oneRole;
 }
 
 function fetchUsers(status: StatusFilter): Promise<User[]> {
@@ -39,7 +62,9 @@ function fetchUsers(status: StatusFilter): Promise<User[]> {
 }
 
 export default function AdminMembersPage() {
-  useLanguage();
+  const copy = useText(COPY);
+  const chrome = useText(CHROME);
+  const locale = useLocale();
   const auth = useAuth();
   const router = useRouter();
 
@@ -84,7 +109,7 @@ export default function AdminMembersPage() {
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          setApiError(adminErrorMessage(err, LOAD_ERROR));
+          setApiError(adminErrorMessage(err, adminText("loadFailed")));
         }
       } finally {
         if (!cancelled) {
@@ -131,7 +156,7 @@ export default function AdminMembersPage() {
     try {
       setUsers(await fetchUsers(filterStatus));
     } catch (err: unknown) {
-      setApiError(adminErrorMessage(err, LOAD_ERROR));
+      setApiError(adminErrorMessage(err, adminText("loadFailed")));
     } finally {
       setIsLoading(false);
     }
@@ -161,7 +186,7 @@ export default function AdminMembersPage() {
 
   // 6. Early returns setelah semua hook
   if (auth.status === "loading") {
-    return <div className="p-8 text-xs text-slate-500">Memeriksa hak akses…</div>;
+    return <div className="p-8 text-xs text-slate-500">{copy.checking}</div>;
   }
 
   if (isAuthenticated && userRole !== "admin") {
@@ -170,23 +195,24 @@ export default function AdminMembersPage() {
 
   const alertMessage = apiError ?? change.error;
 
-  const filterSummary = [rolesSummary(filterRoles), STATUS_SUMMARY[filterStatus]].filter(Boolean).join(", ");
+  const statusSummary = { all: null, active: copy.active, inactive: copy.inactive }[filterStatus];
+  const filterSummary = [rolesSummary(filterRoles, copy, locale), statusSummary].filter(Boolean).join(", ");
 
   return (
     <div className="w-full space-y-6">
       <header>
-        <h1 className="font-serif text-4xl leading-10 text-ink">Pengguna</h1>
-        <p className="mt-2 text-muted">Kelola pengguna platform, peran akses, dan status aktifnya.</p>
+        <h1 className="font-serif text-4xl leading-10 text-ink">{copy.title}</h1>
+        <p className="mt-2 text-muted">{copy.intro}</p>
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <label className="relative block w-full max-w-sm">
-            <span className="sr-only">Cari pengguna</span>
+            <span className="sr-only">{copy.searchLabel}</span>
             <Icon name="cari" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
             <Input
               type="search"
-              placeholder="Cari ID, nama atau email pengguna"
+              placeholder={copy.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9"
@@ -195,7 +221,7 @@ export default function AdminMembersPage() {
           <div className="relative">
             <button
               type="button"
-              aria-label="Filter"
+              aria-label={copy.filter}
               aria-expanded={isFilterOpen}
               onClick={() => setIsFilterOpen(!isFilterOpen)}
               className={`inline-flex h-9 items-center gap-1.5 rounded-control border px-3 text-sm transition-colors ${
@@ -204,7 +230,7 @@ export default function AdminMembersPage() {
                   : "border-line bg-paper text-ink hover:bg-surface"
               }`}
             >
-              <span className="text-muted">Filter:</span> {filterSummary}
+              <span className="text-muted">{copy.filterPrefix}</span> {filterSummary}
             </button>
 
             <FilterPopover
@@ -222,7 +248,7 @@ export default function AdminMembersPage() {
 
         <Button variant="accent" onClick={() => setIsCreateOpen(true)}>
           <Icon name="tambah" />
-          Tambah pengguna
+          {copy.add}
         </Button>
       </div>
 
@@ -241,7 +267,7 @@ export default function AdminMembersPage() {
               void refreshUsers();
             }}
           >
-            Coba lagi
+            {chrome.retry}
           </Button>
         </div>
       )}
@@ -252,10 +278,10 @@ export default function AdminMembersPage() {
           <thead>
             <tr className="bg-surface text-ink-soft">
               <th className="w-36 py-2.5 pr-2 pl-4 font-medium">ID</th>
-              <th className="py-2.5 pr-4 pl-2 font-medium">Nama Lengkap</th>
+              <th className="py-2.5 pr-4 pl-2 font-medium">{copy.colName}</th>
               <th className="px-4 py-2.5 font-medium">Email</th>
-              <th className="w-40 px-4 py-2.5 font-medium">Peran</th>
-              <th className="w-24 px-4 py-2.5 text-right font-medium">Aktif</th>
+              <th className="w-40 px-4 py-2.5 font-medium">{copy.colRole}</th>
+              <th className="w-24 px-4 py-2.5 text-right font-medium">{copy.colActive}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line-soft">
@@ -273,11 +299,11 @@ export default function AdminMembersPage() {
             {!isLoading && displayedUsers.length === 0 && (
               <tr>
                 <td colSpan={5} className="py-12 text-center">
-                  <p className="mb-1 font-medium text-ink">Tidak ada anggota ditemukan</p>
+                  <p className="mb-1 font-medium text-ink">{copy.emptyTitle}</p>
                   <p className="text-xs text-muted">
                     {searchQuery || filterRoles.length > 0 || filterStatus !== "all"
-                      ? "Coba sesuaikan kata kunci pencarian atau filter."
-                      : "Belum ada anggota yang terdaftar."}
+                      ? copy.emptyFiltered
+                      : copy.emptyNone}
                   </p>
                 </td>
               </tr>
@@ -310,14 +336,14 @@ export default function AdminMembersPage() {
                   <td className="truncate px-4 py-3 text-ink-soft">{user.email}</td>
                   <td className="px-4 py-3">
                     <select
-                      aria-label={`Ubah peran ${user.name}`}
+                      aria-label={fill(copy.changeRole, { name: user.name })}
                       value={user.role}
                       disabled={!user.is_active || isSelf}
-                      title={isSelf ? SELF_LOCKED : undefined}
+                      title={isSelf ? copy.selfLocked : undefined}
                       onChange={(e) => handleRoleChange(user, e.target.value as Role)}
                       className="h-8 w-full cursor-pointer rounded-control border-0 bg-surface px-3 text-sm text-ink hover:bg-surface-press disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-subtle"
                     >
-                      {ROLE_OPTIONS.map((option) => (
+                      {roleOptions(locale).map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
                       ))}
                     </select>
@@ -325,9 +351,9 @@ export default function AdminMembersPage() {
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
-                      aria-label={`Toggle aktif ${user.name}`}
+                      aria-label={fill(copy.toggleActive, { name: user.name })}
                       disabled={toggleAction === null}
-                      title={isSelf ? SELF_LOCKED : undefined}
+                      title={isSelf ? copy.selfLocked : undefined}
                       onClick={() => {
                         if (toggleAction === "deactivate") setDeactivatingUser(user);
                         if (toggleAction === "activate") setActivatingUser(user);

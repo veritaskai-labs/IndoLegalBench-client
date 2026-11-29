@@ -1,10 +1,19 @@
 import Link from "next/link";
 
 import { formatWib } from "@/lib/datetime/formatWib";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import type { PendingReview } from "@/types/dashboard";
+
+const COPY = messages(both({
+  title: ["Antrean review", "Review queue"],
+  empty: ["Tidak ada kasus yang menunggu review Anda.", "No cases are waiting for your review."],
+  waiting: ["Ronde {round} · menunggu sejak {since}", "Round {round} · waiting since {since}"],
+}));
 
 /** AC6: antrean review milik user, yang paling lama menunggu di urutan atas. */
 export function ReviewQueue({ reviews }: Readonly<{ reviews: PendingReview[] }>) {
+  const copy = useText(COPY);
   // Server sudah mengurutkan, tapi tampilan tidak boleh bergantung pada itu.
   const ordered = [...reviews].sort((a, b) =>
     a.waiting_since.localeCompare(b.waiting_since),
@@ -16,12 +25,12 @@ export function ReviewQueue({ reviews }: Readonly<{ reviews: PendingReview[] }>)
         id="antrean-review"
         className="text-sm font-semibold uppercase tracking-wide text-slate-500"
       >
-        Antrean review
+        {copy.title}
       </h2>
 
       {ordered.length === 0 ? (
         <p className="mt-3 rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
-          Tidak ada kasus yang menunggu review Anda.
+          {copy.empty}
         </p>
       ) : (
         <ul className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200">
@@ -38,8 +47,7 @@ export function ReviewQueue({ reviews }: Readonly<{ reviews: PendingReview[] }>)
                   <span className="text-slate-700">{review.title}</span>
                 </span>
                 <span className="text-sm text-slate-500">
-                  Ronde {review.round_no} · menunggu sejak{" "}
-                  {formatWib(review.waiting_since)}
+                  {fill(copy.waiting, { round: review.round_no, since: formatWib(review.waiting_since) })}
                 </span>
               </Link>
             </li>

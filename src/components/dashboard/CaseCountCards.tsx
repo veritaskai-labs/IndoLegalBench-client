@@ -2,9 +2,26 @@ import { useId, type ReactNode } from "react";
 
 import { InfoTip } from "@/components/dashboard/InfoTip";
 import { Icon } from "@/components/ui/Icon";
-import { CASE_STATUS_LABEL } from "@/lib/cases/caseStatus";
+import { caseStatusLabel } from "@/lib/cases/caseStatus";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import type { CaseStatus } from "@/types/case";
 import type { CaseCounts } from "@/types/dashboard";
+
+const COPY = messages(both({
+  title: ["Ringkasan kasus", "Case summary"],
+  totalOne: ["Total {total} kasus", "Total {total} case"],
+  totalMany: ["Total {total} kasus", "Total {total} cases"],
+  waiting: ["Menunggu review*", "Waiting for review*"],
+  waitingTip: ["Termasuk kasus disetujui yang versi barunya sedang ditinjau.", "Includes approved cases whose new version is under review."],
+  ofTotalOne: ["dari {total} kasus", "of {total} case"],
+  ofTotalMany: ["dari {total} kasus", "of {total} cases"],
+  footnote: [
+    '* Menunggu review bisa lebih besar dari "{inReview}": kasus yang sudah disetujui tapi versi barunya sedang ditinjau tetap terhitung {approved}, tapi ikut dihitung di sini.',
+    '* Waiting for review can be larger than "{inReview}": a case that is approved but whose new version is under review still counts as {approved}, but it is counted here too.',
+  ],
+  donutTotal: ["total kasus", "total cases"],
+}));
 
 /** Urutan hidup sebuah kasus, bukan abjad. */
 const ORDER: readonly CaseStatus[] = [
@@ -40,7 +57,7 @@ export function CaseCountCards({
   counts,
   total,
   waiting,
-  title = "Ringkasan kasus",
+  title,
   emptyNote,
   children,
 }: Readonly<{
@@ -51,6 +68,8 @@ export function CaseCountCards({
   emptyNote?: string;
   children?: ReactNode;
 }>) {
+  const copy = useText(COPY);
+  const locale = useLocale();
   const headingId = useId();
   const helpId = `${headingId}-menunggu-review`;
   const share = (count: number) => (total === 0 ? 0 : Math.round((count / total) * 100));
@@ -59,9 +78,9 @@ export function CaseCountCards({
     <section aria-labelledby={headingId} className="rounded-control border border-line bg-paper p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={headingId} className="font-serif text-[22px] font-medium leading-7 text-ink">
-          {title}
+          {title ?? copy.title}
         </h2>
-        <p className="text-sm font-semibold text-ink">Total {total} kasus</p>
+        <p className="text-sm font-semibold text-ink">{fill(total === 1 ? copy.totalOne : copy.totalMany, { total })}</p>
       </div>
       {total === 0 && emptyNote && <p className="mt-1 text-sm text-muted">{emptyNote}</p>}
 
@@ -74,7 +93,7 @@ export function CaseCountCards({
               <li key={status} className="rounded-control border border-line p-4">
                 <p className="flex items-center gap-2 text-sm text-ink-soft">
                   <span aria-hidden="true" className="size-2.5 rounded-xs" style={{ background: COLOR[status] }} />
-                  {CASE_STATUS_LABEL[status]}
+                  {caseStatusLabel(status, locale)}
                 </p>
                 <p className="mt-6 flex items-baseline gap-2">
                   <span className="font-serif text-4xl leading-10 text-ink tabular-nums">{counts[status]}</span>
@@ -102,12 +121,12 @@ export function CaseCountCards({
                     />
                     <div>
                       <p className="flex items-center gap-1.5 text-sm text-ink">
-                        Menunggu review*
-                        <InfoTip tone="accent" text="Termasuk kasus disetujui yang versi barunya sedang ditinjau." />
+                        {copy.waiting}
+                        <InfoTip tone="accent" text={copy.waitingTip} />
                       </p>
                       <p className="mt-1 flex items-baseline gap-2">
                         <span className="font-serif text-3xl leading-8 text-ink tabular-nums">{waiting}</span>
-                        <span className="text-xs text-muted">dari {total} kasus</span>
+                        <span className="text-xs text-muted">{fill(total === 1 ? copy.ofTotalOne : copy.ofTotalMany, { total })}</span>
                       </p>
                     </div>
                   </li>
@@ -123,8 +142,10 @@ export function CaseCountCards({
         <p id={helpId} className="mt-4 flex gap-2 text-xs text-muted">
           <Icon name="info" size={14} className="mt-px" />
           <span>
-            * Menunggu review bisa lebih besar dari &quot;Dalam tinjauan&quot;: kasus yang sudah disetujui tapi versi
-            barunya sedang ditinjau tetap terhitung Disetujui, tapi ikut dihitung di sini.
+            {fill(copy.footnote, {
+              inReview: caseStatusLabel("in_review", locale),
+              approved: caseStatusLabel("approved", locale),
+            })}
           </span>
         </p>
       )}
@@ -134,6 +155,7 @@ export function CaseCountCards({
 
 /** Sebaran status sebagai donat, searah jarum jam dari atas. Angkanya sudah tertulis di petak, jadi disembunyikan dari pembaca layar. */
 function Donut({ counts, total }: Readonly<{ counts: CaseCounts; total: number }>) {
+  const copy = useText(COPY);
   const shown = ORDER.filter((status) => counts[status] > 0);
   const upTo = (index: number) => shown.slice(0, index).reduce((sum, status) => sum + (counts[status] / total) * 100, 0);
   const stops = shown.flatMap((status, index) => {
@@ -154,7 +176,7 @@ function Donut({ counts, total }: Readonly<{ counts: CaseCounts; total: number }
       />
       <div className="text-center">
         <p className="font-serif text-5xl leading-none text-ink">{total}</p>
-        <p className="mt-1 text-sm text-muted">total kasus</p>
+        <p className="mt-1 text-sm text-muted">{copy.donutTotal}</p>
       </div>
     </div>
   );
