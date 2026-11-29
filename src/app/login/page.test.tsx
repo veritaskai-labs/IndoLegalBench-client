@@ -158,6 +158,19 @@ describe("LoginPage, SCRUM-394 desain Figma", () => {
     expect(tombol.querySelector("svg")).not.toBeNull();
   });
 
+  // SCRUM-394 review (AC5): the English label is too long for one line on a 320 px phone, so it must be allowed to wrap.
+  it("lets the sign-in label wrap on narrow phones instead of overflowing the button", async () => {
+    // Arrange / Act
+    await renderLogin();
+
+    // Assert
+    const tombol = screen.getByRole("link", { name: NAMA_TOMBOL_MASUK });
+    const classes = tombol.className.split(" ");
+    expect(classes).toEqual(expect.arrayContaining(["flex-wrap", "min-h-[54px]"]));
+    expect(classes).not.toContain("whitespace-nowrap");
+    expect(classes).not.toContain("h-[54px]");
+  });
+
   it("explains that sign-in goes through single sign-on without a separate password", async () => {
     // Arrange / Act
     await renderLogin();
