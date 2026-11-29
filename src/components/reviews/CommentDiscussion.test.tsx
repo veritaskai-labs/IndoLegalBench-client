@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LocaleProvider } from '@/lib/i18n/LocaleProvider';
 import { ApiError } from '@/lib/apiClient';
 import { getDiscussion, sendReply, type CommentDiscussion as Discussion } from '@/lib/reviews/discussionApi';
 import { CommentDiscussion } from './CommentDiscussion';
@@ -91,6 +92,21 @@ describe('CommentDiscussion', () => {
     fireEvent.change(input, { target: { value: 'x'.repeat(5000) } });
     expect(screen.getByRole('button', { name: 'Kirim balasan' })).toBeEnabled();
   });
+  it('formats both sides of the character counter for the active language', async () => {
+    const { rerender } = render(<CommentDiscussion assignmentId="a1" />);
+    const input = await screen.findByLabelText('Balasan Anda');
+    fireEvent.change(input, { target: { value: 'x'.repeat(1000) } });
+    expect(screen.getByText('1.000 / 5.000')).toBeInTheDocument();
+
+    rerender(
+      <LocaleProvider locale="en">
+        <CommentDiscussion assignmentId="a1" />
+      </LocaleProvider>,
+    );
+    fireEvent.change(await screen.findByLabelText('Your reply'), { target: { value: 'x'.repeat(1000) } });
+    expect(screen.getByText('1,000 / 5,000')).toBeInTheDocument();
+  });
+
   it('discards a stale discussion when navigating to another comment', async () => {
     let resolve!: (value: Discussion) => void;
     get.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
@@ -125,3 +141,15 @@ describe('CommentDiscussion', () => {
     expect(await screen.findByText('Diskusi dibuka setelah kedua penilaian selesai.')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
+
+it('uses English chrome and leaves the reviewer comment unchanged', async () => {
+  render(
+    <LocaleProvider locale="en">
+      <CommentDiscussion assignmentId="a1" />
+    </LocaleProvider>,
+  );
+
+  expect(await screen.findByRole('link', { name: 'Back to dashboard' })).toBeInTheDocument();
+  expect(screen.getByText('Mohon perjelas rujukan.')).toBeInTheDocument();
+  expect(screen.getByText('Reviewer A')).toBeInTheDocument();
+});

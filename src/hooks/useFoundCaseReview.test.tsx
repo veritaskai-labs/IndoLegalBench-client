@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { setLanguage } from "@/i18n/languageStore";
 import { findCaseReview } from "@/lib/reviews/reviewApi";
 import { CASE_ID, makeCaseReview } from "@/test/reviewFixtures";
 import { useFoundCaseReview } from "./useFoundCaseReview";
@@ -56,6 +57,18 @@ describe("useFoundCaseReview", () => {
     expect(result.current).toMatchObject({
       status: "error",
       message: "Gagal memuat penilaian kasus. Coba lagi.",
+    });
+  });
+
+  it("maps a failure in English when the language mock is English", async () => {
+    setLanguage("en");
+    findMock.mockRejectedValue(new ApiError(500, "INTERNAL"));
+
+    const { result } = renderHook(() => useFoundCaseReview(CASE_ID));
+    await waitFor(() => expect(result.current.status).toBe("error"));
+
+    expect(result.current).toMatchObject({
+      message: "Could not load the case review. Try again.",
     });
   });
 });

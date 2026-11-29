@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { setLanguage } from "@/i18n/languageStore";
 import type { ManualAnswerGateway } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerHistoryEntry } from "@/types/measurement";
 import { useAnswerHistory } from "./useAnswerHistory";
@@ -64,6 +65,16 @@ describe("useAnswerHistory (AC5)", () => {
 
     // Assert
     expect(result.current).toMatchObject({ message: "Gagal memuat riwayat jawaban. Coba lagi." });
+  });
+
+  it("uses the English fallback when the language mock is English", async () => {
+    setLanguage("en");
+    const getHistory = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+
+    const { result } = renderHook(() => useAnswerHistory(gatewayWith(getHistory), "sesi-1", "snap-1", 1));
+    await waitFor(() => expect(result.current.status).toBe("error"));
+
+    expect(result.current).toMatchObject({ message: "Could not load the answer history. Try again." });
   });
 
   // Edge: reload asks the server again.

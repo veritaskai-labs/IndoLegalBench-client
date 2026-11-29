@@ -72,7 +72,7 @@ describe("New case page across a failed language save (PBI-26 AC7, Adra on #142)
     );
     await user.click(screen.getByRole("button", { name: "English" }));
     expect(save).toHaveBeenCalledWith("en");
-    await user.type(screen.getByLabelText("Judul"), "Pemberitahuan PHK");
+    await user.type(screen.getByLabelText("Title"), "Pemberitahuan PHK");
 
     // Act
     failSave();

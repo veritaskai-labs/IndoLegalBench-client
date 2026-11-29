@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { setLanguage } from "@/i18n/languageStore";
 import { getCaseReview } from "@/lib/reviews/reviewApi";
 import { CASE_ID, makeCaseReview, makeSlot, makeVerdictView } from "@/test/reviewFixtures";
 import { useCaseReview } from "./useCaseReview";
@@ -90,6 +91,18 @@ describe("useCaseReview", () => {
     expect(result.current).toMatchObject({
       status: "error",
       message: "Kasus ini belum pernah diajukan untuk ditinjau.",
+    });
+  });
+
+  it("names a missing round in English when the language mock is English", async () => {
+    setLanguage("en");
+    reviewMock.mockRejectedValue(new ApiError(404, "NO_REVIEW_ROUND"));
+
+    const { result } = renderHook(() => useCaseReview(CASE_ID, true));
+    await waitFor(() => expect(result.current.status).toBe("error"));
+
+    expect(result.current).toMatchObject({
+      message: "This case has never been submitted for review.",
     });
   });
 

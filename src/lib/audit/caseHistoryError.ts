@@ -1,16 +1,20 @@
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
+
 export type CaseHistoryError = { message: string; canRetry: boolean };
 
-// Unreachable for now: apiFetch sends every 403 to /forbidden first.
-const NOT_ASSIGNED: CaseHistoryError = {
-  message: "Anda tidak ditugaskan untuk mereview kasus ini.",
-  canRetry: false,
-};
+const COPY = messages(both({
+  // Unreachable for now: apiFetch sends every 403 to /forbidden first.
+  notAssigned: ["Anda tidak ditugaskan untuk mereview kasus ini.", "Your account is not assigned to review this case."],
+  loadFailed: ["Gagal memuat riwayat kasus.", "Could not load the case history."],
+}));
 
-const LOAD_FAILED: CaseHistoryError = {
-  message: "Gagal memuat riwayat kasus.",
-  canRetry: true,
-};
-
-export function describeCaseHistoryError(status: number | undefined): CaseHistoryError {
-  return status === 403 ? NOT_ASSIGNED : LOAD_FAILED;
+export function describeCaseHistoryError(
+  status: number | undefined,
+  locale: Locale = getLanguage(),
+): CaseHistoryError {
+  const copy = text(COPY, locale);
+  return status === 403
+    ? { message: copy.notAssigned, canRetry: false }
+    : { message: copy.loadFailed, canRetry: true };
 }

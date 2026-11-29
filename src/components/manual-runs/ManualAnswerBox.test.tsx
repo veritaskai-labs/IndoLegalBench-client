@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { renderWithLanguageSwitch } from "@/test/renderWithLanguageSwitch";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
@@ -310,5 +312,48 @@ describe("ManualAnswerBox evidence (AC7)", () => {
     // Assert
     expect(screen.queryByRole("region", { name: "Bukti jawaban" })).not.toBeInTheDocument();
     expect(listEvidence).not.toHaveBeenCalled();
+  });
+});
+
+describe("ManualAnswerBox English", () => {
+  it("keeps an unsaved answer and translates the failed save without resubmitting", async () => {
+    const saveAnswer = vi.fn().mockRejectedValue(new TypeError("offline"));
+    const box = <ManualAnswerBox sessionId="sesi-1" snapshotItemId="snap-1" slot={slot()}
+      gateway={{ saveAnswer } as unknown as ManualAnswerGateway} canEdit
+      currentUserId="u-2" onSaved={vi.fn()} onDirtyChange={vi.fn()} />;
+    let rejectPreference!: (cause: Error) => void;
+    renderWithLanguageSwitch(box, () => new Promise<void>((_, reject) => { rejectPreference = reject; }));
+    type("Jawaban saya");
+    await userEvent.click(screen.getByRole("button", { name: "Simpan jawaban" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Gagal menyimpan jawaban");
+
+    await userEvent.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByRole("textbox", { name: "Answer for attempt 1" })).toHaveValue("Jawaban saya");
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not save the answer. Try again.");
+    fireEvent.change(screen.getByRole("textbox", { name: "Answer for attempt 1" }), {
+      target: { value: "Jawaban saya, diperbarui" },
+    });
+    await act(async () => rejectPreference(new Error("offline")));
+    expect(screen.getByRole("textbox", { name: "Jawaban Percobaan 1" })).toHaveValue("Jawaban saya, diperbarui");
+    expect(saveAnswer).toHaveBeenCalledTimes(1);
+  });
+
+  it("names Save answer in English", () => {
+    render(
+      <LocaleProvider locale="en">
+        <ManualAnswerBox
+          sessionId="sesi-1"
+          snapshotItemId="snap-1"
+          slot={slot()}
+          gateway={{ saveAnswer: vi.fn(), getHistory: vi.fn(), listEvidence: vi.fn() } as unknown as ManualAnswerGateway}
+          canEdit
+          currentUserId="u-2"
+          onSaved={vi.fn()}
+          onDirtyChange={vi.fn()}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Save answer" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Attempt 1" })).toBeInTheDocument();
   });
 });

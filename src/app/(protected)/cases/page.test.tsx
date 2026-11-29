@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { ApiError } from "@/lib/apiClient";
 import type { CaseDirectoryQuery, CaseDirectoryRow } from "@/lib/cases/caseDirectory";
 import type { Suite } from "@/types/suite";
@@ -438,5 +439,41 @@ describe("Daftar kasus", () => {
     expect(suites).not.toHaveBeenCalled();
     expect(list).not.toHaveBeenCalled();
     expect(get).not.toHaveBeenCalled();
+  });
+
+  it("translates a pending duplicate failure if the language changes before the response", async () => {
+    const pending = Promise.withResolvers<{ id: string }>();
+    duplicate.mockReturnValue(pending.promise);
+    const page = (locale: "id" | "en") => <LocaleProvider locale={locale}><CasesPage /></LocaleProvider>;
+    const { rerender } = render(page("id"));
+    await userEvent.click(await screen.findByRole("button", { name: "Duplikat KAS-01" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Duplikat" }));
+    rerender(page("en"));
+    await act(async () => pending.reject(new ApiError(404, "CASE_NOT_FOUND")));
+    expect(screen.getByRole("alert")).toHaveTextContent("The source case was not found.");
+    expect(duplicate).toHaveBeenCalledExactlyOnceWith(source.id);
+  });
+
+  it("announces the first load in English", () => {
+    list.mockImplementation(() => new Promise(() => undefined));
+    render(<LocaleProvider locale="en"><CasesPage /></LocaleProvider>);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading cases");
+  });
+
+  it("names the directory in English and keeps a case title", async () => {
+    render(
+      <LocaleProvider locale="en">
+        <CasesPage />
+      </LocaleProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Suites and cases" })).toBeInTheDocument();
+    expect(await screen.findByText(source.title)).toBeInTheDocument();
+    const header = screen.getByRole("columnheader", { name: "Last modified" });
+    expect(header).toHaveAttribute("aria-sort", "descending");
+    const editor = screen.getByRole("link", { name: "Open editor for KAS-01" });
+    expect(editor).toHaveAttribute("href", "/cases/source/edit");
+    expect(editor).toHaveAttribute("title", "Open editor for case KAS-01");
+    await userEvent.click(within(header).getByRole("button"));
+    expect(list).toHaveBeenLastCalledWith({ ...firstPage, sort: { key: "updated_at", direction: "asc" } });
   });
 });

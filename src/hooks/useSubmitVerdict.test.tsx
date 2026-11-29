@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { setLanguage } from "@/i18n/languageStore";
 import { submitVerdict } from "@/lib/reviews/reviewApi";
 import { ASSIGNMENT_ID, makeVerdictResult } from "@/test/reviewFixtures";
 import { useSubmitVerdict } from "./useSubmitVerdict";
@@ -76,6 +77,26 @@ describe("useSubmitVerdict", () => {
     expect(submitMock).not.toHaveBeenCalled();
     expect(onSubmitted).not.toHaveBeenCalled();
     expect(result.current.error).toBe("Gagal mengirim penilaian. Coba lagi.");
+  });
+
+  it("maps a missing verdict in English when the language mock is English", async () => {
+    setLanguage("en");
+    const { result } = renderHook(() => useSubmitVerdict(ASSIGNMENT_ID, null, vi.fn()));
+
+    await act(async () => result.current.submit());
+
+    expect(result.current.error).toBe("Could not submit the verdict. Try again.");
+  });
+
+  it("translates an existing submission failure without sending the verdict again", async () => {
+    submitMock.mockRejectedValue(new ApiError(500, "INTERNAL"));
+    const { result, rerender } = renderHook(() => useSubmitVerdict(ASSIGNMENT_ID, APPROVE, vi.fn()));
+    await act(async () => result.current.submit());
+    expect(result.current.error).toBe("Gagal mengirim penilaian. Coba lagi.");
+    setLanguage("en");
+    rerender();
+    expect(result.current.error).toBe("Could not submit the verdict. Try again.");
+    expect(submitMock).toHaveBeenCalledTimes(1);
   });
 
   // Edge: a second click while the first is in flight must not post twice.

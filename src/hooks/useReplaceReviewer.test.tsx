@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 
 vi.mock("@/lib/reviews/reviewApi", () => ({ replaceReviewer: vi.fn() }));
 
@@ -64,6 +65,18 @@ describe("useReplaceReviewer", () => {
     );
     expect(onDone).not.toHaveBeenCalled();
     expect(result.current.pending).toBe(false);
+  });
+
+  it("names the author rule in English when the language mock is English", async () => {
+    setLanguage("en");
+    replaceMock.mockRejectedValue(new ApiError(422, "CANNOT_ASSIGN_AUTHOR"));
+
+    const { result } = renderHook(() => useReplaceReviewer(vi.fn()));
+    await act(async () => {
+      await result.current.replace("a1", BODY);
+    });
+
+    expect(result.current.error).toBe("The case author cannot be a reviewer.");
   });
 
   // corner

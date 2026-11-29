@@ -7,15 +7,26 @@ import { SessionTable } from "@/components/runs/SessionTable";
 import { EmptyState, ErrorState } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useSessions } from "@/hooks/useSessions";
+import { useText } from "@/lib/i18n/LocaleProvider";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { canArchive } from "@/lib/runs/sessionRules";
 import type { Me } from "@/types";
 import type { SessionListItem } from "@/types/measurement";
+
+const COPY = messages(both({
+  emptyTitle: ["Belum ada sesi pengukuran", "No measurement sessions yet"],
+  emptyDescription: ["Sesi yang dibuat dari halaman Buat pengukuran muncul di sini.", "Sessions created from the New measurement page appear here."],
+  archive: ["Arsipkan", "Archive"],
+  archiveLabel: ["Arsipkan {label}", "Archive {label}"],
+  archived: ["Sesi “{label}” diarsipkan", "Session “{label}” archived"],
+}));
 
 /**
  * Tab Sesi di halaman Eksekusi (PBI-11 AC10, SCRUM-212): sesi yang belum diarsipkan dan Arsipkan.
  * Panel dipasang baru tiap tab dibuka, jadi sesi yang baru dikembalikan dari tab Arsip sudah ada.
  */
 export function ActiveSessionsPanel({ me }: Readonly<{ me: Pick<Me, "id" | "role"> | null }>) {
+  const copy = useText(COPY);
   const sessions = useSessions();
   const { showToast } = useToast();
   // Sesi yang baru diarsipkan disembunyikan tanpa memuat ulang daftar.
@@ -32,8 +43,8 @@ export function ActiveSessionsPanel({ me }: Readonly<{ me: Pick<Me, "id" | "role
       {isEmpty && (
         <div className="rounded-lg border border-slate-200 bg-white">
           <EmptyState
-            title="Belum ada sesi pengukuran"
-            description="Sesi yang dibuat dari halaman Buat pengukuran muncul di sini."
+            title={copy.emptyTitle}
+            description={copy.emptyDescription}
           />
         </div>
       )}
@@ -47,10 +58,10 @@ export function ActiveSessionsPanel({ me }: Readonly<{ me: Pick<Me, "id" | "role
               <button
                 type="button"
                 onClick={() => setTarget(item)}
-                aria-label={`Arsipkan ${item.label}`}
+                aria-label={fill(copy.archiveLabel, { label: item.label })}
                 className="text-xs font-medium text-slate-900 hover:underline"
               >
-                Arsipkan
+                {copy.archive}
               </button>
             ) : null
           }
@@ -62,7 +73,7 @@ export function ActiveSessionsPanel({ me }: Readonly<{ me: Pick<Me, "id" | "role
           session={target}
           onArchived={() => {
             setArchived((ids) => new Set(ids).add(target.id));
-            showToast(`Sesi “${target.label}” diarsipkan`);
+            showToast(fill(copy.archived, { label: target.label }));
             setTarget(null);
           }}
           onClose={(afterError) => {

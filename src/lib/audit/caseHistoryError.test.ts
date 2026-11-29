@@ -31,4 +31,14 @@ describe("describeCaseHistoryError", () => {
       });
     });
   });
+
+  it("uses English when that language is asked for", () => {
+    expect(describeCaseHistoryError(500, "en")).toEqual({
+      message: "Could not load the case history.",
+      canRetry: true,
+    });
+    expect(describeCaseHistoryError(403, "en").message).toBe(
+      "Your account is not assigned to review this case.",
+    );
+  });
 });

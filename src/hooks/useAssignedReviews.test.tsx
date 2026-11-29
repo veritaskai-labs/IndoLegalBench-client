@@ -1,6 +1,9 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
+import { setLanguage } from "@/i18n/languageStore";
+import type { Locale } from "@/lib/i18n/locale";
 import { listAssignedReviews } from "@/lib/reviews/reviewApi";
 import { makeAssigned, OTHER_ASSIGNMENT_ID } from "@/test/reviewFixtures";
 import { useAssignedReviews } from "./useAssignedReviews";
@@ -74,6 +77,36 @@ describe("useAssignedReviews", () => {
       status: "error",
       message: "Gagal memuat antrean tinjauan. Coba lagi.",
     });
+  });
+
+  it("maps a failure in English when the language mock is English", async () => {
+    setLanguage("en");
+    listMock.mockRejectedValue(new ApiError(500, "INTERNAL"));
+
+    const { result } = renderHook(() => useAssignedReviews(true));
+    await waitFor(() => expect(result.current.status).toBe("error"));
+
+    expect(result.current).toMatchObject({
+      status: "error",
+      message: "Could not load the review queue. Try again.",
+    });
+  });
+
+  it("shows the error that is already on screen in English when the language changes, without asking again", async () => {
+    listMock.mockRejectedValue(new ApiError(500, "INTERNAL"));
+    let locale: Locale = "id";
+    const { result, rerender } = renderHook(() => useAssignedReviews(true), {
+      wrapper: ({ children }) => <LocaleProvider locale={locale}>{children}</LocaleProvider>,
+    });
+    await waitFor(() =>
+      expect(result.current).toMatchObject({ message: "Gagal memuat antrean tinjauan. Coba lagi." }),
+    );
+
+    locale = "en";
+    rerender();
+
+    expect(result.current).toMatchObject({ message: "Could not load the review queue. Try again." });
+    expect(listMock).toHaveBeenCalledTimes(1);
   });
 
   // Positive

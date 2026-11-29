@@ -49,6 +49,7 @@ describe("durationText", () => {
 
   it("shows seconds for longer calls", () => {
     expect(durationText(1840)).toBe("1,8 detik");
+    expect(durationText(1840, "en")).toBe("1.8 seconds");
   });
 
   it("handles invalid durations", () => {
@@ -135,5 +136,16 @@ describe("mapCallDetailError", () => {
     expect(
       mapCallDetailError(new TypeError("Failed to fetch"))
     ).toBe("Gagal memuat detail teknis. Coba lagi.");
+  });
+});
+
+describe("call detail words English", () => {
+  it("names a retry attempt in English", () => {
+    expect(tryLabel(call({ try_no: 2, is_manual_retry: true }), "en")).toBe("Attempt 2 (retry)");
+  });
+
+  it("says a successful call succeeded, and leaves a provider failure kind unchanged", () => {
+    expect(callResultText(call(), "en")).toBe("Succeeded");
+    expect(callResultText(call({ result: "error", failure_kind: "timeout" }), "en")).toBe("timeout");
   });
 });

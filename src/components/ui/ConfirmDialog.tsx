@@ -1,6 +1,8 @@
 "use client";
 
 import { type ReactNode, useId, useRef, useState } from "react";
+import { CHROME } from "@/lib/i18n/chrome";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { Button } from "./Button";
 
 /**
@@ -24,10 +26,11 @@ export function openAsModal(dialog: HTMLDialogElement | null) {
  */
 export function ConfirmDialog<T>({
   title,
+  ariaLabel,
   children,
   confirmLabel,
   busyLabel,
-  dismissLabel = "Batal",
+  dismissLabel,
   confirmDisabled = false,
   destructive = false,
   onConfirm,
@@ -36,6 +39,7 @@ export function ConfirmDialog<T>({
   onClose,
 }: Readonly<{
   title: string;
+  ariaLabel?: string;
   children: ReactNode;
   confirmLabel: string;
   busyLabel: string;
@@ -50,21 +54,24 @@ export function ConfirmDialog<T>({
   onDone: (result: T) => void;
   onClose: (afterError: boolean) => void;
 }>) {
+  const chrome = useText(CHROME);
   const titleId = useId();
+  const dismiss = dismissLabel ?? chrome.cancel;
   const confirming = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ cause: unknown } | null>(null);
+  const error = failure && errorMessage(failure.cause);
 
   async function confirm() {
     if (confirming.current) return;
     confirming.current = true;
     setBusy(true);
-    setError(null);
+    setFailure(null);
     try {
       onDone(await onConfirm());
-    } catch (failure) {
+    } catch (cause) {
       confirming.current = false;
-      setError(errorMessage(failure));
+      setFailure({ cause });
       setBusy(false);
     }
   }
@@ -81,7 +88,8 @@ export function ConfirmDialog<T>({
         event.preventDefault();
         close();
       }}
-      aria-labelledby={titleId}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabel ? undefined : titleId}
       className="m-auto w-[calc(100%-2rem)] max-w-[520px] rounded-dialog bg-paper p-6 text-ink shadow-dialog backdrop:bg-ink/40"
     >
       <h2 id={titleId} className="font-serif text-[22px] font-medium leading-7">
@@ -95,7 +103,7 @@ export function ConfirmDialog<T>({
       )}
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="ghost" onClick={close} disabled={busy}>
-          {error ? "Tutup" : dismissLabel}
+          {error ? chrome.close : dismiss}
         </Button>
         <Button
           variant={destructive ? "danger" : "primary"}

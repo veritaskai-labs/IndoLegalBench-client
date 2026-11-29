@@ -128,7 +128,24 @@ describe("mapSaveError", () => {
     expect(mapSaveError(error)).toEqual({
       kind: "field",
       path: "legal_refs.0.links.0.year",
+      fallbackKey: "invalid",
       message: "Isian tidak valid.",
+      detail: "Input should be greater than or equal to 1",
+    });
+  });
+
+  it("translates the client sentence and keeps the server detail in English", () => {
+    const error = fieldError(
+      "VALIDATION_ERROR",
+      "legal_refs[0].links[0].year",
+      "Input should be greater than or equal to 1",
+    );
+
+    expect(mapSaveError(error, "en")).toEqual({
+      kind: "field",
+      path: "legal_refs.0.links.0.year",
+      fallbackKey: "invalid",
+      message: "The value is not valid.",
       detail: "Input should be greater than or equal to 1",
     });
   });
@@ -163,6 +180,7 @@ describe("mapSaveError", () => {
     expect(mapSaveError(new ApiError(422, "FIELD_REQUIRED", null, "identity.title"))).toEqual({
       kind: "field",
       path: "identity.title",
+      fallbackKey: "invalid",
       message: "Isian tidak valid.",
       detail: null,
     });
@@ -186,6 +204,7 @@ describe("mapSaveError", () => {
     expect(mapSaveError(new ApiError(409, "CASE_CODE_TAKEN"))).toEqual({
       kind: "field",
       path: "case_code",
+      fallbackKey: "codeTaken",
       message: "ID kasus sudah dipakai di suite lain.",
       detail: null,
     });
@@ -232,6 +251,7 @@ describe("mapSaveError", () => {
     expect(result).toEqual({
       kind: "field",
       path: "case_code",
+      fallbackKey: "codeLocked",
       message: "ID kasus tidak bisa diubah setelah kasus pernah disetujui.",
       detail: null,
     });

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { messages } from "@/lib/i18n/locale";
 import {
   buildSaveRequest,
   draftFromSlot,
@@ -16,7 +18,10 @@ import {
 } from "@/lib/runs/manualAnswersApi";
 import type { ManualAnswerResponse, ManualAttemptSlot } from "@/types/measurement";
 
-const SAVE_FALLBACK = "Gagal menyimpan jawaban. Coba lagi.";
+const COPY = messages({
+  id: "Gagal menyimpan jawaban. Coba lagi.",
+  en: "Could not save the answer. Try again.",
+});
 
 type Options = {
   sessionId: string;
@@ -43,16 +48,18 @@ export function useManualAnswerDraft({
   onSaved,
   now,
 }: Readonly<Options>) {
+  const fallback = useText(COPY);
+  const locale = useLocale();
   const [baseline, setBaseline] = useState<AnswerDraft>(() => draftFromSlot(slot, now));
   const [draft, setDraft] = useState<AnswerDraft>(baseline);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ cause: unknown } | null>(null);
   const [confirming, setConfirming] = useState(false);
   // Ref, bukan state: klik kedua bisa masuk sebelum render ulang menonaktifkan tombol.
   const inFlight = useRef(false);
 
-  const errors: DraftErrors = showErrors ? validateDraft(draft) : {};
+  const errors: DraftErrors = showErrors ? validateDraft(draft, locale) : {};
 
   const setField = useCallback(<K extends keyof AnswerDraft>(key: K, value: AnswerDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -73,18 +80,18 @@ export function useManualAnswerDraft({
       if (inFlight.current) return;
       inFlight.current = true;
       setSaving(true);
-      setSaveError(null);
+      setFailure(null);
       let saved: ManualAnswerResponse | null = null;
       try {
         saved = await gateway.saveAnswer(sessionId, request);
         setBaseline(draft);
         setConfirming(false);
         setShowErrors(false);
-      } catch (failure) {
+      } catch (cause) {
         // Orang lain mengisi slot ini setelah halaman dimuat: server minta konfirmasi.
-        const needsConfirm = isConfirmationRequired(failure);
+        const needsConfirm = isConfirmationRequired(cause);
         setConfirming(needsConfirm);
-        if (!needsConfirm) setSaveError(answerErrorMessage(failure, SAVE_FALLBACK));
+        if (!needsConfirm) setFailure({ cause });
       } finally {
         inFlight.current = false;
         setSaving(false);
@@ -104,7 +111,7 @@ export function useManualAnswerDraft({
     dirty: isDirty(draft, baseline),
     errors,
     saving,
-    saveError,
+    saveError: failure && answerErrorMessage(failure.cause, fallback, locale),
     confirming,
     setField,
     save,

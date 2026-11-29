@@ -37,13 +37,13 @@ function toWib(iso: string): Date | null {
 }
 
 /** Bahasa dibaca saat dipanggil, bukan saat modul dimuat, supaya pergantian bahasa langsung terlihat. */
-function dayMonthYear(wib: Date): string {
-  const rules = WIB_RULES[getLanguage()];
+function dayMonthYear(wib: Date, language: Language = getLanguage()): string {
+  const rules = WIB_RULES[language];
   return rules.date(wib.getUTCDate(), rules.months[wib.getUTCMonth()], wib.getUTCFullYear());
 }
 
-function clock(wib: Date): string {
-  return `${pad2(wib.getUTCHours())}${WIB_RULES[getLanguage()].clockSeparator}${pad2(wib.getUTCMinutes())}`;
+function clock(wib: Date, language: Language = getLanguage()): string {
+  return `${pad2(wib.getUTCHours())}${WIB_RULES[language].clockSeparator}${pad2(wib.getUTCMinutes())}`;
 }
 
 /**
@@ -51,11 +51,11 @@ function clock(wib: Date): string {
  * WIB tetap UTC+7 sepanjang tahun, jadi cukup geser 7 jam dan baca bagian UTC;
  * hasilnya tidak bergantung pada zona waktu browser. Teks yang bukan tanggal dikembalikan apa adanya.
  */
-export function formatWib(iso: string): string {
+export function formatWib(iso: string, language: Language = getLanguage()): string {
   const wib = toWib(iso);
   if (wib === null) return iso;
 
-  return `${dayMonthYear(wib)}, ${clock(wib)} WIB`;
+  return `${dayMonthYear(wib, language)}, ${clock(wib, language)} WIB`;
 }
 
 /**
@@ -106,6 +106,12 @@ function countAgo(n: number, one: MessageKey, many: MessageKey): string {
 /** Nomor hari WIB sejak epoch; selisih dua nomor adalah selisih hari kalender WIB. */
 const wibDayNumber = (ms: number) => Math.floor((ms + WIB_OFFSET_MS) / DAY_MS);
 
+const LAST_MODIFIED_UNITS = { minute: "menit", hour: "jam", day: "hari" } as const;
+function lastModifiedAgo(count: number, unit: keyof typeof LAST_MODIFIED_UNITS, locale: Language): string {
+  if (locale === "id") return `${count} ${LAST_MODIFIED_UNITS[unit]} lalu`;
+  return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+}
+
 /**
  * Waktu "Terakhir Kali Diubah" di daftar kasus (SCRUM-381): "40 menit lalu", "5 jam lalu", "Kemarin",
  * "3 hari lalu", dan dari satu minggu ke atas tanggal dengan jam WIB. Jam dipakai untuk tanggal WIB yang sama;
@@ -113,21 +119,21 @@ const wibDayNumber = (ms: number) => Math.floor((ms + WIB_OFFSET_MS) / DAY_MS);
  * karena SuiteList dan halaman suite memakai kata dan batas yang berbeda. Waktu di depan jam browser
  * ditampilkan sebagai tanggal dan jam, bukan hitungan mundur. Teks yang bukan tanggal dikembalikan apa adanya.
  */
-export function formatLastModified(iso: string): string {
+export function formatLastModified(iso: string, locale: Language = getLanguage()): string {
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return iso;
 
   const now = Date.now();
   const diffMs = now - time;
-  if (diffMs < 0) return formatWib(iso);
-  if (diffMs < MINUTE_MS) return "Baru saja";
-  if (diffMs < HOUR_MS) return `${Math.floor(diffMs / MINUTE_MS)} menit lalu`;
+  if (diffMs < 0) return formatWib(iso, locale);
+  if (diffMs < MINUTE_MS) return locale === "en" ? "Just now" : "Baru saja";
+  if (diffMs < HOUR_MS) return lastModifiedAgo(Math.floor(diffMs / MINUTE_MS), "minute", locale);
 
   // Dari sini yang dihitung hari kalender WIB, bukan kelipatan 24 jam, supaya "Kemarin" berarti tanggal kemarin.
   const days = wibDayNumber(now) - wibDayNumber(time);
-  if (days === 0) return `${Math.floor(diffMs / HOUR_MS)} jam lalu`;
-  if (days === 1) return "Kemarin";
-  if (days < 7) return `${days} hari lalu`;
+  if (days === 0) return lastModifiedAgo(Math.floor(diffMs / HOUR_MS), "hour", locale);
+  if (days === 1) return locale === "en" ? "Yesterday" : "Kemarin";
+  if (days < 7) return lastModifiedAgo(days, "day", locale);
 
-  return formatWib(iso);
+  return formatWib(iso, locale);
 }

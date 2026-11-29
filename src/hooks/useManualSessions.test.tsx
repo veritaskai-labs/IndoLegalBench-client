@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/i18n/languageStore";
 import { useManualSessions } from "./useManualSessions";
 import { listManualSessions } from "@/lib/runs/manualRunsApi";
 import type { SessionListItem } from "@/types/measurement";
@@ -66,5 +67,17 @@ describe("useManualSessions (PBI-22 AC8, AC11)", () => {
       data: MOCK_ROWS,
     });
     expect(mockList).toHaveBeenCalledTimes(2);
+  });
+
+  it("explains a failed load in English when the language mock is English", async () => {
+    setLanguage("en");
+    mockList.mockRejectedValue(new Error("Network Error"));
+
+    const { result } = renderHook(() => useManualSessions());
+
+    await waitFor(() => expect(result.current.status).toBe("error"));
+    expect(result.current).toMatchObject({
+      message: "Could not load the manual measurement sessions. Try again.",
+    });
   });
 });
