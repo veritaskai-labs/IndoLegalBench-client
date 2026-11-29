@@ -16,7 +16,7 @@ const TONES = {
 } as const;
 
 const CONTROL =
-  "inline-flex size-7 items-center justify-center rounded-control transition-colors disabled:cursor-not-allowed disabled:text-disabled-ink disabled:hover:bg-transparent";
+  "inline-flex size-7 items-center justify-center rounded-control transition-colors aria-disabled:cursor-not-allowed aria-disabled:text-disabled-ink aria-disabled:hover:bg-transparent";
 
 type Anchor = Readonly<{ centre: number; top: number }>;
 
@@ -49,8 +49,8 @@ type Common = Readonly<{
   tone?: keyof typeof TONES;
 }>;
 
-type AsButton = Common & Readonly<{ onClick: () => void; disabled?: boolean; href?: undefined }>;
-type AsLink = Common & Readonly<{ href: string; onClick?: undefined; disabled?: undefined }>;
+type AsButton = Common & Readonly<{ onClick: () => void; disabled?: boolean; href?: never }>;
+type AsLink = Common & Readonly<{ href: string; onClick?: never; disabled?: never }>;
 
 /**
  * An icon-only action for a table's Aksi column (SCRUM-388, PBI-25 AC12). It is a button for an action and a link for
@@ -62,6 +62,10 @@ export function IconButton(props: AsButton | AsLink) {
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const tooltipRef = useKeepOnScreen(anchor);
 
+  function hideTooltip() {
+    setAnchor(null);
+  }
+
   function showTooltip() {
     const rect = controlRef.current?.getBoundingClientRect();
     if (rect) setAnchor({ centre: rect.left + rect.width / 2, top: rect.top - TOOLTIP_GAP });
@@ -69,32 +73,35 @@ export function IconButton(props: AsButton | AsLink) {
 
   const className = `${CONTROL} ${TONES[tone]} ${props.href === undefined ? "cursor-pointer" : ""}`.trim();
   const glyph = <Icon name={icon} />;
+  // Events sit on the control itself. A disabled button is marked aria-disabled, not disabled, because the disabled
+  // attribute fires no mouse or focus events and would lose the tooltip (and keyboard focus) exactly when it is needed.
+  const tooltipEvents = {
+    onMouseEnter: showTooltip,
+    onMouseLeave: hideTooltip,
+    onFocus: showTooltip,
+    onBlur: hideTooltip,
+  };
 
   return (
-    // The wrapper takes the pointer and focus events, because a disabled button fires none of its own.
-    <span
-      className="relative inline-flex"
-      onMouseEnter={showTooltip}
-      onMouseLeave={() => setAnchor(null)}
-      onFocus={showTooltip}
-      onBlur={() => setAnchor(null)}
-    >
+    <span className="relative inline-flex">
       {props.href === undefined ? (
         <button
           ref={controlRef}
           type="button"
           aria-label={label}
-          disabled={props.disabled}
+          aria-disabled={props.disabled ? true : undefined}
           className={className}
+          {...tooltipEvents}
           onClick={() => {
-            setAnchor(null);
+            if (props.disabled) return;
+            hideTooltip();
             props.onClick();
           }}
         >
           {glyph}
         </button>
       ) : (
-        <Link ref={controlRef} href={props.href} aria-label={label} className={className}>
+        <Link ref={controlRef} href={props.href} aria-label={label} className={className} {...tooltipEvents}>
           {glyph}
         </Link>
       )}
