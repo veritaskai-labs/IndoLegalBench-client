@@ -1,4 +1,5 @@
 import type { ReportBuilder } from "@/hooks/useReportBuilder";
+import { generalToShow } from "@/lib/reports/builder/validationView";
 
 import { ValidationMessage } from "./ValidationMessage";
 
@@ -9,6 +10,7 @@ import { ValidationMessage } from "./ValidationMessage";
  */
 export function ValidationPanel({ builder }: Readonly<{ builder: ReportBuilder }>) {
   const { validation, view } = builder;
+  const general = generalToShow(view.general, builder.picked.length + builder.dropped.length);
   return (
     <div className="space-y-2">
       {validation.status === "checking" && <p className="text-sm text-slate-600">Memeriksa pilihan…</p>}
@@ -22,7 +24,7 @@ export function ValidationPanel({ builder }: Readonly<{ builder: ReportBuilder }
             </button>
           </div>
         )}
-        {view.general.map((violation) => (
+        {general.map((violation) => (
           <ValidationMessage key={violation.code} level="error">
             {violation.message}
           </ValidationMessage>

@@ -176,14 +176,14 @@ describe("ReportBuilderForm: the session picker (AC1, AC4, AC5)", () => {
     for (const name of [/Produk A · Sesi A1/, /Produk A · Sesi A2/, /Produk B · Sesi B1/, /Produk C · Sesi C1/]) {
       expect(box(name)).toBeEnabled();
     }
-    expect(within(box(/Sesi A1/).closest("li") as HTMLElement).getByText("Otomatis")).toBeInTheDocument();
-    expect(within(box(/Sesi B1/).closest("li") as HTMLElement).getByText("Manual")).toBeInTheDocument();
+    expect(within(box(/Sesi A1/).closest("tr") as HTMLElement).getByText("Otomatis")).toBeInTheDocument();
+    expect(within(box(/Sesi B1/).closest("tr") as HTMLElement).getByText("Manual")).toBeInTheDocument();
   });
 
   // Positive (AC4): a trial session may be picked but is clearly marked.
   it("marks a trial session as Uji Coba", async () => {
     await renderReady();
-    const row = box(/Sesi B1/).closest("li");
+    const row = box(/Sesi B1/).closest("tr");
     expect(row).not.toBeNull();
     expect(within(row as HTMLElement).getByText("Uji Coba")).toBeInTheDocument();
   });
@@ -195,7 +195,7 @@ describe("ReportBuilderForm: the session picker (AC1, AC4, AC5)", () => {
     expect(screen.queryByRole("checkbox", { name: /Sesi X1/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Tidak valid (1)" }));
     expect(box(/Sesi X1/)).toBeDisabled();
-    const row = box(/Sesi X1/).closest("li") as HTMLElement;
+    const row = box(/Sesi X1/).closest("tr") as HTMLElement;
     expect(within(row).getByText("Sesi ini dibatalkan dari server.")).toBeInTheDocument();
   });
 
@@ -667,7 +667,7 @@ describe("ReportBuilderForm: search, tabs and product filter (SCRUM-365)", () =>
 
     await user.type(searchBar(), "produk b");
     const shown = within(screen.getByRole("tabpanel")).getAllByRole("checkbox");
-    expect(shown.map((session) => session.closest("label")?.textContent)).toEqual(["Produk B · Sesi B1"]);
+    expect(shown.map((session) => session.getAttribute("aria-label"))).toEqual(["Produk B · Sesi B1"]);
 
     await user.clear(searchBar());
     await user.type(searchBar(), "SESI A2");
@@ -750,13 +750,13 @@ describe("ReportBuilderForm: search, tabs and product filter (SCRUM-365)", () =>
 
     it("Positif: shows that products are chosen and drops that look when none is", async () => {
       const { user } = await renderReady();
-      expect(filterButton()).not.toHaveClass("border-indigo-600");
+      expect(filterButton()).not.toHaveClass("border-accent");
 
       await user.click(productBox("Produk A"));
-      expect(filterButton("Produk: 1 dipilih")).toHaveClass("border-indigo-600");
+      expect(filterButton("Produk: 1 dipilih")).toHaveClass("border-accent");
 
       await user.click(productBox("Produk A"));
-      expect(filterButton()).not.toHaveClass("border-indigo-600");
+      expect(filterButton()).not.toHaveClass("border-accent");
     });
 
     it("Edge: unticking every chosen product brings back all sessions and the label", async () => {
@@ -1085,7 +1085,7 @@ describe("ReportBuilderForm: paged session list and trial note (SCRUM-346 A4)", 
   it("keeps the trial badge on each trial row of a mixed list", async () => {
     await renderReady();
     expect(within(panel()).queryByRole("note")).toBeNull();
-    expect(within(box(/Sesi B1/).closest("li") as HTMLElement).getByText("Uji Coba")).toBeInTheDocument();
+    expect(within(box(/Sesi B1/).closest("tr") as HTMLElement).getByText("Uji Coba")).toBeInTheDocument();
   });
 
   // A4 (AC5): the Create button sits in a bar that stays at the bottom of a phone screen and says why it is off.
@@ -1113,6 +1113,8 @@ describe("ReportBuilderForm: session table (SCRUM-393)", () => {
     rubric_label: null,
     suite_labels: [],
     test_case_count: 0,
+    total_case_count: 0,
+    dev_case_count: 0,
   });
 
   const table = () => screen.getByRole("table", { name: "Sesi yang bisa dipilih" });

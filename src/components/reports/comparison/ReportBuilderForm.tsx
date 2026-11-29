@@ -1,28 +1,30 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { buttonClasses } from "@/components/ui/Button";
+import { type Column, DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
-import { Pager } from "@/components/ui/Pager";
 import { tabElementId, tabPanelId, Tabs } from "@/components/ui/Tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useReportBuilder, type ReportBuilder } from "@/hooks/useReportBuilder";
 import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
-import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { REPORT_TITLE_MAX, type TitleProblem } from "@/lib/reports/builder/builderRules";
 import type { CreateOutcome, ForbiddenCode } from "@/lib/reports/builder/createOutcome";
 import { reasonText } from "@/lib/reports/builder/reasonText";
+import { sessionColumns, type SessionColumn } from "@/lib/reports/builder/sessionColumns";
 import { productFilterLabel, type SessionTab } from "@/lib/reports/builder/sessionSearch";
 import type { ScopeOption } from "@/lib/reports/builder/validationView";
 import { labelModeText } from "@/lib/reports/labelPreview";
 import { scoreScopeLabel } from "@/lib/reports/reportRules";
 import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
 import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsApi";
-import { paginate } from "@/lib/ui/tableModel";
+import type { Role } from "@/types";
 import type { EligibleSession, MeasurementFilter, ProductLabelMode } from "@/types/reports";
 
 import { ProductLabelPreview } from "./ProductLabelPreview";
@@ -60,6 +62,16 @@ const COPY = messages(
     trial: ["Uji Coba", "Trial"],
     allTrial: ["Semua sesi di daftar ini sesi uji coba.", "All sessions in this list are trial sessions."],
     sessionLegend: ["Sesi", "Session"],
+    tableCaption: ["Sesi yang bisa dipilih", "Sessions to choose from"],
+    colPick: ["Pilih", "Pick"],
+    colSession: ["Sesi", "Session"],
+    colProduct: ["Produk AI", "AI product"],
+    colJudge: ["LLM judge", "LLM judge"],
+    colRubric: ["Rubrik", "Rubric"],
+    colSuites: ["Suite", "Suite"],
+    colTotal: ["Jumlah kasus", "Cases"],
+    colDev: ["Kasus dev", "Dev cases"],
+    colTest: ["Kasus test", "Test cases"],
     searchLabel: ["Cari sesi", "Search sessions"],
     searchPlaceholder: ["Cari nama sesi, id sesi, atau produk", "Search session name, session id, or product"],
     eligibility: ["Kelayakan sesi", "Session eligibility"],
@@ -255,7 +267,7 @@ function ChevronIcon() {
 function ProductFilter({ builder }: Readonly<{ builder: ReportBuilder }>) {
   const locale = useLocale();
   const chosen = builder.productIds.length;
-  const look = chosen > 0 ? "border-indigo-600 text-indigo-700" : "border-slate-300 text-slate-800";
+  const look = chosen > 0 ? "border-accent text-accent-ink" : "border-slate-300 text-slate-800";
   return (
     <details className="group relative shrink-0">
       <summary
@@ -297,65 +309,123 @@ function EmptyTab({ builder }: Readonly<{ builder: ReportBuilder }>) {
     <div className="space-y-1 px-3 py-4 text-sm text-slate-600">
       <p>{copy.noMatch}</p>
       {elsewhere > 0 && <p>{fill(copy.elsewhere, { n: elsewhere, tab: tabLabel(other, locale) })}</p>}
-      <button type="button" className="font-medium text-indigo-700 hover:underline" onClick={builder.clearSearch}>
+      <button type="button" className="font-medium text-accent-ink hover:underline" onClick={builder.clearSearch}>
         {copy.clearSearch}
       </button>
     </div>
   );
 }
 
-function SessionRows({
-  builder,
-  sessions,
-  pickedIds,
-  trialNoted,
-}: Readonly<{
+/** Shown for a judge, rubric, suite or count the session does not have (yet). */
+const DASH = "–";
+const countText = (count: number | undefined): string => (count === undefined ? DASH : String(count));
+
+const HEADER: Readonly<Record<SessionColumn, "colSession" | "colProduct" | "colJudge" | "colRubric" | "colSuites" | "colTotal" | "colDev" | "colTest">> = {
+  session: "colSession",
+  product: "colProduct",
+  judge: "colJudge",
+  rubric: "colRubric",
+  suites: "colSuites",
+  total: "colTotal",
+  dev: "colDev",
+  test: "colTest",
+};
+
+type TableContext = Readonly<{
+  locale: Locale;
   builder: ReportBuilder;
-  sessions: readonly EligibleSession[];
   pickedIds: ReadonlySet<string>;
   /** Semua sesi di daftar uji coba dan sudah disebut sekali di atas daftar, jadi baris tidak perlu badge lagi. */
   trialNoted: boolean;
-}>) {
-  const locale = useLocale();
-  return (
-    <ul className="divide-y divide-slate-100 rounded-md border border-slate-200">
-      {sessions.map((session) => (
-        <li key={session.session_id} className="space-y-1 px-3 py-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 text-sm font-medium text-slate-900">
-              <input
-                type="checkbox"
-                checked={pickedIds.has(session.session_id)}
-                disabled={!session.eligible}
-                onChange={() => builder.toggle(session)}
-              />
-              {sessionName(session)}
-            </label>
-            <Badge tone="slate">{kindLabel(session.session_type, locale)}</Badge>
-            {session.purpose === "trial" && !trialNoted && <Badge tone="amber">{COPY[locale].trial}</Badge>}
-          </div>
-          {session.reasons.map((reason) => (
-            <p key={reason.code} className="pl-6 text-sm text-red-700">
-              {reason.message}
-            </p>
-          ))}
-        </li>
-      ))}
-    </ul>
-  );
+}>;
+
+/** Isi satu sel data; kolom sesi punya sel sendiri di tableColumns (jenis, uji coba, alasan). */
+function cellFor(column: Exclude<SessionColumn, "session">, session: EligibleSession): string {
+  switch (column) {
+    case "product":
+      return session.product_name;
+    case "judge":
+      return session.judge_model_version ?? DASH;
+    case "rubric":
+      return session.rubric_label ?? DASH;
+    case "suites":
+      return session.suite_labels.length > 0 ? session.suite_labels.join(", ") : DASH;
+    case "total":
+      return countText(session.total_case_count);
+    case "dev":
+      return countText(session.dev_case_count);
+    case "test":
+      return countText(session.test_case_count);
+  }
 }
 
 /**
- * Daftar sesi satu tab, lima per halaman dengan Pager bersama (SCRUM-346 A4, temuan N10). Semua sesi tetap bisa
- * dicapai (AC1) dan pilihan tidak hilang saat pindah halaman karena tersimpan di builder. Halaman kembali ke 1 saat
- * daftarnya berganti, lewat key dari SessionPicker. Bila semua sesi di daftar uji coba, tandanya disebut sekali di
- * atas daftar; daftar campuran tetap memberi badge di setiap baris uji coba (PRD PBI-15).
+ * Kolom tabel sesi (SCRUM-393): kolom Pilih, lalu kolom dari sessionColumns untuk peran ini, supaya pengguna melihat
+ * sejak awal apa yang membuat dua sesi bisa dibandingkan (judge, rubrik, suite) tanpa harus memilih dulu.
  */
-function PagedSessions({ builder, pickedIds }: Readonly<{ builder: ReportBuilder; pickedIds: ReadonlySet<string> }>) {
-  const copy = useText(COPY);
-  const [page, setPage] = useState(1);
-  const paged = paginate(builder.visibleSessions, page, SESSION_PAGE_SIZE);
+function tableColumns(columns: readonly SessionColumn[], context: TableContext): Column<EligibleSession>[] {
+  const { locale, builder, pickedIds, trialNoted } = context;
+  const copy = COPY[locale];
+  const pick: Column<EligibleSession> = {
+    key: "pick",
+    header: copy.colPick,
+    cell: (session) => (
+      <input
+        type="checkbox"
+        aria-label={sessionName(session)}
+        checked={pickedIds.has(session.session_id)}
+        disabled={!session.eligible}
+        onChange={() => builder.toggle(session)}
+      />
+    ),
+  };
+  const session: Column<EligibleSession> = {
+    key: "session",
+    header: copy.colSession,
+    cell: (row) => (
+      <div className="min-w-44 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium text-ink">{row.label}</span>
+          <Badge tone="slate">{kindLabel(row.session_type, locale)}</Badge>
+          {row.purpose === "trial" && !trialNoted && <Badge tone="amber">{copy.trial}</Badge>}
+        </div>
+        {row.reasons.map((reason) => (
+          <p key={reason.code} className="text-sm text-red-700">
+            {reason.message}
+          </p>
+        ))}
+      </div>
+    ),
+  };
+  return [
+    pick,
+    ...columns.map((column) =>
+      column === "session"
+        ? session
+        : { key: column, header: copy[HEADER[column]], cell: (row: EligibleSession) => cellFor(column, row) },
+    ),
+  ];
+}
+
+/**
+ * Tabel sesi satu tab, lima per halaman lewat DataTable bersama (SCRUM-393, sebelumnya daftar checkbox SCRUM-346 A4).
+ * Semua sesi tetap bisa dicapai (AC1) dan pilihan tidak hilang saat pindah halaman karena tersimpan di builder; tabel
+ * kembali ke halaman 1 saat daftarnya berganti. Bila semua sesi di daftar uji coba, tandanya disebut sekali di atas
+ * tabel; daftar campuran tetap memberi badge di setiap baris uji coba (PRD PBI-15). Di ponsel tabel bergulir di dalam
+ * kotaknya sendiri (AC5).
+ */
+function PagedSessions({
+  builder,
+  pickedIds,
+  role,
+}: Readonly<{ builder: ReportBuilder; pickedIds: ReadonlySet<string>; role: Role | null }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const allTrial = builder.visibleSessions.every((session) => session.purpose === "trial");
+  const columns = useMemo(
+    () => tableColumns(sessionColumns(role), { locale, builder, pickedIds, trialNoted: allTrial }),
+    [role, locale, builder, pickedIds, allTrial],
+  );
   return (
     <div className="space-y-2">
       {allTrial && (
@@ -364,8 +434,13 @@ function PagedSessions({ builder, pickedIds }: Readonly<{ builder: ReportBuilder
           {copy.allTrial}
         </p>
       )}
-      <SessionRows builder={builder} sessions={paged.items} pickedIds={pickedIds} trialNoted={allTrial} />
-      {paged.lastPage > 1 && <Pager page={paged.page} lastPage={paged.lastPage} onPageChange={setPage} />}
+      <DataTable
+        caption={copy.tableCaption}
+        columns={columns}
+        rows={builder.visibleSessions}
+        rowKey={(session) => session.session_id}
+        pageSize={SESSION_PAGE_SIZE}
+      />
     </div>
   );
 }
@@ -375,7 +450,7 @@ function PagedSessions({ builder, pickedIds }: Readonly<{ builder: ReportBuilder
  * valid tetap terlihat di tabnya, nonaktif, dengan alasan dari server (AC4). Pencarian, tab, dan filter produk
  * hanya mengubah yang tampil; sesi terpilih tetap ada di daftar Sesi terpilih di bawahnya.
  */
-function SessionPicker({ builder }: Readonly<{ builder: ReportBuilder }>) {
+function SessionPicker({ builder, role }: Readonly<{ builder: ReportBuilder; role: Role | null }>) {
   const locale = useLocale();
   const copy = COPY[locale];
   const pickedIds = new Set([...builder.picked, ...builder.dropped].map((s) => s.session_id));
@@ -409,6 +484,7 @@ function SessionPicker({ builder }: Readonly<{ builder: ReportBuilder }>) {
             key={`${builder.tab}|${builder.filter}|${builder.query}|${builder.productIds.join(",")}`}
             builder={builder}
             pickedIds={pickedIds}
+            role={role}
           />
         )}
       </div>
@@ -447,7 +523,7 @@ function PickedList({ builder }: Readonly<{ builder: ReportBuilder }>) {
             <span className="text-slate-900">{sessionName(session)}</span>
             <button
               type="button"
-              className="text-indigo-700 hover:underline"
+              className="text-accent-ink hover:underline"
               onClick={() => builder.toggle(session)}
             >
               {copy.release} <span className="sr-only">{sessionName(session)}</span>
@@ -536,7 +612,7 @@ function OutcomeMessage({ outcome, onReload }: Readonly<{ outcome: CreateOutcome
   }
 }
 
-function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
+function BuilderForm({ builder, role }: Readonly<{ builder: ReportBuilder; role: Role | null }>) {
   const locale = useLocale();
   const copy = COPY[locale];
   const [titleTouched, setTitleTouched] = useState(false);
@@ -575,7 +651,7 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
           value={builder.filter}
           onChange={builder.setFilter}
         />
-        <SessionPicker builder={builder} />
+        <SessionPicker builder={builder} role={role} />
         <PickedList builder={builder} />
         {builder.dropped.length > 0 && (
           <p className={NOTE}>
@@ -618,7 +694,7 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
         <button
           type="submit"
           disabled={!builder.canSubmit}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className={buttonClasses()}
         >
           {builder.submitting ? copy.creating : copy.create}
         </button>
@@ -675,7 +751,7 @@ export function ReportBuilderForm({ gateway = httpReportsGateway }: Readonly<{ g
             description={copy.noSessionsBody}
           />
         ) : (
-          <BuilderForm builder={builder} />
+          <BuilderForm builder={builder} role={role} />
         ))}
     </div>
   );
