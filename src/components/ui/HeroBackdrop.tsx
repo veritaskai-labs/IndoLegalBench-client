@@ -5,8 +5,8 @@ export type HeroDirection = "right" | "bottom";
 // One row per direction: the side the text sits on gets the dark end of the gradient.
 // A new direction is a new entry, HeroBackdrop itself does not change.
 const SHADES: Record<HeroDirection, string> = {
-  right: "bg-linear-to-r from-[rgba(5,12,22,0.94)] via-[rgba(5,12,22,0.8)] via-42% to-[rgba(5,12,22,0.15)]",
-  bottom: "bg-linear-to-b from-[rgba(5,12,22,0.15)] via-[rgba(5,12,22,0.55)] via-55% to-[rgba(5,12,22,0.92)]",
+  right: "bg-linear-to-r from-hero-scrim/94 via-hero-scrim/80 via-42% to-hero-scrim/15",
+  bottom: "bg-linear-to-b from-hero-scrim/15 via-hero-scrim/55 via-55% to-hero-scrim/92",
 };
 
 /**

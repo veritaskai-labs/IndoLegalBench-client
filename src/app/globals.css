@@ -37,11 +37,12 @@
   --disabled-bg: #d9d9d9;
   --disabled-ink: #8a8a8a;
 
-  /* Landing page and the login photo panel (SCRUM-394): the navy behind the photo and the text colours on it. */
+  /* Landing page and the login photo panel (SCRUM-394): the navy behind the photo, the dark end of its gradient and the text colours on it. */
   --hero: #0b1a2b;
   --hero-accent: #8fc2ff;
   --hero-text: #d3d8e0;
   --hero-muted: #c3c8d1;
+  --hero-scrim: #050c16;
 }
 
 @theme inline {
@@ -77,6 +78,7 @@
   --color-hero-accent: var(--hero-accent);
   --color-hero-text: var(--hero-text);
   --color-hero-muted: var(--hero-muted);
+  --color-hero-scrim: var(--hero-scrim);
 
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, Cambria, serif;
