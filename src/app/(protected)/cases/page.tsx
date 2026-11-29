@@ -8,7 +8,7 @@ import { CaseStatusBadge } from "@/components/cases/CaseStatusBadge";
 import { DuplicateCaseDialog } from "@/components/cases/DuplicateCaseDialog";
 import { SplitTagBadge } from "@/components/cases/SplitTagBadge";
 import { SuiteCaseNav } from "@/components/cases/SuiteCaseNav";
-import { Button, buttonClasses, type Column, DataTable, EmptyState, ErrorState, Icon, Input, LoadingState, PageTitle } from "@/components/ui";
+import { Button, type Column, DataTable, EmptyState, ErrorState, Icon, IconButton, Input, LoadingState, PageTitle } from "@/components/ui";
 import { Pager } from "@/components/ui/Pager";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { useAuth } from "@/hooks/useAuth";
@@ -70,7 +70,6 @@ const COPY = messages(both({
   preview: ["Pratinjau", "Preview"],
   openEditor: ["Buka editor", "Open editor"],
   openEditorLabel: ["Buka editor {code}", "Open editor for {code}"],
-  openEditorTitle: ["Buka editor kasus {code}", "Open editor for case {code}"],
   duplicateLabel: ["Duplikat {code}", "Duplicate {code}"],
   duplicate: ["Duplikat", "Duplicate"],
 }));
@@ -361,32 +360,11 @@ function buildCaseColumns(
       key: "actions",
       header: labels.actions,
       cell: (row) => (
-        <div className="flex gap-1.5">
-          <button
-            type="button"
-            aria-label={fill(labels.previewLabel, { code: row.case_code })}
-            onClick={() => onPreview(row)}
-            className={buttonClasses({ variant: "ghost", size: "sm" })}
-          >
-            {labels.preview}
-          </button>
-          <Link
-            href={caseEditPath(row.id)}
-            aria-label={fill(labels.openEditorLabel, { code: row.case_code })}
-            title={fill(labels.openEditorTitle, { code: row.case_code })}
-            className={buttonClasses({ variant: "ghost", size: "sm" })}
-          >
-            {labels.openEditor}
-          </Link>
+        <div className="flex items-center gap-0.5">
+          <IconButton icon="tinjauan" label={fill(labels.previewLabel, { code: row.case_code })} tooltip={labels.preview} onClick={() => onPreview(row)} />
+          <IconButton icon="manual" href={caseEditPath(row.id)} label={fill(labels.openEditorLabel, { code: row.case_code })} tooltip={labels.openEditor} />
           {!row.suite_archived && (
-            <button
-              type="button"
-              aria-label={fill(labels.duplicateLabel, { code: row.case_code })}
-              onClick={() => onDuplicate(row)}
-              className="inline-flex h-8 cursor-pointer items-center justify-center rounded-control px-3 text-[13px] font-medium text-accent-ink transition-colors hover:bg-accent-wash"
-            >
-              {labels.duplicate}
-            </button>
+            <IconButton icon="salin" label={fill(labels.duplicateLabel, { code: row.case_code })} tooltip={labels.duplicate} onClick={() => onDuplicate(row)} />
           )}
         </div>
       ),
