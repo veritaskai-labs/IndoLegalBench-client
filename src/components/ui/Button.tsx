@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 
 export type ButtonVariant = "primary" | "accent" | "ghost" | "danger";
-export type ButtonSize = "md" | "sm";
+export type ButtonSize = "lg" | "md" | "sm";
 
 const LAYOUT = "inline-flex items-center gap-1.5 rounded-control font-sans transition-colors";
 const INTERACTIVE =
@@ -28,6 +28,7 @@ const TURNED_OFF: Record<ButtonVariant, string> = {
 
 // One line and a fixed height, or (multiline) a minimum height so long text such as a case code can wrap.
 const SIZES: Record<ButtonSize, { line: string; multiline: string }> = {
+  lg: { line: "h-[54px] px-9 text-base", multiline: "min-h-[54px] px-9 py-3 text-base" },
   md: { line: "h-9 px-3.5 text-sm", multiline: "min-h-9 px-3.5 py-2 text-sm" },
   sm: { line: "h-8 px-3 text-[13px]", multiline: "min-h-8 px-3 py-1.5 text-[13px]" },
 };
