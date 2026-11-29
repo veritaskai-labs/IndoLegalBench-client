@@ -5,6 +5,8 @@ import { useState } from "react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useAsyncResource } from "@/hooks/useAsyncResource";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { saveBlob } from "@/lib/browserDownload";
 import type { DrilldownGateway } from "@/lib/reports/drilldownApi";
 import { canRetryDrilldown, drilldownErrorMessage } from "@/lib/reports/drilldownRules";
@@ -16,6 +18,17 @@ const BUTTON =
 // Nama cadangan bila server tidak mengirim nama berkas; sama dengan server (manual_evidence).
 const GENERIC_FILE_NAME = "bukti";
 
+const COPY = messages(
+  both({
+    download: ["Unduh", "Download"],
+    downloadFile: ["Unduh {name}", "Download {name}"],
+    evidence: ["Bukti", "Evidence"],
+    evidenceOf: ["Bukti percobaan {n}", "Evidence for attempt {n}"],
+    loading: ["Memuat bukti…", "Loading evidence…"],
+    none: ["Tidak ada bukti.", "No evidence."],
+  }),
+);
+
 type Target = Readonly<{ reportId: string; resultId: string; caseId: string; attemptNo: number; gateway: DrilldownGateway }>;
 
 /** Isi satu bukti: berkas dengan tombol Unduh, tautan aman, atau teks bila tautannya tidak aman. */
@@ -24,14 +37,15 @@ function EvidenceItem({
   busy,
   onDownload,
 }: Readonly<{ item: EvidenceRead; busy: boolean; onDownload: () => void }>) {
+  const copy = useText(COPY);
   if (item.kind === "file") {
     const name = item.file_name ?? GENERIC_FILE_NAME;
     return (
       <li className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-medium text-slate-900">{name}</span>
         <span className="text-xs text-slate-500">{formatFileSize(item.size_bytes)}</span>
-        <button type="button" className={BUTTON} disabled={busy} onClick={onDownload} aria-label={`Unduh ${name}`}>
-          Unduh
+        <button type="button" className={BUTTON} disabled={busy} onClick={onDownload} aria-label={fill(copy.downloadFile, { name })}>
+          {copy.download}
         </button>
       </li>
     );
@@ -61,6 +75,7 @@ export function AttemptEvidence({ reportId, resultId, caseId, attemptNo, gateway
     () => gateway.evidence(reportId, resultId, caseId, attemptNo),
     drilldownErrorMessage,
   );
+  const copy = useText(COPY);
   const [busy, setBusy] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
@@ -78,15 +93,15 @@ export function AttemptEvidence({ reportId, resultId, caseId, attemptNo, gateway
   }
 
   return (
-    <section aria-label={`Bukti percobaan ${attemptNo}`} className="space-y-2">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Bukti</h4>
-      {list.status === "loading" && <LoadingState label="Memuat bukti…" />}
+    <section aria-label={fill(copy.evidenceOf, { n: attemptNo })} className="space-y-2">
+      <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">{copy.evidence}</h4>
+      {list.status === "loading" && <LoadingState label={copy.loading} />}
       {list.status === "error" && (
         <ErrorState message={list.message} onRetry={canRetryDrilldown(list.message) ? list.reload : undefined} />
       )}
       {list.status === "ready" &&
         (list.data.length === 0 ? (
-          <p className="text-sm text-slate-500">Tidak ada bukti.</p>
+          <p className="text-sm text-slate-500">{copy.none}</p>
         ) : (
           <ul className="space-y-1">
             {list.data.map((item) => (

@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui";
 import { toRunRows, type RunRow, type RunSource } from "@/lib/rubrics/gradingRun";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 
 type Props = Readonly<{
   runs: RunSource[];
@@ -10,14 +12,36 @@ type Props = Readonly<{
 }>;
 
 const DASH = "-";
-const COLUMNS = ["Penilaian", "Versi rubrik", "Penilai LLM", "Status", "Dinilai", "Biaya"];
+const COPY = messages(
+  both({
+    grading: ["Penilaian", "Grading"],
+    rubric: ["Versi rubrik", "Rubric version"],
+    judge: ["Penilai LLM", "LLM judge"],
+    status: ["Status", "Status"],
+    graded: ["Dinilai", "Graded"],
+    cost: ["Biaya", "Cost"],
+    latest: ["Terbaru", "Latest"],
+    gradingN: ["Penilaian {n}", "Grading {n}"],
+    empty: ["Belum ada hasil penilaian untuk sesi ini.", "No grading results for this session yet."],
+    noteStatic: [
+      "Setiap Nilai ulang menambah baris baru di atas. Skor di halaman ini selalu dari baris Terbaru.",
+      "Every re-grade adds a new row on top. The scores on this page always come from the Latest row.",
+    ],
+    noteSelect: [
+      "Setiap Nilai ulang menambah baris baru di atas. Pilih Penilaian untuk melihat skornya; tanpa pilihan, skor dari baris Terbaru.",
+      "Every re-grade adds a new row on top. Choose a Grading to see its scores; without a choice, the scores come from the Latest row.",
+    ],
+    caption: ["Riwayat penilaian", "Grading history"],
+  }),
+);
 
 /** "Penilaian N" dengan jenisnya di bawah, jadi informasi Nilai pertama / Nilai ulang tetap ada. */
 function RunName({ row, onSelect, selected }: Readonly<{ row: RunRow; onSelect?: (runId: string) => void; selected: boolean }>) {
+  const copy = useText(COPY);
   const name = (
     <span className="flex flex-wrap items-center gap-2">
-      <span className="font-medium text-ink">{`Penilaian ${row.number}`}</span>
-      {row.isLatest && <Badge tone="blue">Terbaru</Badge>}
+      <span className="font-medium text-ink">{fill(copy.gradingN, { n: row.number })}</span>
+      {row.isLatest && <Badge tone="blue">{copy.latest}</Badge>}
     </span>
   );
   return (
@@ -54,26 +78,26 @@ function StatusBadge({ row }: Readonly<{ row: RunRow }>) {
  * Teks tampil datang dari toRunRows; komponen ini hanya merender.
  */
 export function GradingHistoryList({ runs, selectedId = null, onSelect }: Props) {
-  const rows = toRunRows(runs);
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const columns = [copy.grading, copy.rubric, copy.judge, copy.status, copy.graded, copy.cost];
+  const rows = toRunRows(runs, locale);
 
   if (rows.length === 0) {
-    return <p className="text-sm text-muted">Belum ada hasil penilaian untuk sesi ini.</p>;
+    return <p className="text-sm text-muted">{copy.empty}</p>;
   }
 
-  const note =
-    onSelect === undefined
-      ? "Setiap Nilai ulang menambah baris baru di atas. Skor di halaman ini selalu dari baris Terbaru."
-      : "Setiap Nilai ulang menambah baris baru di atas. Pilih Penilaian untuk melihat skornya; tanpa pilihan, skor dari baris Terbaru.";
+  const note = onSelect === undefined ? copy.noteStatic : copy.noteSelect;
 
   return (
     <div className="space-y-2">
       <div className="hidden overflow-x-auto rounded-control border border-line bg-paper sm:block">
         <table className="w-full border-separate border-spacing-0 text-[13px]">
-          <caption className="sr-only">Riwayat penilaian</caption>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead className="bg-surface text-left text-ink-soft">
             <tr>
-              {COLUMNS.map((column) => (
-                <th key={column} scope="col" className={`whitespace-nowrap px-3 py-2 font-medium ${column === "Biaya" ? "text-right" : ""}`}>
+              {columns.map((column) => (
+                <th key={column} scope="col" className={`whitespace-nowrap px-3 py-2 font-medium ${column === copy.cost ? "text-right" : ""}`}>
                   {column}
                 </th>
               ))}
@@ -100,7 +124,7 @@ export function GradingHistoryList({ runs, selectedId = null, onSelect }: Props)
         </table>
       </div>
 
-      <ul aria-label="Riwayat penilaian" className="space-y-2 sm:hidden">
+      <ul aria-label={copy.caption} className="space-y-2 sm:hidden">
         {rows.map((row) => (
           <li key={row.id} className="space-y-1 rounded-control border border-line bg-paper p-3 text-[13px]">
             <div className="flex items-start justify-between gap-2">

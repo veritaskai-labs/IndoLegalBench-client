@@ -1,4 +1,6 @@
 import type { AsyncResource } from "@/hooks/useAsyncResource";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { formatRupiah, formatRupiahDown } from "@/lib/providers/format";
 import { versionText } from "@/lib/rubrics/gradingRun";
 import type { GradeEstimate } from "@/types/grading";
@@ -16,26 +18,45 @@ export interface EstimateView {
   hasAttempts: boolean;
 }
 
-export const BUDGET_SHORT_TEXT =
-  "Perkiraan biaya melebihi sisa anggaran bulanan penilai ini. Penilaian belum bisa dimulai. Tambah anggaran produk ini di halaman Produk AI atau pilih penilai lain.";
+const COPY = messages(
+  both({
+    budgetShort: [
+      "Perkiraan biaya melebihi sisa anggaran bulanan penilai ini. Penilaian belum bisa dimulai. Tambah anggaran produk ini di halaman Produk AI atau pilih penilai lain.",
+      "The estimated cost is above the remaining monthly budget of this judge. Grading cannot start yet. Add budget for this product on the AI Products page or choose another judge.",
+    ],
+    noAttempts: [
+      "Tidak ada percobaan yang perlu dikirim ke penilai LLM, jadi penilaian ini tidak memakai anggaran.",
+      "No attempt needs to go to the LLM judge, so this grading does not use any budget.",
+    ],
+    rubricVersion: ["Versi rubrik", "Rubric version"],
+    active: ["aktif", "active"],
+    attempts: ["Jumlah percobaan", "Number of attempts"],
+    cost: ["Perkiraan biaya", "Estimated cost"],
+    remaining: ["Sisa anggaran bulanan penilai", "Remaining monthly judge budget"],
+  }),
+);
 
-export const NO_ATTEMPTS_TEXT = "Tidak ada percobaan yang perlu dikirim ke penilai LLM, jadi penilaian ini tidak memakai anggaran.";
+export function budgetShortText(locale: Locale = getLanguage()): string {
+  return text(COPY, locale).budgetShort;
+}
 
-/**
- * Perkiraan biaya penilaian (PBI-14 AC6) sebagai baris tabel, urutan SCRUM-375 C1: versi rubrik,
- * percobaan, biaya, sisa anggaran. Penilainya tidak diulang di sini karena sudah tampil di pilihan
- * tepat di atas tabel. Biaya memakai formatRupiah seperti ringkasan pengukuran (PBI-11); sisa anggaran
- * dibulatkan ke bawah (keputusan PO, 3 Nov) supaya angka yang tampil tidak pernah lebih besar dari
- * sisa sebenarnya. activeVersion hanya true bila server sendiri yang memilih versi aktif (C2).
- */
-export function toEstimateView(estimate: GradeEstimate, { activeVersion = false }: Readonly<{ activeVersion?: boolean }> = {}): EstimateView {
+export function noAttemptsText(locale: Locale = getLanguage()): string {
+  return text(COPY, locale).noAttempts;
+}
+
+export function toEstimateView(
+  estimate: GradeEstimate,
+  { activeVersion = false }: Readonly<{ activeVersion?: boolean }> = {},
+  locale: Locale = getLanguage(),
+): EstimateView {
+  const words = text(COPY, locale);
   const version = versionText(estimate.rubric_version);
   return {
     rows: [
-      { label: "Versi rubrik", value: activeVersion ? `${version} · aktif` : version },
-      { label: "Jumlah percobaan", value: String(estimate.attempts_to_grade) },
-      { label: "Perkiraan biaya", value: formatRupiah(estimate.estimated_cost_idr) },
-      { label: "Sisa anggaran bulanan penilai", value: formatRupiahDown(estimate.remaining_budget_idr) },
+      { label: words.rubricVersion, value: activeVersion ? `${version} · ${words.active}` : version },
+      { label: words.attempts, value: String(estimate.attempts_to_grade) },
+      { label: words.cost, value: formatRupiah(estimate.estimated_cost_idr) },
+      { label: words.remaining, value: formatRupiahDown(estimate.remaining_budget_idr) },
     ],
     budgetSufficient: estimate.budget_sufficient,
     hasAttempts: estimate.attempts_to_grade > 0,

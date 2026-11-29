@@ -4,8 +4,25 @@ import { Fragment, useId, useState } from "react";
 
 import { SplitTagBadge } from "@/components/cases/SplitTagBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SCORE_PATH_LABEL, SCORE_PATHS, toCaseRow, type AttemptRow, type CaseRow } from "@/lib/grading/gradingView";
+import { SCORE_PATHS, scorePathLabel, toCaseRow, type AttemptRow, type CaseRow } from "@/lib/grading/gradingView";
 import type { CaseGradeResult } from "@/types/grading";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+
+const COPY = messages(
+  both({
+    caption: ["Skor per kasus", "Scores per case"],
+    case: ["Kasus", "Case"],
+    split: ["Split", "Split"],
+    emptyTitle: ["Belum ada kasus yang dinilai.", "No cases have been graded yet."],
+    emptyBody: ["Kasus tampil di sini setelah sesi dinilai.", "Cases appear here once the session is graded."],
+    detail: ["Rincian {code}", "Details of {code}"],
+    rubricVersion: ["Versi rubrik:", "Rubric version:"],
+    noAttempts: ["Belum ada percobaan.", "No attempts yet."],
+    explanation: ["Penjelasan penilai:", "Judge explanation:"],
+    reasons: ["Alasan:", "Reasons:"],
+  }),
+);
 
 // Kasus dan Split, lalu satu kolom per jalur skor.
 const COLUMNS = 2 + SCORE_PATHS.length;
@@ -21,7 +38,9 @@ export function SessionScoreTable({
 }: Readonly<{ cases: CaseGradeResult[]; rubricVersion: string }>) {
   const idPrefix = useId();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const rows = cases.map(toCaseRow);
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const rows = cases.map((item) => toCaseRow(item, locale));
 
   function toggle(id: string) {
     setOpen((current) => {
@@ -35,18 +54,18 @@ export function SessionScoreTable({
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="w-full text-sm">
-        <caption className="sr-only">Skor per kasus</caption>
+        <caption className="sr-only">{copy.caption}</caption>
         <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-500">
           <tr>
             <th scope="col" className="px-4 py-2">
-              Kasus
+              {copy.case}
             </th>
             <th scope="col" className="px-4 py-2">
-              Split
+              {copy.split}
             </th>
             {SCORE_PATHS.map((path) => (
               <th key={path} scope="col" className="px-4 py-2 text-right">
-                {SCORE_PATH_LABEL[path]}
+                {scorePathLabel(path, locale)}
               </th>
             ))}
           </tr>
@@ -56,8 +75,8 @@ export function SessionScoreTable({
             <EmptyState
               inTable
               colSpan={COLUMNS}
-              title="Belum ada kasus yang dinilai."
-              description="Kasus tampil di sini setelah sesi dinilai."
+              title={copy.emptyTitle}
+              description={copy.emptyBody}
             />
           )}
           {rows.map((row) => {
@@ -124,11 +143,12 @@ function CaseCell({
  * `criteria` bentuk yang bertipe; sekarang masih dict bebas, jadi client tidak menebak kuncinya.
  */
 function CaseDetail({ id, row, rubricVersion }: Readonly<{ id: string; row: CaseRow; rubricVersion: string }>) {
+  const copy = useText(COPY);
   return (
-    <section id={id} aria-label={`Rincian ${row.code}`} className="space-y-2">
-      <p className="text-xs text-slate-500">Versi rubrik: {rubricVersion}</p>
+    <section id={id} aria-label={fill(copy.detail, { code: row.code ?? "" })} className="space-y-2">
+      <p className="text-xs text-slate-500">{copy.rubricVersion} {rubricVersion}</p>
       {row.attempts.length === 0 ? (
-        <p className="text-sm text-slate-600">Belum ada percobaan.</p>
+        <p className="text-sm text-slate-600">{copy.noAttempts}</p>
       ) : (
         <ol className="space-y-1">
           {row.attempts.map((attempt) => (
@@ -142,6 +162,8 @@ function CaseDetail({ id, row, rubricVersion }: Readonly<{ id: string; row: Case
 
 /** Penjelasan berasal dari LLM: tampil sebagai teks biasa lewat JSX, tidak pernah sebagai HTML. */
 function AttemptLine({ attempt }: Readonly<{ attempt: AttemptRow }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   return (
     <li className="space-y-1 text-sm">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -151,7 +173,7 @@ function AttemptLine({ attempt }: Readonly<{ attempt: AttemptRow }>) {
         {attempt.scored ? (
           SCORE_PATHS.map((path) => (
             <span key={path} className="tabular-nums text-slate-900">
-              {SCORE_PATH_LABEL[path]} {attempt.scores[path]}
+              {scorePathLabel(path, locale)} {attempt.scores[path]}
             </span>
           ))
         ) : (
@@ -160,12 +182,12 @@ function AttemptLine({ attempt }: Readonly<{ attempt: AttemptRow }>) {
       </div>
       {attempt.explanation && (
         <p className="text-slate-700">
-          <span className="font-medium">Penjelasan penilai:</span> {attempt.explanation}
+          <span className="font-medium">{copy.explanation}</span> {attempt.explanation}
         </p>
       )}
       {attempt.reasons.length > 0 && (
         <p className="text-slate-600">
-          <span className="font-medium">Alasan:</span> {attempt.reasons.join(", ")}
+          <span className="font-medium">{copy.reasons}</span> {attempt.reasons.join(", ")}
         </p>
       )}
     </li>

@@ -10,11 +10,13 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useDrilldownReport, useResultCases } from "@/hooks/useReportDrilldown";
+import { both, fill, messages, type Locale } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { formatScore } from "@/lib/grading/scoreFormat";
 import { httpDrilldownGateway, type DrilldownGateway } from "@/lib/reports/drilldownApi";
 import {
   canRetryDrilldown,
-  CONTENT_REQUEST_TEXT,
+  contentRequestText,
   type ProductNumber,
   reportTrail,
   resultCaseHref,
@@ -26,8 +28,24 @@ import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsAp
 import type { SortState } from "@/lib/ui/tableModel";
 import type { ReportCaseScoreRead, ReportResultCasesRead } from "@/types/reports";
 
-// Bagian aplikasi berbahasa Indonesia (Fase 0 K3); hanya isi laporan yang mengikuti bahasa laporan.
-const LABELS = REPORT_LABELS.id;
+const COPY = messages(
+  both({
+    trail: ["Kasus di balik angka", "Cases behind the number"],
+    loading: ["Memuat kasus…", "Loading cases…"],
+    heading: ["Kasus di balik angka {product}", "Cases behind the number {product}"],
+    caseCode: ["Kode kasus", "Case code"],
+    version: ["Versi", "Version"],
+    caseType: ["Jenis kasus", "Case type"],
+    content: ["Isi kasus", "Case content"],
+    open: ["Buka jawaban", "Open answer"],
+    closed: ["Tertutup", "Closed"],
+    countOne: ["1 kasus", "1 case"],
+    countMany: ["{n} kasus", "{n} cases"],
+    emptyTitle: ["Tidak ada kasus di balik angka ini", "No cases behind this number"],
+    emptyBody: ["Angka ini tidak dibentuk oleh kasus dasar mana pun.", "This number is not built from any base case."],
+    products: ["Produk di laporan ini", "Products in this report"],
+  }),
+);
 const SPLIT_TAG: Readonly<Record<ReportCaseScoreRead["split_tag"], string>> = { test: "Test", dev: "Dev" };
 const PAGE_SIZE = 10;
 
@@ -37,12 +55,19 @@ const PAGE_SIZE = 10;
  * "Buka jawaban" untuk kasus yang sama, atau "Tertutup" (temuan N6). Tautannya membawa urutan daftar, supaya
  * "Kasus berikutnya" di detail kasus mengikuti urutan yang sama (SCRUM-378).
  */
-function caseColumns(reportId: string, resultId: string, sort: SortState | null): Column<ReportCaseScoreRead>[] {
+function caseColumns(
+  reportId: string,
+  resultId: string,
+  sort: SortState | null,
+  locale: Locale,
+): Column<ReportCaseScoreRead>[] {
+  const copy = COPY[locale];
+  const labels = REPORT_LABELS[locale];
   const href = (item: ReportCaseScoreRead) => resultCaseHref(reportId, resultId, item.case_id, sort);
   return [
     {
       key: "case_code",
-      header: "Kode kasus",
+      header: copy.caseCode,
       sortable: true,
       cell: (item) =>
         item.content_visible ? (
@@ -53,24 +78,24 @@ function caseColumns(reportId: string, resultId: string, sort: SortState | null)
           <span className="font-medium text-ink">{item.case_code}</span>
         ),
     },
-    { key: "case_version_no", header: "Versi", cell: (item) => `v${item.case_version_no}` },
-    { key: "split_tag", header: "Jenis kasus", cell: (item) => SPLIT_TAG[item.split_tag] },
-    { key: "det_score", header: LABELS.deterministic, sortable: true, cell: (item) => formatScore(item.det_score) },
-    { key: "llm_score", header: LABELS.llm, sortable: true, cell: (item) => formatScore(item.llm_score) },
+    { key: "case_version_no", header: copy.version, cell: (item) => `v${item.case_version_no}` },
+    { key: "split_tag", header: copy.caseType, cell: (item) => SPLIT_TAG[item.split_tag] },
+    { key: "det_score", header: labels.deterministic, sortable: true, cell: (item) => formatScore(item.det_score) },
+    { key: "llm_score", header: labels.llm, sortable: true, cell: (item) => formatScore(item.llm_score) },
     {
       key: "open",
-      header: "Isi kasus",
+      header: copy.content,
       cell: (item) =>
         item.content_visible ? (
           <Link
             href={href(item)}
             className={`${buttonClasses({ variant: "ghost", size: "sm" })} relative`}
           >
-            Buka jawaban <span className="sr-only">{item.case_code}</span>
+            {copy.open} <span className="sr-only">{item.case_code}</span>
             <span aria-hidden="true"> ›</span>
           </Link>
         ) : (
-          <span className="text-xs text-muted">Tertutup</span>
+          <span className="text-xs text-muted">{copy.closed}</span>
         ),
     },
   ];
@@ -83,9 +108,11 @@ function CaseTable({ reportId, data, sort, onSortChange }: Readonly<{ reportId: 
   // Kunci dan arahnya, bukan objek sort, supaya objek baru dari alamat yang sama tidak membangun ulang kolom.
   const sortKey = sort?.key;
   const direction = sort?.direction;
+  const locale = useLocale();
+  const copy = useText(COPY);
   const columns = useMemo(
-    () => caseColumns(reportId, data.result_id, sortKey && direction ? { key: sortKey, direction } : null),
-    [reportId, data.result_id, sortKey, direction],
+    () => caseColumns(reportId, data.result_id, sortKey && direction ? { key: sortKey, direction } : null, locale),
+    [reportId, data.result_id, sortKey, direction, locale],
   );
   return (
     <DataTable
@@ -93,7 +120,7 @@ function CaseTable({ reportId, data, sort, onSortChange }: Readonly<{ reportId: 
       rows={data.cases}
       rowKey={(item) => item.case_id}
       pageSize={PAGE_SIZE}
-      caption={`Kasus di balik angka ${data.product_label}`}
+      caption={fill(copy.heading, { product: data.product_label })}
       initialSort={sort}
       onSortChange={onSortChange}
     />
@@ -110,9 +137,10 @@ function ProductSwitch({
   products,
   sort,
 }: Readonly<{ reportId: string; resultId: string; products: readonly ProductNumber[]; sort: SortState | null }>) {
+  const copy = useText(COPY);
   if (products.length < 2) return null;
   return (
-    <nav aria-label="Produk di laporan ini">
+    <nav aria-label={copy.products}>
       <ul className="flex list-none flex-wrap gap-2 p-0">
         {products.map((product) => {
           const current = product.resultId === resultId;
@@ -142,24 +170,28 @@ function CaseListBody({
   onSortChange,
 }: Readonly<{ reportId: string; data: ReportResultCasesRead; products: readonly ProductNumber[] }> & SortProps) {
   const someHidden = data.cases.some((item) => !item.content_visible);
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const labels = REPORT_LABELS[locale];
+  const count = data.cases.length === 1 ? copy.countOne : fill(copy.countMany, { n: data.cases.length });
   return (
     <div className="space-y-4">
       <div className="space-y-1">
-        <h1 className="text-xl font-semibold text-slate-900">Kasus di balik angka {data.product_label}</h1>
+        <h1 className="text-xl font-semibold text-slate-900">{fill(copy.heading, { product: data.product_label })}</h1>
         <p className="text-sm text-slate-600">
-          {LABELS.splits[data.score_split]} · {measurementKindLabel(data.measurement_kind, "id")} · {LABELS.rubric}{" "}
-          {data.rubric_version} · {data.cases.length} kasus
+          {labels.splits[data.score_split]} · {measurementKindLabel(data.measurement_kind, locale)} · {labels.rubric}{" "}
+          {data.rubric_version} · {count}
         </p>
       </div>
       <ProductSwitch reportId={reportId} resultId={data.result_id} products={products} sort={sort} />
       {data.cases.length === 0 ? (
-        <EmptyState title="Tidak ada kasus di balik angka ini" description="Angka ini tidak dibentuk oleh kasus dasar mana pun." />
+        <EmptyState title={copy.emptyTitle} description={copy.emptyBody} />
       ) : (
         <CaseTable reportId={reportId} data={data} sort={sort} onSortChange={onSortChange} />
       )}
       {someHidden && (
         <p role="note" className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
-          {CONTENT_REQUEST_TEXT}
+          {contentRequestText(locale)}
         </p>
       )}
     </div>
@@ -188,6 +220,8 @@ export function ResultCaseList({
   gateway?: DrilldownGateway;
   reportsGateway?: ReportsGateway;
 }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const cases = useResultCases(reportId, resultId, gateway);
   const report = useDrilldownReport(reportId, reportsGateway);
   const products =
@@ -197,11 +231,11 @@ export function ResultCaseList({
     <div className="space-y-5">
       <Breadcrumb
         items={[
-          ...reportTrail(reportId, report.status === "ready" ? report.data.title : null),
-          { label: "Kasus di balik angka" },
+          ...reportTrail(reportId, report.status === "ready" ? report.data.title : null, locale),
+          { label: copy.trail },
         ]}
       />
-      {cases.status === "loading" && <LoadingState label="Memuat kasus…" />}
+      {cases.status === "loading" && <LoadingState label={copy.loading} />}
       {cases.status === "error" && (
         <ErrorState
           variant="card"

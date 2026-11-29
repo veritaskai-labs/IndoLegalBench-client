@@ -1,4 +1,12 @@
-import { TREND_METRIC_LABEL, TREND_RANGE_LABEL, TREND_SCOPE_LABEL } from "@/lib/reports/trend/trendLabels";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import {
+  TREND_METRICS,
+  TREND_RANGES,
+  trendMetricLabel,
+  trendRangeLabel,
+  trendScopeLabel,
+} from "@/lib/reports/trend/trendLabels";
 import type { ProductOption } from "@/lib/reports/trend/trendRules";
 import type { ScoreScope, TrendMetric, TrendRange } from "@/types/reports";
 
@@ -19,8 +27,14 @@ export interface TrendFiltersProps {
 const SELECT =
   "rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none";
 
-const METRICS = Object.entries(TREND_METRIC_LABEL) as [TrendMetric, string][];
-const RANGES = Object.entries(TREND_RANGE_LABEL) as [TrendRange, string][];
+const COPY = messages(
+  both({
+    product: ["Produk", "Product"],
+    metric: ["Metrik", "Metric"],
+    range: ["Rentang waktu", "Time range"],
+    scope: ["Jenis kasus", "Case type"],
+  }),
+);
 
 function Field({ label, children }: Readonly<{ label: string; children: React.ReactNode }>) {
   return (
@@ -49,9 +63,11 @@ export function TrendFilters({
   onRangeChange,
   onScopeChange,
 }: Readonly<TrendFiltersProps>) {
+  const locale = useLocale();
+  const copy = useText(COPY);
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <Field label="Produk">
+      <Field label={copy.product}>
         <select className={SELECT} value={productId} onChange={(event) => onProductChange(event.target.value)}>
           {products.map((product) => (
             <option key={product.id} value={product.id}>
@@ -60,30 +76,30 @@ export function TrendFilters({
           ))}
         </select>
       </Field>
-      <Field label="Metrik">
+      <Field label={copy.metric}>
         <select className={SELECT} value={metric} onChange={(event) => onMetricChange(event.target.value as TrendMetric)}>
-          {METRICS.map(([value, label]) => (
+          {TREND_METRICS.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {trendMetricLabel(value, locale)}
             </option>
           ))}
         </select>
       </Field>
-      <Field label="Rentang waktu">
+      <Field label={copy.range}>
         <select className={SELECT} value={range} onChange={(event) => onRangeChange(event.target.value as TrendRange)}>
-          {RANGES.map(([value, label]) => (
+          {TREND_RANGES.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {trendRangeLabel(value, locale)}
             </option>
           ))}
         </select>
       </Field>
       {scopes.length > 1 && (
-        <Field label="Jenis kasus">
+        <Field label={copy.scope}>
           <select className={SELECT} value={scope} onChange={(event) => onScopeChange(event.target.value as ScoreScope)}>
             {scopes.map((value) => (
               <option key={value} value={value}>
-                {TREND_SCOPE_LABEL[value]}
+                {trendScopeLabel(value, locale)}
               </option>
             ))}
           </select>

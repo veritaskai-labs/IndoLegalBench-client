@@ -11,10 +11,10 @@ import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/hooks/useAuth";
 import { LOGOUT_URL } from "@/lib/auth";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
-import { both, messages } from "@/lib/i18n/locale";
+import { both, fill, messages } from "@/lib/i18n/locale";
 import { navForRole } from "@/lib/nav";
 import { canSearch } from "@/lib/search/searchResults";
-import { ROLE_LABEL } from "@/types";
+import { roleLabel } from "@/lib/i18n/roleLabel";
 
 function initials(name: string) {
   return name
@@ -36,6 +36,8 @@ const NAV_COPY = messages(both({
   closeMenu: ["Tutup menu", "Close menu"],
   expandMenu: ["Lebarkan menu", "Expand menu"],
   collapseMenu: ["Minimize menu", "Collapse menu"],
+  brand: ["IndoLegalBench, ke {page}", "IndoLegalBench, to {page}"],
+  signOut: ["Keluar", "Sign out"],
 }));
 
 const ICON_BUTTON = "place-items-center rounded-control text-ink hover:bg-surface";
@@ -45,6 +47,7 @@ export function TopBar() {
   const auth = useAuth();
   const locale = useLocale();
   const nav = useText(NAV_COPY);
+  const copy = nav;
   const menu = useMobileNav();
   // SCRUM-347: at the very top the bar is full height; once the page scrolls it stays on top, compact.
   const scrolled = useSyncExternalStore(subscribeToScroll, isScrolled, atTopOnServer);
@@ -89,7 +92,7 @@ export function TopBar() {
             </>
           )}
           {home ? (
-            <Link href={home.href} aria-label={`IndoLegalBench, ke ${home.label}`} className={brand}>
+            <Link href={home.href} aria-label={fill(copy.brand, { page: home.label })} className={brand}>
               IndoLegalBench
             </Link>
           ) : (
@@ -108,7 +111,7 @@ export function TopBar() {
             </div>
             <NotificationBell />
             <span
-              title={`${user.name} · ${ROLE_LABEL[user.role]}`}
+              title={`${user.name} · ${roleLabel(user.role, locale)}`}
               className="ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-semibold text-paper"
             >
               {initials(user.name)}
@@ -123,7 +126,7 @@ export function TopBar() {
                   scrolled ? "max-h-0 opacity-0" : "max-h-4 opacity-100"
                 }`}
               >
-                {ROLE_LABEL[user.role]}
+                {roleLabel(user.role, locale)}
               </span>
             </span>
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line-soft sm:block" />
@@ -133,7 +136,7 @@ export function TopBar() {
                 className="inline-flex h-9 items-center gap-1.5 rounded-control px-2 text-sm text-ink-soft transition-colors hover:bg-surface hover:text-ink"
               >
                 <Icon name="keluar" />
-                <span className="sr-only sm:not-sr-only">Keluar</span>
+                <span className="sr-only sm:not-sr-only">{copy.signOut}</span>
               </button>
             </form>
           </div>

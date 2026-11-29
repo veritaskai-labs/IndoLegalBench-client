@@ -1,6 +1,5 @@
 "use client";
 
-import { useLanguage } from "@/i18n/useLanguage";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -12,13 +11,16 @@ import { Pager } from "@/components/ui/Pager";
 import { tabElementId, tabPanelId, Tabs } from "@/components/ui/Tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useReportBuilder, type ReportBuilder } from "@/hooks/useReportBuilder";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { REPORT_TITLE_MAX, type TitleProblem } from "@/lib/reports/builder/builderRules";
 import type { CreateOutcome, ForbiddenCode } from "@/lib/reports/builder/createOutcome";
 import { reasonText } from "@/lib/reports/builder/reasonText";
 import { productFilterLabel, type SessionTab } from "@/lib/reports/builder/sessionSearch";
 import type { ScopeOption } from "@/lib/reports/builder/validationView";
-import { LABEL_MODE_TEXT } from "@/lib/reports/labelPreview";
-import { SCORE_SCOPE_LABEL } from "@/lib/reports/reportRules";
+import { labelModeText } from "@/lib/reports/labelPreview";
+import { scoreScopeLabel } from "@/lib/reports/reportRules";
+import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
 import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsApi";
 import { paginate } from "@/lib/ui/tableModel";
 import type { EligibleSession, MeasurementFilter, ProductLabelMode } from "@/types/reports";
@@ -27,33 +29,109 @@ import { ProductLabelPreview } from "./ProductLabelPreview";
 import { ValidationMessage } from "./ValidationMessage";
 import { ValidationPanel } from "./ValidationPanel";
 
-const FILTER_OPTIONS: ReadonlyArray<readonly [MeasurementFilter, string]> = [
-  ["all", "Semua"],
-  ["automatic", "Otomatis"],
-  ["manual", "Manual"],
-];
-
-const KIND_LABEL: Readonly<Record<EligibleSession["session_type"], string>> = {
-  automatic: "Otomatis",
-  manual: "Manual",
-};
-
-const LABEL_OPTIONS: ReadonlyArray<RadioOption<ProductLabelMode>> = (["real_name", "code"] as const).map(
-  (mode) => ({ value: mode, label: LABEL_MODE_TEXT[mode].label, reason: LABEL_MODE_TEXT[mode].help }),
+const COPY = messages(
+  both({
+    all: ["Semua", "All"],
+    automatic: ["Otomatis", "Automatic"],
+    manual: ["Manual", "Manual"],
+    titleRequired: ["Isi judul laporan.", "Enter a report title."],
+    titleTooLong: ["Judul paling panjang {max} karakter.", "The title can be at most {max} characters."],
+    scopeForbidden: [
+      "Peran Anda tidak boleh membuat laporan dengan jenis nilai ini. Pilih Test.",
+      "Your role is not allowed to create a report with this score type. Choose Test.",
+    ],
+    labelForbidden: [
+      "Hanya Admin yang boleh memakai kode produk sebagai label. Pilih nama asli.",
+      "Only Admins may use product codes as labels. Choose the real name.",
+    ],
+    failed: ["Laporan gagal dibuat. Coba lagi.", "The report could not be created. Try again."],
+    missingRow: ["Sesi ini sudah tidak tersedia.", "This session is no longer available."],
+    tabValid: ["Valid", "Valid"],
+    tabInvalid: ["Tidak valid", "Invalid"],
+    emptyValid: ["Belum ada sesi valid untuk jenis pengukuran ini.", "No valid session for this measurement type yet."],
+    emptyInvalid: ["Tidak ada sesi yang tidak valid.", "There are no invalid sessions."],
+    filterLegend: ["Filter produk", "Product filter"],
+    noMatch: [
+      "Tidak ada sesi yang cocok dengan pencarian atau filter produk ini.",
+      "No session matches this search or product filter.",
+    ],
+    elsewhere: ["Ada {n} sesi yang cocok di tab {tab}.", "{n} matching sessions are in the {tab} tab."],
+    clearSearch: ["Hapus pencarian", "Clear search"],
+    trial: ["Uji Coba", "Trial"],
+    allTrial: ["Semua sesi di daftar ini sesi uji coba.", "All sessions in this list are trial sessions."],
+    sessionLegend: ["Sesi", "Session"],
+    searchLabel: ["Cari sesi", "Search sessions"],
+    searchPlaceholder: ["Cari nama sesi, id sesi, atau produk", "Search session name, session id, or product"],
+    eligibility: ["Kelayakan sesi", "Session eligibility"],
+    picked: ["Sesi terpilih", "Selected sessions"],
+    release: ["Lepas", "Remove"],
+    saved: ["Laporan tersimpan. Membuka laporan…", "Report saved. Opening the report…"],
+    noShared: [
+      "Sesi yang dipilih tidak punya kasus uji yang sama, jadi tidak ada yang bisa dibandingkan. Laporan tidak disimpan. Pilih sesi lain.",
+      "The chosen sessions share no test cases, so there is nothing to compare. The report was not saved. Choose other sessions.",
+    ],
+    notComparable: ["Laporan belum bisa dibuat.", "The report cannot be created yet."],
+    someIneligible: [
+      "Sebagian sesi belum memenuhi syarat. Alasannya ada di daftar Sesi terpilih.",
+      "Some sessions do not meet the requirements yet. The reasons are in the Selected sessions list.",
+    ],
+    missing: [
+      "Sebagian sesi sudah tidak tersedia (dihapus atau diarsipkan setelah daftar dimuat). Lepas sesi yang ditandai, lalu muat ulang daftar.",
+      "Some sessions are no longer available (deleted or archived after the list was loaded). Remove the marked sessions, then reload the list.",
+    ],
+    reload: ["Muat ulang daftar", "Reload the list"],
+    invalid: [
+      "Isian belum lengkap. Periksa judul dan sesi yang dipilih.",
+      "The form is incomplete. Check the title and the chosen sessions.",
+    ],
+    titleLabel: ["Judul laporan", "Report title"],
+    measurementLegend: ["Jenis pengukuran", "Measurement type"],
+    dropped: [
+      "{n} sesi terpilih tidak ikut karena filter: {names}.",
+      "{n} chosen sessions are left out because of the filter: {names}.",
+    ],
+    scopeLegend: ["Jenis nilai", "Score type"],
+    labelLegend: ["Label produk", "Product label"],
+    creating: ["Membuat laporan…", "Creating the report…"],
+    create: ["Buat laporan", "Create report"],
+    complete: ["Lengkapi pilihan di atas untuk membuat laporan.", "Complete the choices above to create the report."],
+    pageTitle: ["Buat laporan perbandingan", "Create comparison report"],
+    pageIntro: [
+      "Pilih satu sesi untuk setiap produk yang ingin dibandingkan. Laporan langsung tersimpan saat dibuat.",
+      "Choose one session for each product you want to compare. The report is saved as soon as it is created.",
+    ],
+    loadingAccount: ["Memuat akun Anda…", "Loading your account…"],
+    loadingSessions: ["Memuat daftar sesi…", "Loading the session list…"],
+    noSessionsTitle: ["Belum ada sesi yang bisa dipilih", "No sessions to choose yet"],
+    noSessionsBody: [
+      "Laporan dibuat dari sesi pengukuran. Sesi akan muncul di sini setelah ada yang dijalankan.",
+      "Reports are built from measurement sessions. Sessions will appear here once one has run.",
+    ],
+  }),
 );
 
-const TITLE_TEXT: Readonly<Record<TitleProblem, string>> = {
-  TITLE_REQUIRED: "Isi judul laporan.",
-  TITLE_TOO_LONG: `Judul paling panjang ${REPORT_TITLE_MAX} karakter.`,
-};
+const filterOptions = (locale: Locale): ReadonlyArray<readonly [MeasurementFilter, string]> => [
+  ["all", COPY[locale].all],
+  ["automatic", COPY[locale].automatic],
+  ["manual", COPY[locale].manual],
+];
 
-const FORBIDDEN_TEXT: Readonly<Record<ForbiddenCode, string>> = {
-  REPORT_SCOPE_FORBIDDEN: "Peran Anda tidak boleh membuat laporan dengan jenis nilai ini. Pilih Test.",
-  REPORT_LABEL_MODE_FORBIDDEN: "Hanya Admin yang boleh memakai kode produk sebagai label. Pilih nama asli.",
-};
+const kindLabel = (kind: EligibleSession["session_type"], locale: Locale): string => COPY[locale][kind];
 
-const FAILED = "Laporan gagal dibuat. Coba lagi.";
-const MISSING_ROW = "Sesi ini sudah tidak tersedia.";
+const labelOptions = (locale: Locale): ReadonlyArray<RadioOption<ProductLabelMode>> =>
+  (["real_name", "code"] as const).map((mode) => ({
+    value: mode,
+    label: labelModeText(mode, locale).label,
+    reason: labelModeText(mode, locale).help,
+  }));
+
+const titleText = (problem: TitleProblem, locale: Locale): string =>
+  problem === "TITLE_REQUIRED"
+    ? COPY[locale].titleRequired
+    : fill(COPY[locale].titleTooLong, { max: REPORT_TITLE_MAX });
+
+const forbiddenText = (code: ForbiddenCode, locale: Locale): string =>
+  code === "REPORT_SCOPE_FORBIDDEN" ? COPY[locale].scopeForbidden : COPY[locale].labelForbidden;
 
 const sessionName = (s: EligibleSession) => `${s.product_name} · ${s.label}`;
 
@@ -61,13 +139,12 @@ const SESSION_TABS = "report-builder-sessions";
 /** Sesi per halaman di daftar pilihan (SCRUM-346 A4): daftar panjang tidak lagi memanjangkan halaman. */
 const SESSION_PAGE_SIZE = 5;
 const SESSION_TAB_ORDER: readonly SessionTab[] = ["valid", "invalid"];
-const TAB_LABEL: Readonly<Record<SessionTab, string>> = { valid: "Valid", invalid: "Tidak valid" };
+const tabLabel = (tab: SessionTab, locale: Locale): string =>
+  tab === "valid" ? COPY[locale].tabValid : COPY[locale].tabInvalid;
 
 /** Tab kosong tanpa pencarian: tab Valid kosong berarti belum ada sesi yang bisa dipilih dengan filter ini. */
-const EMPTY_TAB_TEXT: Readonly<Record<SessionTab, string>> = {
-  valid: "Belum ada sesi valid untuk jenis pengukuran ini.",
-  invalid: "Tidak ada sesi yang tidak valid.",
-};
+const emptyTabText = (tab: SessionTab, locale: Locale): string =>
+  tab === "valid" ? COPY[locale].emptyValid : COPY[locale].emptyInvalid;
 
 const CARD = "space-y-3 rounded-lg border border-slate-200 bg-white p-4";
 const LEGEND = "text-sm font-semibold text-slate-900";
@@ -137,9 +214,9 @@ function RadioGroup<T extends string>({
   );
 }
 
-const scopeRadio = (option: ScopeOption): RadioOption<ScopeOption["scope"]> => ({
+const scopeRadio = (option: ScopeOption, locale: Locale): RadioOption<ScopeOption["scope"]> => ({
   value: option.scope,
-  label: SCORE_SCOPE_LABEL[option.scope],
+  label: scoreScopeLabel(option.scope, locale),
   disabled: option.disabled,
   reason: option.reason,
 });
@@ -176,6 +253,7 @@ function ChevronIcon() {
  * dan panelnya terbuka dari tepi kiri tombol supaya tidak terpotong di layar HP.
  */
 function ProductFilter({ builder }: Readonly<{ builder: ReportBuilder }>) {
+  const locale = useLocale();
   const chosen = builder.productIds.length;
   const look = chosen > 0 ? "border-indigo-600 text-indigo-700" : "border-slate-300 text-slate-800";
   return (
@@ -184,11 +262,11 @@ function ProductFilter({ builder }: Readonly<{ builder: ReportBuilder }>) {
         className={`flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-md border bg-white px-3 py-2 text-sm [&::-webkit-details-marker]:hidden ${look}`}
       >
         <FilterIcon />
-        {productFilterLabel(chosen)}
+        {productFilterLabel(chosen, locale)}
         <ChevronIcon />
       </summary>
       <fieldset className="absolute left-0 z-10 mt-1 max-h-64 w-64 space-y-1 overflow-y-auto rounded-md border border-slate-200 bg-white p-3 shadow-md">
-        <legend className="sr-only">Filter produk</legend>
+        <legend className="sr-only">{COPY[locale].filterLegend}</legend>
         {builder.productOptions.map((product) => (
           <label key={product.id} className="flex items-center gap-2 text-sm text-slate-800">
             <input
@@ -209,16 +287,18 @@ function ProductFilter({ builder }: Readonly<{ builder: ReportBuilder }>) {
  * tab lain punya hasil, dan beri jalan untuk menghapus pencarian (state empty SCRUM-365).
  */
 function EmptyTab({ builder }: Readonly<{ builder: ReportBuilder }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const searching = builder.query.trim() !== "" || builder.productIds.length > 0;
-  if (!searching) return <p className="px-3 py-4 text-sm text-slate-600">{EMPTY_TAB_TEXT[builder.tab]}</p>;
+  if (!searching) return <p className="px-3 py-4 text-sm text-slate-600">{emptyTabText(builder.tab, locale)}</p>;
   const other: SessionTab = builder.tab === "valid" ? "invalid" : "valid";
   const elsewhere = builder.tabCounts[other];
   return (
     <div className="space-y-1 px-3 py-4 text-sm text-slate-600">
-      <p>Tidak ada sesi yang cocok dengan pencarian atau filter produk ini.</p>
-      {elsewhere > 0 && <p>{`Ada ${elsewhere} sesi yang cocok di tab ${TAB_LABEL[other]}.`}</p>}
+      <p>{copy.noMatch}</p>
+      {elsewhere > 0 && <p>{fill(copy.elsewhere, { n: elsewhere, tab: tabLabel(other, locale) })}</p>}
       <button type="button" className="font-medium text-indigo-700 hover:underline" onClick={builder.clearSearch}>
-        Hapus pencarian
+        {copy.clearSearch}
       </button>
     </div>
   );
@@ -236,6 +316,7 @@ function SessionRows({
   /** Semua sesi di daftar uji coba dan sudah disebut sekali di atas daftar, jadi baris tidak perlu badge lagi. */
   trialNoted: boolean;
 }>) {
+  const locale = useLocale();
   return (
     <ul className="divide-y divide-slate-100 rounded-md border border-slate-200">
       {sessions.map((session) => (
@@ -250,8 +331,8 @@ function SessionRows({
               />
               {sessionName(session)}
             </label>
-            <Badge tone="slate">{KIND_LABEL[session.session_type]}</Badge>
-            {session.purpose === "trial" && !trialNoted && <Badge tone="amber">Uji Coba</Badge>}
+            <Badge tone="slate">{kindLabel(session.session_type, locale)}</Badge>
+            {session.purpose === "trial" && !trialNoted && <Badge tone="amber">{COPY[locale].trial}</Badge>}
           </div>
           {session.reasons.map((reason) => (
             <p key={reason.code} className="pl-6 text-sm text-red-700">
@@ -271,6 +352,7 @@ function SessionRows({
  * atas daftar; daftar campuran tetap memberi badge di setiap baris uji coba (PRD PBI-15).
  */
 function PagedSessions({ builder, pickedIds }: Readonly<{ builder: ReportBuilder; pickedIds: ReadonlySet<string> }>) {
+  const copy = useText(COPY);
   const [page, setPage] = useState(1);
   const paged = paginate(builder.visibleSessions, page, SESSION_PAGE_SIZE);
   const allTrial = builder.visibleSessions.every((session) => session.purpose === "trial");
@@ -278,8 +360,8 @@ function PagedSessions({ builder, pickedIds }: Readonly<{ builder: ReportBuilder
     <div className="space-y-2">
       {allTrial && (
         <p role="note" className="flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          <Badge tone="amber">Uji Coba</Badge>
-          Semua sesi di daftar ini sesi uji coba.
+          <Badge tone="amber">{copy.trial}</Badge>
+          {copy.allTrial}
         </p>
       )}
       <SessionRows builder={builder} sessions={paged.items} pickedIds={pickedIds} trialNoted={allTrial} />
@@ -294,16 +376,18 @@ function PagedSessions({ builder, pickedIds }: Readonly<{ builder: ReportBuilder
  * hanya mengubah yang tampil; sesi terpilih tetap ada di daftar Sesi terpilih di bawahnya.
  */
 function SessionPicker({ builder }: Readonly<{ builder: ReportBuilder }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const pickedIds = new Set([...builder.picked, ...builder.dropped].map((s) => s.session_id));
   return (
     <fieldset className="space-y-2">
-      <legend className={LEGEND}>Sesi</legend>
+      <legend className={LEGEND}>{copy.sessionLegend}</legend>
       <div className="flex flex-wrap items-start gap-2">
         <ProductFilter builder={builder} />
         <input
           type="search"
-          aria-label="Cari sesi"
-          placeholder="Cari nama sesi, id sesi, atau produk"
+          aria-label={copy.searchLabel}
+          placeholder={copy.searchPlaceholder}
           maxLength={200}
           className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
           value={builder.query}
@@ -311,11 +395,11 @@ function SessionPicker({ builder }: Readonly<{ builder: ReportBuilder }>) {
         />
       </div>
       <Tabs
-        label="Kelayakan sesi"
+        label={copy.eligibility}
         idPrefix={SESSION_TABS}
         active={builder.tab}
         onChange={builder.setTab}
-        tabs={SESSION_TAB_ORDER.map((tab) => ({ id: tab, label: `${TAB_LABEL[tab]} (${builder.tabCounts[tab]})` }))}
+        tabs={SESSION_TAB_ORDER.map((tab) => ({ id: tab, label: `${tabLabel(tab, locale)} (${builder.tabCounts[tab]})` }))}
       />
       <div role="tabpanel" id={tabPanelId(SESSION_TABS, builder.tab)} aria-labelledby={tabElementId(SESSION_TABS, builder.tab)}>
         {builder.visibleSessions.length === 0 ? (
@@ -333,16 +417,16 @@ function SessionPicker({ builder }: Readonly<{ builder: ReportBuilder }>) {
 }
 
 /** Reasons the last Create gave for one picked session (409 ineligible, 404 missing). */
-function createProblems(outcome: CreateOutcome | null, sessionId: string): string[] {
-  if (outcome?.kind === "not_comparable") return (outcome.ineligible[sessionId] ?? []).map(reasonText);
-  if (outcome?.kind === "sessions_missing" && outcome.sessionIds.includes(sessionId)) return [MISSING_ROW];
+function createProblems(outcome: CreateOutcome | null, sessionId: string, locale: Locale): string[] {
+  if (outcome?.kind === "not_comparable") return (outcome.ineligible[sessionId] ?? []).map((code) => reasonText(code, locale));
+  if (outcome?.kind === "sessions_missing" && outcome.sessionIds.includes(sessionId)) return [COPY[locale].missingRow];
   return [];
 }
 
 /** What the live check said about this session now, then what the last Create said (no repeats). */
-function sessionProblems(builder: ReportBuilder, sessionId: string): string[] {
+function sessionProblems(builder: ReportBuilder, sessionId: string, locale: Locale): string[] {
   const live = (builder.view.bySession.get(sessionId) ?? []).map((violation) => violation.message);
-  return [...new Set([...live, ...createProblems(builder.outcome, sessionId)])];
+  return [...new Set([...live, ...createProblems(builder.outcome, sessionId, locale)])];
 }
 
 /** Penanda yang tidak memblokir untuk sesi ini, misalnya sesi uji coba. */
@@ -351,10 +435,12 @@ function sessionWarnings(builder: ReportBuilder, sessionId: string): string[] {
 }
 
 function PickedList({ builder }: Readonly<{ builder: ReportBuilder }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const rows = [...builder.picked, ...builder.dropped];
   if (rows.length === 0) return null;
   return (
-    <ul aria-label="Sesi terpilih" className="space-y-1">
+    <ul aria-label={copy.picked} className="space-y-1">
       {rows.map((session) => (
         <li key={session.session_id} className="space-y-1 rounded-md bg-slate-50 px-3 py-2 text-sm">
           <div className="flex items-center justify-between gap-2">
@@ -364,12 +450,12 @@ function PickedList({ builder }: Readonly<{ builder: ReportBuilder }>) {
               className="text-indigo-700 hover:underline"
               onClick={() => builder.toggle(session)}
             >
-              Lepas <span className="sr-only">{sessionName(session)}</span>
+              {copy.release} <span className="sr-only">{sessionName(session)}</span>
             </button>
           </div>
           {/* Selalu ada sejak baris muncul, supaya pesan yang datang kemudian ikut dibacakan. */}
           <div aria-live="polite" className="space-y-1">
-            {sessionProblems(builder, session.session_id).map((text) => (
+            {sessionProblems(builder, session.session_id, locale).map((text) => (
               <ValidationMessage key={text} level="error">
                 {text}
               </ValidationMessage>
@@ -387,30 +473,31 @@ function PickedList({ builder }: Readonly<{ builder: ReportBuilder }>) {
 }
 
 function OutcomeMessage({ outcome, onReload }: Readonly<{ outcome: CreateOutcome; onReload: () => void }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   if (outcome.kind === "saved") {
     // <output> has the status role built in (Sonar S6819), so no role attribute is needed.
-    return <output className="block text-sm text-green-800">Laporan tersimpan. Membuka laporan…</output>;
+    return <output className="block text-sm text-green-800">{copy.saved}</output>;
   }
   const box = "space-y-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800";
   switch (outcome.kind) {
     case "no_shared_cases":
       return (
         <div role="alert" className={box}>
-          Sesi yang dipilih tidak punya kasus uji yang sama, jadi tidak ada yang bisa dibandingkan. Laporan tidak
-          disimpan. Pilih sesi lain.
+          {copy.noShared}
         </div>
       );
     case "not_comparable": {
       const lines = [
-        ...outcome.selectionErrors.map(reasonText),
+        ...outcome.selectionErrors.map((code) => reasonText(code, locale)),
         ...outcome.rejections.map((r) => r.message),
         ...(Object.keys(outcome.ineligible).length > 0
-          ? ["Sebagian sesi belum memenuhi syarat. Alasannya ada di daftar Sesi terpilih."]
+          ? [copy.someIneligible]
           : []),
       ];
       return (
         <div role="alert" className={box}>
-          <p className="font-semibold">Laporan belum bisa dibuat.</p>
+          <p className="font-semibold">{copy.notComparable}</p>
           <ul className="list-disc pl-5">
             {lines.map((line) => (
               <li key={line}>{line}</li>
@@ -422,41 +509,40 @@ function OutcomeMessage({ outcome, onReload }: Readonly<{ outcome: CreateOutcome
     case "sessions_missing":
       return (
         <div role="alert" className={box}>
-          <p>
-            Sebagian sesi sudah tidak tersedia (dihapus atau diarsipkan setelah daftar dimuat). Lepas sesi yang
-            ditandai, lalu muat ulang daftar.
-          </p>
+          <p>{copy.missing}</p>
           <button type="button" className="font-semibold underline" onClick={onReload}>
-            Muat ulang daftar
+            {copy.reload}
           </button>
         </div>
       );
     case "forbidden":
       return (
         <div role="alert" className={box}>
-          {FORBIDDEN_TEXT[outcome.code]}
+          {forbiddenText(outcome.code, locale)}
         </div>
       );
     case "invalid":
       return (
         <div role="alert" className={box}>
-          {outcome.message ?? "Isian belum lengkap. Periksa judul dan sesi yang dipilih."}
+          {outcome.message ?? copy.invalid}
         </div>
       );
     case "failed":
       return (
         <div role="alert" className={box}>
-          {outcome.message ?? FAILED}
+          {outcome.message ?? copy.failed}
         </div>
       );
   }
 }
 
 function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const [titleTouched, setTitleTouched] = useState(false);
-  const titleText =
+  const titleMessage =
     builder.titleProblem === "TITLE_TOO_LONG" || (builder.titleProblem !== null && titleTouched)
-      ? TITLE_TEXT[builder.titleProblem]
+      ? titleText(builder.titleProblem, locale)
       : null;
 
   return (
@@ -469,7 +555,7 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
     >
       <div className={CARD}>
         <label className="block space-y-1">
-          <span className={LEGEND}>Judul laporan</span>
+          <span className={LEGEND}>{copy.titleLabel}</span>
           <input
             type="text"
             className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
@@ -478,14 +564,14 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
             onBlur={() => setTitleTouched(true)}
           />
         </label>
-        {titleText && <p className="text-sm text-red-700">{titleText}</p>}
+        {titleMessage && <p className="text-sm text-red-700">{titleMessage}</p>}
       </div>
 
       <div className={CARD}>
         <RadioGroup
-          legend="Jenis pengukuran"
+          legend={copy.measurementLegend}
           name="measurement-filter"
-          options={plain(FILTER_OPTIONS)}
+          options={plain(filterOptions(locale))}
           value={builder.filter}
           onChange={builder.setFilter}
         />
@@ -493,7 +579,7 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
         <PickedList builder={builder} />
         {builder.dropped.length > 0 && (
           <p className={NOTE}>
-            {`${builder.dropped.length} sesi terpilih tidak ikut karena filter: ${builder.dropped.map(sessionName).join(", ")}.`}
+            {fill(copy.dropped, { n: builder.dropped.length, names: builder.dropped.map(sessionName).join(", ") })}
           </p>
         )}
         <ValidationPanel builder={builder} />
@@ -501,17 +587,17 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
 
       <div className={CARD}>
         <RadioGroup
-          legend="Jenis nilai"
+          legend={copy.scopeLegend}
           name="score-scope"
-          options={builder.scopeOptions.map(scopeRadio)}
+          options={builder.scopeOptions.map((option) => scopeRadio(option, locale))}
           value={builder.scoreScope}
           onChange={builder.setScoreScope}
         />
         {builder.canChooseLabel && (
           <RadioGroup
-            legend="Label produk"
+            legend={copy.labelLegend}
             name="product-label"
-            options={LABEL_OPTIONS}
+            options={labelOptions(locale)}
             value={builder.productLabelMode}
             onChange={builder.setProductLabelMode}
           />
@@ -534,10 +620,10 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
           disabled={!builder.canSubmit}
           className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {builder.submitting ? "Membuat laporan…" : "Buat laporan"}
+          {builder.submitting ? copy.creating : copy.create}
         </button>
         {!builder.canSubmit && !builder.submitting && (
-          <p className="text-sm text-slate-600">Lengkapi pilihan di atas untuk membuat laporan.</p>
+          <p className="text-sm text-slate-600">{copy.complete}</p>
         )}
       </div>
     </form>
@@ -550,7 +636,9 @@ function BuilderForm({ builder }: Readonly<{ builder: ReportBuilder }>) {
  * tapi server tetap penjaganya (403 tetap ditampilkan dengan kalimat biasa).
  */
 export function ReportBuilderForm({ gateway = httpReportsGateway }: Readonly<{ gateway?: ReportsGateway }>) {
-  useLanguage();
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const words = text(REPORTS_COPY, locale);
   const auth = useAuth();
   const role = auth.status === "authenticated" ? auth.user.role : null;
   const builder = useReportBuilder(role, gateway);
@@ -566,27 +654,25 @@ export function ReportBuilderForm({ gateway = httpReportsGateway }: Readonly<{ g
     <div className="space-y-6">
       <Breadcrumb
         items={[
-          { label: "Laporan", href: "/reports" },
-          { label: "Laporan perbandingan", href: "/reports/comparisons" },
-          { label: "Buat laporan" },
+          { label: words.reports, href: "/reports" },
+          { label: words.comparisonReports, href: "/reports/comparisons" },
+          { label: copy.create },
         ]}
       />
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Buat laporan perbandingan</h1>
-        <p className="text-sm text-slate-600">
-          Pilih satu sesi untuk setiap produk yang ingin dibandingkan. Laporan langsung tersimpan saat dibuat.
-        </p>
+        <h1 className="text-xl font-semibold text-slate-900">{copy.pageTitle}</h1>
+        <p className="text-sm text-slate-600">{copy.pageIntro}</p>
       </div>
       {/* Peran belum diketahui berarti belum ada jenis nilai yang boleh ditawarkan (allowedScoreScopes). */}
-      {role === null && <LoadingState label="Memuat akun Anda…" />}
-      {role !== null && sessions.status === "loading" && <LoadingState label="Memuat daftar sesi…" />}
+      {role === null && <LoadingState label={copy.loadingAccount} />}
+      {role !== null && sessions.status === "loading" && <LoadingState label={copy.loadingSessions} />}
       {sessions.status === "error" && <ErrorState variant="card" message={sessions.message} onRetry={sessions.reload} />}
       {role !== null &&
         sessions.status === "ready" &&
         (sessions.data.length === 0 ? (
           <EmptyState
-            title="Belum ada sesi yang bisa dipilih"
-            description="Laporan dibuat dari sesi pengukuran. Sesi akan muncul di sini setelah ada yang dijalankan."
+            title={copy.noSessionsTitle}
+            description={copy.noSessionsBody}
           />
         ) : (
           <BuilderForm builder={builder} />

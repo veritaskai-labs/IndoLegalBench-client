@@ -1,8 +1,19 @@
 import { formatScore } from "@/lib/grading/scoreFormat";
+import { both, messages, text } from "@/lib/i18n/locale";
 import { REPORT_LABELS } from "@/lib/reports/reportLabels";
 import type { ReportRow } from "@/lib/reports/reportSections";
 import { scoreBars, type ScoreMetric } from "@/lib/reports/scoreBars";
 import type { ReportLanguage } from "@/types/reports";
+
+const COPY = messages(
+  both({
+    scale: ["0–1, urut dari tertinggi", "0–1, highest first"],
+    legend: [
+      "Biru tua menandai skor tertinggi; produk yang seri berwarna sama.",
+      "Dark blue marks the highest score; tied products share the same color.",
+    ],
+  }),
+);
 
 const METRICS: readonly ScoreMetric[] = ["deterministic", "llm"];
 
@@ -14,6 +25,7 @@ const METRICS: readonly ScoreMetric[] = ["deterministic", "llm"];
  */
 export function ReportScoreCharts({ rows, language }: Readonly<{ rows: readonly ReportRow[]; language: ReportLanguage }>) {
   const labels = REPORT_LABELS[language];
+  const copy = text(COPY, language);
   const charts = METRICS.map((metric) => ({ metric, bars: scoreBars(rows, metric) })).filter(
     (chart) => chart.bars.length > 0,
   );
@@ -27,7 +39,7 @@ export function ReportScoreCharts({ rows, language }: Readonly<{ rows: readonly 
             <h3 className="font-serif text-base font-semibold text-ink">
               {metric === "deterministic" ? labels.deterministic : labels.llm}
             </h3>
-            <span className="text-xs text-muted">0–1, urut dari tertinggi</span>
+            <span className="text-xs text-muted">{copy.scale}</span>
           </div>
           <div className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_3rem] items-center gap-x-3 gap-y-2">
             {bars.map((bar) => (
@@ -46,7 +58,7 @@ export function ReportScoreCharts({ rows, language }: Readonly<{ rows: readonly 
               </div>
             ))}
           </div>
-          <p className="text-xs text-muted">Biru tua menandai skor tertinggi; produk yang seri berwarna sama.</p>
+          <p className="text-xs text-muted">{copy.legend}</p>
         </div>
       ))}
     </div>

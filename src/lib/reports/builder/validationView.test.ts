@@ -4,8 +4,8 @@ import { reportValidation } from "@/test/reportFixtures";
 import type { ReportViolation, ReportWarning } from "@/types/reports";
 
 import {
-  SCOPE_UNAVAILABLE,
-  SCOPE_WAITING,
+  scopeUnavailableText,
+  scopeWaitingText,
   chooseScope,
   scopeOptions,
   validationView,
@@ -134,11 +134,11 @@ describe("scopeOptions (SCRUM-366, AC14)", () => {
     const options = scopeOptions(ALL, reportValidation({ available_scopes: ["dev"] }));
 
     expect(options).toEqual([
-      { scope: "test", disabled: true, reason: SCOPE_UNAVAILABLE.test },
+      { scope: "test", disabled: true, reason: scopeUnavailableText("test") },
       { scope: "dev", disabled: false, reason: null },
-      { scope: "dev_test", disabled: true, reason: SCOPE_UNAVAILABLE.dev_test },
+      { scope: "dev_test", disabled: true, reason: scopeUnavailableText("dev_test") },
     ]);
-    expect(SCOPE_UNAVAILABLE.test).toMatch(/test/);
+    expect(scopeUnavailableText("test")).toMatch(/test/);
   });
 
   // Role limit: a viewer is only offered Test, so Dev never shows up even though the server answers.
@@ -155,7 +155,7 @@ describe("scopeOptions (SCRUM-366, AC14)", () => {
     );
 
     expect(options.every((o) => o.disabled)).toBe(true);
-    expect(options.map((o) => o.reason)).toEqual(ALL.map((scope) => SCOPE_UNAVAILABLE[scope]));
+    expect(options.map((o) => o.reason)).toEqual(ALL.map((scope) => scopeUnavailableText(scope)));
   });
 
   // Edge: nothing offered because too few sessions are picked yet, which is not an empty slice.
@@ -165,8 +165,8 @@ describe("scopeOptions (SCRUM-366, AC14)", () => {
       reportValidation({ valid: false, violations: [selectionViolation], available_scopes: [] }),
     );
 
-    expect(options.every((o) => o.disabled && o.reason === SCOPE_WAITING)).toBe(true);
-    expect(SCOPE_WAITING).not.toBe("");
+    expect(options.every((o) => o.disabled && o.reason === scopeWaitingText())).toBe(true);
+    expect(scopeWaitingText()).not.toBe("");
   });
 });
 

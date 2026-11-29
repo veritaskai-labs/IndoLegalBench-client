@@ -4,13 +4,31 @@ import { useId } from "react";
 
 import { Button } from "@/components/ui";
 import type { DraftAspect, DraftLevel } from "@/lib/rubrics/rubricDraft";
-import { aspectSectionId, GRADER_PATH_LABEL } from "@/lib/rubrics/rubricFormCheck";
-import { RUBRIC_HELP, RUBRIC_PLACEHOLDER } from "@/lib/rubrics/rubricHelpText";
+import { aspectSectionId, graderPathLabel } from "@/lib/rubrics/rubricFormCheck";
+import { rubricHelp, rubricPlaceholder } from "@/lib/rubrics/rubricHelpText";
 import type { GraderPath } from "@/types/rubric";
 import { FormCard } from "./FormCard";
 import { describedBy, FIELD_CLASS, FieldHint, FieldLabel, RubricField } from "./RubricField";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 
 /** Satu baris deskripsi (B3): skor dan namanya dari Skala nilai di kiri, isian di kanan. */
+const COPY = messages(
+  both({
+    score: ["Skor {score}", "Score {score}"],
+    descriptor: ["Deskripsi aspek {n} skor {score}", "Description of aspect {n} for score {score}"],
+    aspect: ["Aspek {n}", "Aspect {n}"],
+    remove: ["Hapus aspek {n}", "Delete aspect {n}"],
+    name: ["Nama aspek {n}", "Aspect {n} name"],
+    path: ["Jalur aspek {n}", "Aspect {n} path"],
+    weight: ["Bobot aspek {n}", "Aspect {n} weight"],
+    definition: ["Definisi aspek {n}", "Aspect {n} definition"],
+    perScore: ["Deskripsi per skor", "Description per score"],
+  }),
+);
+
+const GRADER_PATHS = ["deterministic", "llm"] as const;
+
 function DescriptorRow({
   aspectNumber,
   level,
@@ -18,13 +36,14 @@ function DescriptorRow({
   placeholder,
   onChange,
 }: Readonly<{ aspectNumber: number; level: DraftLevel; value: string; placeholder?: string; onChange: (text: string) => void }>) {
+  const copy = useText(COPY);
   const id = useId();
   const nameId = `${id}-nama`;
   const hasName = level.label.trim() !== "";
   return (
     <div className="grid gap-2 sm:grid-cols-[140px_1fr] sm:gap-4">
       <div aria-hidden="true">
-        <p className="text-sm font-medium text-ink">{`Skor ${level.score}`}</p>
+        <p className="text-sm font-medium text-ink">{fill(copy.score, { score: level.score })}</p>
         {hasName && <p className="text-xs leading-4 text-muted">{level.label}</p>}
       </div>
       {/* Nama skor dibaca sebagai deskripsi isian lewat elemen sr-only, karena kolom kiri aria-hidden. */}
@@ -34,7 +53,7 @@ function DescriptorRow({
         </span>
       )}
       <div>
-        <label htmlFor={id} className="sr-only">{`Deskripsi aspek ${aspectNumber} skor ${level.score}`}</label>
+        <label htmlFor={id} className="sr-only">{fill(copy.descriptor, { n: aspectNumber, score: level.score })}</label>
         <textarea
           id={id}
           rows={2}
@@ -73,6 +92,10 @@ export function AspectEditor({
   onDescriptor: (score: number, text: string) => void;
   onRemove: () => void;
 }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const help = rubricHelp(locale);
+  const hints = rubricPlaceholder(locale);
   const number = index + 1;
   const path = `aspects[${index}]`;
   const selectId = useId();
@@ -81,29 +104,29 @@ export function AspectEditor({
   return (
     <FormCard
       id={aspectSectionId(index)}
-      title={`Aspek ${number}`}
+      title={fill(copy.aspect, { n: number })}
       action={
         <Button variant="ghost" size="sm" onClick={onRemove} disabled={!canRemove}>
-          {`Hapus aspek ${number}`}
+          {fill(copy.remove, { n: number })}
         </Button>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <RubricField
-          label={`Nama aspek ${number}`}
+          label={fill(copy.name, { n: number })}
           required
           path={`${path}.name`}
-          hint={RUBRIC_HELP.aspectName}
-          placeholder={RUBRIC_PLACEHOLDER.aspectName}
+          hint={help.aspectName}
+          placeholder={hints.aspectName}
           value={aspect.name}
           onChange={(name) => onChange({ name })}
           error={errorFor(`${path}.name`)}
         />
         <div>
           <FieldLabel htmlFor={selectId} required>
-            {`Jalur aspek ${number}`}
+            {fill(copy.path, { n: number })}
           </FieldLabel>
-          <FieldHint id={`${selectId}-hint`}>{RUBRIC_HELP.aspectPath}</FieldHint>
+          <FieldHint id={`${selectId}-hint`}>{help.aspectPath}</FieldHint>
           <select
             id={selectId}
             value={aspect.graderPath}
@@ -114,9 +137,9 @@ export function AspectEditor({
             aria-describedby={describedBy(`${selectId}-hint`, pathError && `${selectId}-error`)}
             className={`${FIELD_CLASS} mt-1 h-11 sm:h-9`}
           >
-            {Object.entries(GRADER_PATH_LABEL).map(([value, label]) => (
+            {GRADER_PATHS.map((value) => (
               <option key={value} value={value}>
-                {label}
+                {graderPathLabel(value, locale)}
               </option>
             ))}
           </select>
@@ -127,31 +150,31 @@ export function AspectEditor({
           )}
         </div>
         <RubricField
-          label={`Bobot aspek ${number}`}
+          label={fill(copy.weight, { n: number })}
           type="number"
           path={`${path}.weight`}
-          hint={RUBRIC_HELP.aspectWeight}
-          placeholder={RUBRIC_PLACEHOLDER.aspectWeight}
+          hint={help.aspectWeight}
+          placeholder={hints.aspectWeight}
           value={aspect.weight}
           onChange={(weight) => onChange({ weight })}
           error={errorFor(`${path}.weight`)}
         />
       </div>
       <RubricField
-        label={`Definisi aspek ${number}`}
+        label={fill(copy.definition, { n: number })}
         multiline
         required
         path={`${path}.definition`}
-        hint={RUBRIC_HELP.aspectDefinition}
-        placeholder={RUBRIC_PLACEHOLDER.aspectDefinition}
+        hint={help.aspectDefinition}
+        placeholder={hints.aspectDefinition}
         value={aspect.definition}
         onChange={(definition) => onChange({ definition })}
         error={errorFor(`${path}.definition`)}
       />
       <div className="space-y-3 pt-2">
         <div>
-          <h3 className="text-sm font-semibold text-ink">Deskripsi per skor</h3>
-          <p className="text-xs leading-4 text-muted">{RUBRIC_HELP.descriptors}</p>
+          <h3 className="text-sm font-semibold text-ink">{copy.perScore}</h3>
+          <p className="text-xs leading-4 text-muted">{help.descriptors}</p>
         </div>
         {levels.map((level, levelIndex) => (
           <DescriptorRow
@@ -159,7 +182,7 @@ export function AspectEditor({
             aspectNumber={number}
             level={level}
             value={aspect.descriptors[level.score] ?? ""}
-            placeholder={levelIndex === 0 ? RUBRIC_PLACEHOLDER.descriptor : undefined}
+            placeholder={levelIndex === 0 ? hints.descriptor : undefined}
             onChange={(text) => onDescriptor(level.score, text)}
           />
         ))}

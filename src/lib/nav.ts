@@ -61,13 +61,27 @@ const MENU_LABEL = messages(both({
   "/admin/providers": ["Produk AI", "AI products"],
   "/runs": ["Pengukuran otomatis", "Automatic measurement"],
   "/manual-runs": ["Pengukuran manual", "Manual measurement"],
+  "/dashboard": ["Beranda", "Home"],
+  "/admin/rubrics": ["Rubrik penilaian", "Grading rubric"],
+  "/reports": ["Laporan", "Reports"],
+  "/admin/members": ["Pengguna", "Users"],
+  "/admin/audit": ["Riwayat aktivitas", "Activity history"],
+  preparation: ["Persiapan", "Preparation"],
   measurement: ["Pengukuran", "Measurement"],
+  settings: ["Pengaturan", "Settings"],
 }));
+
+/** Judul kelompok menu (Indonesia) ke kuncinya di tabel di atas. */
+const HEADING_KEY: Readonly<Record<string, "preparation" | "measurement" | "settings">> = {
+  Persiapan: "preparation",
+  Pengukuran: "measurement",
+  Pengaturan: "settings",
+};
 
 function localize(groups: readonly NavGroup[], locale: Locale): NavGroup[] {
   const label = text(MENU_LABEL, locale);
   return groups.map((group) => ({
-    heading: group.heading === "Pengukuran" ? label.measurement : group.heading,
+    heading: HEADING_KEY[group.heading] === undefined ? group.heading : label[HEADING_KEY[group.heading]],
     items: group.items.map((item) => {
       const translated = label[item.href as keyof typeof label];
       return translated === undefined ? item : { ...item, label: translated };

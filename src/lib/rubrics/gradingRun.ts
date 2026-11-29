@@ -1,4 +1,6 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { formatWib } from "@/lib/datetime/formatWib";
+import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import { formatRupiah } from "@/lib/providers/format";
 import type { GradingJudge, SessionGradingResponse } from "@/types/grading";
 
@@ -29,27 +31,28 @@ export interface RunRow {
   isCompleted: boolean;
 }
 
-/** Record atas enum kontrak, bukan switch: jenis baru dari server membuat tsc gagal di sini. */
-const KIND_LABEL: Record<SessionGradingResponse["kind"], string> = {
-  initial: "Nilai pertama",
-  regrade: "Nilai ulang",
-};
+const COPY = messages(
+  both({
+    initial: ["Nilai pertama", "First grading"],
+    regrade: ["Nilai ulang", "Re-grade"],
+    completed: ["Selesai", "Completed"],
+    version: ["Versi {n}", "Version {n}"],
+    judgeNone: ["Penilai tidak tercatat", "Judge not recorded"],
+    judgeNoName: ["Penilai tanpa nama", "Unnamed judge"],
+    older: ["Menampilkan hasil penilaian {time}, bukan yang terbaru.", "Showing the grading of {time}, not the latest one."],
+  }),
+);
 
-/** status di kontrak berupa string bebas; hanya "completed" yang dikenal, sisanya tampil apa adanya. */
-const STATUS_LABEL: Record<string, string> = {
-  completed: "Selesai",
-};
-
-/** "v2" menjadi "Versi 2"; label yang bukan v<angka> tampil apa adanya. */
-export function versionText(label: string): string {
+export function versionText(label: string, locale: Locale = getLanguage()): string {
   const match = /^v(\d+)$/.exec(label);
-  return match === null ? label : `Versi ${match[1]}`;
+  return match === null ? label : fill(text(COPY, locale).version, { n: match[1] });
 }
 
 /** Run sebelum server#134 tidak membawa judge; nama bisa hilang bila produknya dihapus. */
-function judgeText(judge: GradingJudge | null | undefined): string {
-  if (judge === null || judge === undefined) return "Penilai tidak tercatat";
-  const name = judge.name ?? "Penilai tanpa nama";
+function judgeText(judge: GradingJudge | null | undefined, locale: Locale): string {
+  const words = text(COPY, locale);
+  if (judge === null || judge === undefined) return words.judgeNone;
+  const name = judge.name ?? words.judgeNoName;
   return judge.model_version ? `${name} · ${judge.model_version}` : name;
 }
 
@@ -63,15 +66,16 @@ function costText(judge: GradingJudge | null | undefined): string | null {
 }
 
 /** number hanya diketahui dari seluruh riwayat; satu run tanpa riwayat dianggap yang pertama. */
-export function toRunRow(run: RunSource, number = 1): RunRow {
+export function toRunRow(run: RunSource, number = 1, locale: Locale = getLanguage()): RunRow {
+  const words = text(COPY, locale);
   return {
     id: run.grading_run_id,
-    kindLabel: KIND_LABEL[run.kind],
-    statusLabel: STATUS_LABEL[run.status] ?? run.status,
-    versionLabel: versionText(run.rubric_version),
+    kindLabel: words[run.kind],
+    statusLabel: run.status === "completed" ? words.completed : run.status,
+    versionLabel: versionText(run.rubric_version, locale),
     triggeredAt: formatWib(run.triggered_at),
     isLatest: run.is_latest ?? true,
-    judgeLabel: judgeText(run.judge),
+    judgeLabel: judgeText(run.judge, locale),
     cost: costText(run.judge),
     number,
     isCompleted: run.status === "completed",
@@ -92,11 +96,11 @@ function newestFirst(a: RunSource, b: RunSource): number {
 }
 
 /** Terbaru di atas, bernomor menurut umur (yang terlama 1). Salinan dan sort yang stabil. */
-export function toRunRows(runs: RunSource[]): RunRow[] {
-  return [...runs].sort(newestFirst).map((run, index) => toRunRow(run, runs.length - index));
+export function toRunRows(runs: RunSource[], locale: Locale = getLanguage()): RunRow[] {
+  return [...runs].sort(newestFirst).map((run, index) => toRunRow(run, runs.length - index, locale));
 }
 
 /** Keterangan di atas skor saat yang tampil adalah run lama, supaya tidak dikira hasil terbaru. */
-export function olderRunNote(triggeredAt: string): string {
-  return `Menampilkan hasil penilaian ${formatWib(triggeredAt)}, bukan yang terbaru.`;
+export function olderRunNote(triggeredAt: string, locale: Locale = getLanguage()): string {
+  return fill(text(COPY, locale).older, { time: formatWib(triggeredAt) });
 }

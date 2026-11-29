@@ -5,10 +5,24 @@ import { Button } from "@/components/ui";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import type { ImportGateway } from "@/lib/cases/importApi";
 import { importErrorMessage, isFileRejected } from "@/lib/cases/importErrors";
-import { NO_FILE_MESSAGE, precheckFile } from "@/lib/cases/importRules";
+import { noFileMessage, precheckFile } from "@/lib/cases/importRules";
 import type { ImportSummary } from "@/types/caseImport";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 
-const REJECTED_TITLE = "Berkas ditolak, tidak ada kasus yang disimpan.";
+const COPY = messages(
+  both({
+    rejected: ["Berkas ditolak, tidak ada kasus yang disimpan.", "The file was rejected, no case was saved."],
+    file: ["Berkas CSV", "CSV file"],
+    choose: ["Pilih berkas", "Choose a file"],
+    none: ["Belum ada berkas yang terpilih", "No file chosen yet"],
+    chosen: ["Dipilih:", "Chosen:"],
+    importing: ["Mengimpor…", "Importing…"],
+    import: ["Impor", "Import"],
+    wait: ["Mengimpor berkas. Ini bisa sampai 30 detik, jangan tutup halaman.", "Importing the file. This can take up to 30 seconds, do not close the page."],
+  }),
+);
 
 /** Cek awal yang gagal di browser; pesannya langsung untuk pengguna. */
 class PrecheckError extends Error {}
@@ -16,7 +30,7 @@ class PrecheckError extends Error {}
 function uploadErrorMessage(error: unknown): string {
   if (error instanceof PrecheckError) return error.message;
   const message = importErrorMessage(error);
-  return isFileRejected(error) ? `${REJECTED_TITLE} ${message}` : message;
+  return isFileRejected(error) ? `${COPY[getLanguage()].rejected} ${message}` : message;
 }
 
 /**
@@ -28,11 +42,12 @@ export function ImportUploadForm({
   gateway,
   onImported,
 }: Readonly<{ gateway: Pick<ImportGateway, "uploadCsv">; onImported: (summary: ImportSummary) => void }>) {
+  const copy = useText(COPY);
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const upload = useCallback(async () => {
-    if (file === null) throw new PrecheckError(NO_FILE_MESSAGE);
+    if (file === null) throw new PrecheckError(noFileMessage());
     const problem = precheckFile(file);
     if (problem !== null) throw new PrecheckError(problem);
     return gateway.uploadCsv(file);
@@ -58,7 +73,7 @@ export function ImportUploadForm({
     <form onSubmit={submit} className="space-y-3" noValidate>
       <div className="space-y-1.5">
         <label htmlFor="berkas-csv" className="block text-sm font-medium text-ink">
-          Berkas CSV
+          {copy.file}
         </label>
         <input
           ref={fileInputRef}
@@ -76,20 +91,20 @@ export function ImportUploadForm({
             onClick={() => fileInputRef.current?.click()}
             disabled={pending}
           >
-            Pilih berkas
+            {copy.choose}
           </Button>
           <span className="break-all text-sm text-muted">
-            {file ? file.name : "Belum ada berkas yang terpilih"}
+            {file ? file.name : copy.none}
           </span>
         </div>
-        {file && <p className="break-all text-xs text-muted">Dipilih: {file.name}</p>}
+        {file && <p className="break-all text-xs text-muted">{copy.chosen} {file.name}</p>}
       </div>
       <Button type="submit" variant="primary" disabled={pending} className="w-full sm:w-auto">
-        {pending ? "Mengimpor…" : "Impor"}
+        {pending ? copy.importing : copy.import}
       </Button>
       {pending && (
         <output className="block text-sm text-ink-soft">
-          Mengimpor berkas. Ini bisa sampai 30 detik, jangan tutup halaman.
+          {copy.wait}
         </output>
       )}
       {shownError && (

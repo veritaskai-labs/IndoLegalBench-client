@@ -1,22 +1,60 @@
+import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { productLabelsText } from "@/lib/reports/publicationRules";
 import type { ReportStatus, ScoreScope } from "@/types/reports";
 
-/** Label status di bagian aplikasi (Bahasa Indonesia sampai PBI-26, Fase 0 K3). */
-export const REPORT_STATUS_LABEL: Readonly<Record<ReportStatus, string>> = {
-  saved: "Tersimpan",
-  published: "Terbit",
-  superseded: "Digantikan",
-};
+const COPY = messages(
+  both({
+    saved: ["Tersimpan", "Saved"],
+    published: ["Terbit", "Published"],
+    superseded: ["Digantikan", "Superseded"],
+    test: ["Test", "Test"],
+    dev: ["Dev", "Dev"],
+    devTest: ["Dev + Test", "Dev + Test"],
+    hidden: [
+      "Laporan tidak ditemukan atau Anda tidak punya akses untuk membukanya.",
+      "The report was not found, or you do not have access to open it.",
+    ],
+    loadFailed: ["Gagal memuat laporan. Coba lagi.", "Could not load the report. Try again."],
+    listFailed: ["Gagal memuat daftar laporan. Coba lagi.", "Could not load the report list. Try again."],
+    pdfFailed: ["PDF gagal dimuat. Coba lagi.", "The PDF could not be loaded. Try again."],
+    otherProducts: ["+{n} produk lain", "+{n} more products"],
+  }),
+);
+
+/** Label status di bagian aplikasi, dalam bahasa akun. */
+export function reportStatusLabel(status: ReportStatus, locale: Locale = getLanguage()): string {
+  return text(COPY, locale)[status];
+}
 
 /** Jenis nilai laporan untuk daftar laporan tersimpan (PBI-15 AC14). */
-export const SCORE_SCOPE_LABEL: Readonly<Record<ScoreScope, string>> = {
-  test: "Test",
-  dev: "Dev",
-  dev_test: "Dev + Test",
-};
+export function scoreScopeLabel(scope: ScoreScope, locale: Locale = getLanguage()): string {
+  const words = text(COPY, locale);
+  return scope === "dev_test" ? words.devTest : words[scope];
+}
 
-export const HIDDEN_REPORT = "Laporan tidak ditemukan atau Anda tidak punya akses untuk membukanya.";
+export function hiddenReportText(locale: Locale = getLanguage()): string {
+  return text(COPY, locale).hidden;
+}
+
+/** Label tombol "+N produk lain" di kolom Produk. */
+export function otherProductsLabel(count: number, locale: Locale = getLanguage()): string {
+  return text(COPY, locale).otherProducts.replace("{n}", String(count));
+}
+
+/** Still Indonesian aliases until the report builder form reads the functions above (next commit). */
+export const REPORT_STATUS_LABEL: Readonly<Record<ReportStatus, string>> = {
+  saved: COPY.id.saved,
+  published: COPY.id.published,
+  superseded: COPY.id.superseded,
+};
+export const SCORE_SCOPE_LABEL: Readonly<Record<ScoreScope, string>> = {
+  test: COPY.id.test,
+  dev: COPY.id.dev,
+  dev_test: COPY.id.devTest,
+};
+export const HIDDEN_REPORT = COPY.id.hidden;
 
 /** Satu pesan untuk semua status ini supaya halaman tidak membocorkan laporan milik orang lain (D9); 422 = id salah ketik. */
 const HIDDEN_STATUSES = new Set([403, 404, 422]);
@@ -25,17 +63,17 @@ function isHiddenReport(error: unknown): boolean {
   return error instanceof ApiError && HIDDEN_STATUSES.has(error.status);
 }
 
-export function reportErrorMessage(error: unknown): string {
-  return isHiddenReport(error) ? HIDDEN_REPORT : "Gagal memuat laporan. Coba lagi.";
+export function reportErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
+  return isHiddenReport(error) ? hiddenReportText(locale) : text(COPY, locale).loadFailed;
 }
 
 /** Semua peran boleh membaca daftarnya (D9), jadi gagal di sini selalu layak dicoba lagi. */
-export function reportListErrorMessage(): string {
-  return "Gagal memuat daftar laporan. Coba lagi.";
+export function reportListErrorMessage(locale: Locale = getLanguage()): string {
+  return text(COPY, locale).listFailed;
 }
 
-export function pdfErrorMessage(error: unknown): string {
-  return isHiddenReport(error) ? HIDDEN_REPORT : "PDF gagal dimuat. Coba lagi.";
+export function pdfErrorMessage(error: unknown, locale: Locale = getLanguage()): string {
+  return isHiddenReport(error) ? hiddenReportText(locale) : text(COPY, locale).pdfFailed;
 }
 
 /**
@@ -65,8 +103,8 @@ export type ProductColumn = { shown: string; hiddenCount: number; full: string }
  * dan daftar lengkapnya untuk tooltip. Label sudah dibekukan server (nama asli atau kode), jadi urutan dan
  * namanya tidak diubah di layar.
  */
-export function productColumn(labels: readonly string[]): ProductColumn {
-  const full = productLabelsText(labels);
+export function productColumn(labels: readonly string[], locale: Locale = getLanguage()): ProductColumn {
+  const full = productLabelsText(labels, locale);
   if (labels.length <= PRODUCTS_IN_FULL) return { shown: full, hiddenCount: 0, full };
   return {
     shown: labels.slice(0, PRODUCTS_WHEN_CUT).join(", "),

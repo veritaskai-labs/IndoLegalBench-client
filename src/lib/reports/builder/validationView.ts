@@ -1,3 +1,5 @@
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ReportValidation, ReportViolation, ReportWarning, ScoreScope } from "@/types/reports";
 
 /**
@@ -5,14 +7,33 @@ import type { ReportValidation, ReportViolation, ReportWarning, ScoreScope } fro
  * (PBI-15 AC14). Ditulis sebagai tabel supaya jenis nilai baru cukup satu baris, bukan cabang `if` baru.
  * Server hanya mengirim jenis nilai yang tersedia, bukan alasannya, jadi kalimatnya ada di sini.
  */
-export const SCOPE_UNAVAILABLE: Readonly<Record<ScoreScope, string>> = {
-  test: "Tidak tersedia: sesi terpilih tidak punya kasus test yang sama.",
-  dev: "Tidak tersedia: sesi terpilih tidak punya kasus dev yang sama.",
-  dev_test: "Tidak tersedia: Dev + Test butuh kasus dev dan test sekaligus pada kasus yang sama.",
-};
+const COPY = messages(
+  both({
+    test: [
+      "Tidak tersedia: sesi terpilih tidak punya kasus test yang sama.",
+      "Not available: the chosen sessions share no test cases.",
+    ],
+    dev: [
+      "Tidak tersedia: sesi terpilih tidak punya kasus dev yang sama.",
+      "Not available: the chosen sessions share no dev cases.",
+    ],
+    devTest: [
+      "Tidak tersedia: Dev + Test butuh kasus dev dan test sekaligus pada kasus yang sama.",
+      "Not available: Dev + Test needs dev and test cases at the same time on the same cases.",
+    ],
+    waiting: ["Pilih sesi dulu, lalu pilihan ini diperiksa.", "Choose sessions first, then this choice is checked."],
+  }),
+);
+
+export function scopeUnavailableText(scope: ScoreScope, locale: Locale = getLanguage()): string {
+  const words = text(COPY, locale);
+  return scope === "dev_test" ? words.devTest : words[scope];
+}
 
 /** Alasan bila belum ada yang ditawarkan karena sesinya belum cukup, bukan karena irisan kasusnya kosong. */
-export const SCOPE_WAITING = "Pilih sesi dulu, lalu pilihan ini diperiksa.";
+export function scopeWaitingText(locale: Locale = getLanguage()): string {
+  return text(COPY, locale).waiting;
+}
 
 /** Jawaban validate yang sudah dipilah untuk tampilan: pelanggaran dan peringatan, umum atau per sesi. */
 export interface ValidationView {
@@ -79,13 +100,17 @@ export function validationView(validation: ReportValidation | null): ValidationV
  * Bila server tidak menawarkan apa pun, alasannya tergantung penyebabnya: irisan kasus kosong
  * (ada pelanggaran case_slice) atau sesi belum cukup dipilih.
  */
-export function scopeOptions(allowed: readonly ScoreScope[], validation: ReportValidation | null): ScopeOption[] {
+export function scopeOptions(
+  allowed: readonly ScoreScope[],
+  validation: ReportValidation | null,
+  locale: Locale = getLanguage(),
+): ScopeOption[] {
   if (validation === null) return allowed.map((scope) => ({ scope, disabled: false, reason: null }));
   const offered = new Set<ScoreScope>(validation.available_scopes);
   const sliceIsEmpty = validation.violations.some((violation) => violation.kind === "case_slice");
   return allowed.map((scope) => {
     if (offered.has(scope)) return { scope, disabled: false, reason: null };
-    const reason = offered.size === 0 && !sliceIsEmpty ? SCOPE_WAITING : SCOPE_UNAVAILABLE[scope];
+    const reason = offered.size === 0 && !sliceIsEmpty ? scopeWaitingText(locale) : scopeUnavailableText(scope, locale);
     return { scope, disabled: true, reason };
   });
 }

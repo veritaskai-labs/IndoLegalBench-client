@@ -1,3 +1,5 @@
+import { getLanguage } from "@/i18n/languageStore";
+import type { Locale } from "@/lib/i18n/locale";
 import { axisTicks, toNumber } from "@/lib/reports/reportChart";
 import type { TrendPointRead } from "@/types/reports";
 
@@ -81,9 +83,12 @@ export function buildPlot(points: readonly TrendPointRead[], size: PlotSize): Tr
   return { points: plotted, segments, yTicks, scale };
 }
 
-const MONTH_FORMAT = new Intl.DateTimeFormat("id-ID", { month: "short", year: "numeric", timeZone: "UTC" });
+const MONTH_FORMAT: Readonly<Record<Locale, Intl.DateTimeFormat>> = {
+  id: new Intl.DateTimeFormat("id-ID", { month: "short", year: "numeric", timeZone: "UTC" }),
+  en: new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }),
+};
 
 /** "2026-09-01" menjadi "Sep 2026". UTC, supaya zona waktu peramban tidak menggeser bulannya. */
-export function monthLabel(month: string): string {
-  return MONTH_FORMAT.format(new Date(`${month}T00:00:00Z`));
+export function monthLabel(month: string, locale: Locale = getLanguage()): string {
+  return MONTH_FORMAT[locale].format(new Date(`${month}T00:00:00Z`));
 }

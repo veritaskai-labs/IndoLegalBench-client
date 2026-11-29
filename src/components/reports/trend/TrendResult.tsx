@@ -10,7 +10,9 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import type { AsyncResource } from "@/hooks/useAsyncResource";
 import type { TrendGateway, TrendQuery } from "@/lib/reports/trend/trendApi";
-import { TREND_METRIC_LABEL } from "@/lib/reports/trend/trendLabels";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { trendMetricLabel } from "@/lib/reports/trend/trendLabels";
 import { hasDrawablePoint, hasSinglePoint, trendWarnings } from "@/lib/reports/trend/trendRules";
 import type { TrendRead } from "@/types/reports";
 
@@ -19,6 +21,22 @@ import type { TrendRead } from "@/types/reports";
  * Garis hanya digambar bila ada titik yang punya skor; tanpa itu hanya peringatan dan tabelnya yang tampil
  * (PBI-17 AC11). Judul tabel mengikuti pilihan metrik di layar, bukan isi balasan.
  */
+const COPY = messages(
+  both({
+    loading: ["Memuat tren…", "Loading the trend…"],
+    emptyTitle: ["Belum ada tren", "No trend yet"],
+    emptyBody: [
+      "Produk ini belum punya sesi yang sudah selesai dan dinilai pada jenis kasus ini.",
+      "This product has no finished and graded session for this case type yet.",
+    ],
+    caption: ["{metric} {product} per bulan", "{metric} {product} per month"],
+    single: [
+      "Tren butuh data minimal dua bulan. Data {months} sudah tampil di tabel di bawah.",
+      "A trend needs data from at least two months. The data of {months} is already in the table below.",
+    ],
+  }),
+);
+
 export function TrendResult({
   trend,
   query,
@@ -28,25 +46,27 @@ export function TrendResult({
   query: TrendQuery;
   gateway: TrendGateway;
 }>) {
-  if (trend.status === "loading") return <LoadingState label="Memuat tren…" />;
+  const locale = useLocale();
+  const copy = COPY[locale];
+  if (trend.status === "loading") return <LoadingState label={copy.loading} />;
   if (trend.status === "error") return <ErrorState message={trend.message} onRetry={trend.reload} />;
 
   const { points, product_name: productName } = trend.data;
   if (points.length === 0) {
     return (
       <EmptyState
-        title="Belum ada tren"
-        description="Produk ini belum punya sesi yang sudah selesai dan dinilai pada jenis kasus ini."
+        title={copy.emptyTitle}
+        description={copy.emptyBody}
       />
     );
   }
 
   return (
     <div className="space-y-4">
-      <TrendNotices warnings={trendWarnings(trend.data)} />
+      <TrendNotices warnings={trendWarnings(trend.data, locale)} />
       {hasSinglePoint(points) && <SingleMonthNote points={points} />}
       {hasDrawablePoint(points) && <TrendChart points={points} metric={query.metric} />}
-      <TrendTable points={points} caption={`${TREND_METRIC_LABEL[query.metric]} ${productName} per bulan`} />
+      <TrendTable points={points} caption={fill(copy.caption, { metric: trendMetricLabel(query.metric, locale), product: productName })} />
       <TrendPdfButton query={query} gateway={gateway} />
     </div>
   );
@@ -57,10 +77,11 @@ export function TrendResult({
  * Dipanggil hanya bila hasSinglePoint benar, jadi bulan bernilai itu pasti ada.
  */
 function SingleMonthNote({ points }: Readonly<{ points: TrendRead["points"] }>) {
-  const scored = points.filter((point) => point.value !== null).map((point) => monthLabel(point.month));
+  const locale = useLocale();
+  const scored = points.filter((point) => point.value !== null).map((point) => monthLabel(point.month, locale));
   return (
     <p role="note" className="rounded-control bg-surface px-3 py-2 text-sm text-ink-soft">
-      Tren butuh data minimal dua bulan. Data {scored.join(", ")} sudah tampil di tabel di bawah.
+      {fill(COPY[locale].single, { months: scored.join(", ") })}
     </p>
   );
 }

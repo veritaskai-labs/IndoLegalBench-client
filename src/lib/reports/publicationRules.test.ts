@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/apiClient";
 import { firstReport, replaceCandidate } from "@/test/reportFixtures";
 
 import {
-  DEV_SCORES_MESSAGE,
+  devScoresMessage,
   canPublish,
   productLabelsText,
   publishErrorMessage,
@@ -47,13 +47,13 @@ describe("publishErrorMessage (server refusals in plain words)", () => {
   it("explains the dev score refusal clearly (AC12)", () => {
     const failure = new ApiError(409, "REPORT_HAS_DEV_SCORES");
 
-    expect(publishErrorMessage(failure)).toBe(DEV_SCORES_MESSAGE);
+    expect(publishErrorMessage(failure)).toBe(devScoresMessage());
     // Review #106: the server sentence wins when it is sent, so the two cannot drift apart.
     expect(publishErrorMessage(new ApiError(409, "REPORT_HAS_DEV_SCORES", "Kalimat dari server."))).toBe(
       "Kalimat dari server.",
     );
-    expect(DEV_SCORES_MESSAGE).toMatch(/skor dev/);
-    expect(DEV_SCORES_MESSAGE).toMatch(/Test/);
+    expect(devScoresMessage()).toMatch(/skor dev/);
+    expect(devScoresMessage()).toMatch(/Test/);
   });
 
   it("says the report or the chosen version changed meanwhile", () => {

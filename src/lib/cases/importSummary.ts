@@ -1,3 +1,5 @@
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import type { ImportRow, ImportRowStatus, ImportSummary } from "@/types/caseImport";
 
 /**
@@ -7,28 +9,44 @@ import type { ImportRow, ImportRowStatus, ImportSummary } from "@/types/caseImpo
 export type ImportFilter = "all" | ImportRowStatus;
 
 /** Urutan tombol filter: yang gagal langsung setelah "Semua", karena itulah yang perlu diperbaiki. */
-export const FILTERS: readonly { value: ImportFilter; label: string }[] = [
-  { value: "all", label: "Semua" },
-  { value: "failed", label: "Gagal" },
-  { value: "skipped", label: "Dilewati" },
-  { value: "created", label: "Berhasil" },
-];
+const COPY = messages(
+  both({
+    all: ["Semua", "All"],
+    failed: ["Gagal", "Failed"],
+    skipped: ["Dilewati", "Skipped"],
+    created: ["Berhasil", "Created"],
+    emptyAll: ["Tidak ada baris di ringkasan ini.", "There are no rows in this summary."],
+    emptyFailed: ["Tidak ada baris yang gagal.", "No rows failed."],
+    emptySkipped: ["Tidak ada baris yang dilewati.", "No rows were skipped."],
+    emptyCreated: ["Tidak ada kasus yang berhasil masuk.", "No case was created."],
+  }),
+);
 
-/** Record atas enum kontrak: status baru dari server membuat tsc gagal di sini, bukan tampil tanpa label. */
+/** Urutan tombol saring. */
+export function importFilters(): readonly ImportFilter[] {
+  return ["all", "failed", "skipped", "created"];
+}
+
+export function filterLabel(filter: ImportFilter, locale: Locale = getLanguage()): string {
+  return text(COPY, locale)[filter];
+}
+
+export function statusLabel(status: ImportRowStatus, locale: Locale = getLanguage()): string {
+  return text(COPY, locale)[status];
+}
+
+/** Tabel Indonesia, untuk pemanggil yang belum memakai fungsi di atas. */
+export const FILTERS: readonly { value: ImportFilter; label: string }[] = importFilters().map((value) => ({
+  value,
+  label: filterLabel(value, "id"),
+}));
+
 export const STATUS_LABEL: Readonly<Record<ImportRowStatus, string>> = {
-  created: "Berhasil",
-  failed: "Gagal",
-  skipped: "Dilewati",
+  created: statusLabel("created", "id"),
+  failed: statusLabel("failed", "id"),
+  skipped: statusLabel("skipped", "id"),
 };
 
-const EMPTY_MESSAGE: Readonly<Record<ImportFilter, string>> = {
-  all: "Tidak ada baris di ringkasan ini.",
-  failed: "Tidak ada baris yang gagal.",
-  skipped: "Tidak ada baris yang dilewati.",
-  created: "Tidak ada kasus yang berhasil masuk.",
-};
-
-/** Buka di baris gagal bila ada; selain itu semua baris. */
 export function defaultFilter(summary: ImportSummary): ImportFilter {
   return summary.failed_count > 0 ? "failed" : "all";
 }
@@ -52,6 +70,7 @@ export function hasCreatedCases(summary: ImportSummary): boolean {
   return summary.success_count > 0;
 }
 
-export function emptyFilterMessage(filter: ImportFilter): string {
-  return EMPTY_MESSAGE[filter];
+export function emptyFilterMessage(filter: ImportFilter, locale: Locale = getLanguage()): string {
+  const words = text(COPY, locale);
+  return { all: words.emptyAll, failed: words.emptyFailed, skipped: words.emptySkipped, created: words.emptyCreated }[filter];
 }

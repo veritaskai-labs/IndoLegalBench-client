@@ -3,17 +3,32 @@
  * mengunggah; validasi berkas yang sebenarnya (UTF-8, header, maksimal 500 baris, ukuran) ada di server.
  */
 
-export const NO_FILE_MESSAGE = "Pilih berkas CSV untuk diimpor.";
-export const NOT_CSV_MESSAGE = "Berkas harus berupa .csv. Dari Google Sheets: File > Download > Comma Separated Values (.csv).";
-const EMPTY_FILE = "Berkas kosong. Ekspor ulang dari Google Sheets.";
+import { getLanguage } from "@/i18n/languageStore";
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
-/**
- * Pesan cek awal, atau null bila berkas boleh dikirim ke server. Ekstensi diperiksa sama seperti server.
- * Dipakai formulir unggah (ImportUploadForm) sebelum berkas dikirim.
- */
-export function precheckFile(file: File | null): string | null {
-  if (file === null) return NO_FILE_MESSAGE;
-  if (!file.name.toLowerCase().endsWith(".csv")) return NOT_CSV_MESSAGE;
-  if (file.size === 0) return EMPTY_FILE;
+const COPY = messages(
+  both({
+    noFile: ["Pilih berkas CSV untuk diimpor.", "Choose a CSV file to import."],
+    notCsv: [
+      "Berkas harus berupa .csv. Dari Google Sheets: File > Download > Comma Separated Values (.csv).",
+      "The file must be a .csv. From Google Sheets: File > Download > Comma Separated Values (.csv).",
+    ],
+    empty: ["Berkas kosong. Ekspor ulang dari Google Sheets.", "The file is empty. Export it again from Google Sheets."],
+  }),
+);
+
+export function noFileMessage(locale: Locale = getLanguage()): string {
+  return text(COPY, locale).noFile;
+}
+
+export function notCsvMessage(locale: Locale = getLanguage()): string {
+  return text(COPY, locale).notCsv;
+}
+
+/** Pemeriksaan di browser sebelum berkas dikirim (AC4). Server tetap memeriksa lagi. */
+export function precheckFile(file: File | null, locale: Locale = getLanguage()): string | null {
+  if (file === null) return noFileMessage(locale);
+  if (!file.name.toLowerCase().endsWith(".csv")) return notCsvMessage(locale);
+  if (file.size === 0) return text(COPY, locale).empty;
   return null;
 }

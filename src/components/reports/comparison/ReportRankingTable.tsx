@@ -7,7 +7,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { formatScore } from "@/lib/grading/scoreFormat";
 import { failureRateText, productSubline, rankText } from "@/lib/reports/reportCells";
-import { COLUMN_GUIDE, type GuideKey } from "@/lib/reports/reportGuide";
+import { both, fill, messages, text } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { columnGuide, type GuideKey } from "@/lib/reports/reportGuide";
 import { REPORT_LABELS, sessionMarkerList } from "@/lib/reports/reportLabels";
 import type { ReportRow } from "@/lib/reports/reportSections";
 import type { ProductLabelMode, ReportLanguage } from "@/types/reports";
@@ -22,6 +24,18 @@ const HEAD = "h-9 whitespace-nowrap bg-surface px-3 py-2 font-medium text-ink-so
 /** Membuat tautan penelusuran untuk satu angka (PBI-16 AC1); tanpa ini, misalnya di pratinjau, angka hanya teks. */
 export type ScoreHref = (resultId: string) => string;
 
+const COPY = messages(
+  both({
+    drillInto: [", telusuri kasus di balik {label}", ", drill into the cases behind {label}"],
+    deterministicOf: ["skor deterministik {product}", "deterministic score {product}"],
+    llmOf: ["skor penilai LLM {product}", "LLM judge score {product}"],
+    fewer: ["Ringkas kolom", "Fewer columns"],
+    more: ["Tampilkan kolom lengkap", "Show all columns"],
+    casesBehind: ["Kasus di balik angka", "Cases behind the number"],
+    viewCases: ["Lihat kasus", "View cases"],
+  }),
+);
+
 /**
  * Satu sel skor. Dengan href, angkanya menjadi tautan ke kasus di balik angka itu (PBI-16 AC1, D6 langkah 1).
  * Skor kosong tampil sebagai tanda pisah (D1) dan tidak ditautkan: tidak ada angka yang bisa ditelusuri.
@@ -34,8 +48,9 @@ export function ScoreCell({
   href,
   label,
 }: Readonly<{ score: string | null; language: ReportLanguage; href?: string; label?: string }>) {
-  const text = formatScore(score, language);
-  if (!href || score === null) return <td className={NUMBER}>{text}</td>;
+  const locale = useLocale();
+  const shown = formatScore(score, language);
+  if (!href || score === null) return <td className={NUMBER}>{shown}</td>;
   return (
     <td className={NUMBER}>
       {/* relative: keeps the sr-only hint inside the scroll box, or it widens the whole page on a phone. */}
@@ -43,10 +58,10 @@ export function ScoreCell({
         href={href}
         className="relative text-accent-ink underline decoration-dotted underline-offset-2 hover:decoration-solid"
       >
-        {text}
+        {shown}
         {label && (
-          <span className="sr-only" lang="id">
-            , telusuri kasus di balik {label}
+          <span className="sr-only" lang={locale}>
+            {fill(text(COPY, locale).drillInto, { label })}
           </span>
         )}
       </Link>
@@ -68,10 +83,11 @@ const COLUMNS: readonly Column[] = [
 ];
 
 function HeaderLabel({ label, guide, align }: Readonly<{ label: string; guide?: GuideKey; align?: InfoTipAlign }>) {
+  const locale = useLocale();
   return (
     <span className="inline-flex items-center gap-1">
       <span data-column-label>{label}</span>
-      {guide && <InfoTip label={COLUMN_GUIDE[guide].term} text={COLUMN_GUIDE[guide].text} align={align} />}
+      {guide && <InfoTip label={columnGuide(guide, locale).term} text={columnGuide(guide, locale).text} align={align} />}
     </span>
   );
 }
@@ -108,6 +124,8 @@ export function ReportRankingTable({
   scoreHref?: ScoreHref;
 }>) {
   const labels = REPORT_LABELS[language];
+  const locale = useLocale();
+  const copy = text(COPY, locale);
   const tableId = useId();
   const [full, setFull] = useState(false);
   const columns = COLUMNS.filter((column) => full || !column.extra);
@@ -116,7 +134,7 @@ export function ReportRankingTable({
     <div className="space-y-2">
       <div className="flex justify-end">
         <Button variant="ghost" size="sm" aria-expanded={full} aria-controls={tableId} onClick={() => setFull((current) => !current)}>
-          {full ? "Ringkas kolom" : "Tampilkan kolom lengkap"}
+          {full ? copy.fewer : copy.more}
         </Button>
       </div>
       {/* shortcut: no tabIndex (Sonar S6845); Chrome, Edge and Firefox focus a scroll box by keyboard, Safari does not, add a focusable wrapper if Safari users report it. */}
@@ -139,7 +157,7 @@ export function ReportRankingTable({
               ))}
               {scoreHref && (
                 <th scope="col" className={HEAD}>
-                  <span className="sr-only">Kasus di balik angka</span>
+                  <span className="sr-only">{copy.casesBehind}</span>
                 </th>
               )}
             </tr>
@@ -165,13 +183,13 @@ export function ReportRankingTable({
                     score={result.det_score}
                     language={language}
                     href={href}
-                    label={`skor deterministik ${session.product_label}`}
+                    label={fill(copy.deterministicOf, { product: session.product_label })}
                   />
                   <ScoreCell
                     score={result.llm_score}
                     language={language}
                     href={href}
-                    label={`skor penilai LLM ${session.product_label}`}
+                    label={fill(copy.llmOf, { product: session.product_label })}
                   />
                   <td className={NUMBER}>{result.cases_graded_count}</td>
                   {full && <td className={NUMBER}>{result.cases_basis_count}</td>}
@@ -186,7 +204,7 @@ export function ReportRankingTable({
                         href={href}
                         className={`${buttonClasses({ variant: "ghost", size: "sm" })} relative`}
                       >
-                        Lihat kasus <span className="sr-only">{session.product_label}</span>
+                        {copy.viewCases} <span className="sr-only">{session.product_label}</span>
                         <span aria-hidden="true"> ›</span>
                       </Link>
                     </td>

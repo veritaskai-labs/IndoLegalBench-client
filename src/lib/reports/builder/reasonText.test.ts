@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GENERIC_REASON, reasonText } from "./reasonText";
+import { genericReasonText, reasonText } from "./reasonText";
 
 describe("reasonText", () => {
   // Positive: the 409 sends selection problems as codes only, so the page needs the words.
@@ -37,8 +37,8 @@ describe("reasonText", () => {
     const shown = reasonText("SOMETHING_NEW");
 
     // Assert
-    expect(shown).toBe(GENERIC_REASON);
-    expect(GENERIC_REASON.trim()).not.toBe("");
+    expect(shown).toBe(genericReasonText());
+    expect(genericReasonText().trim()).not.toBe("");
   });
 
   // Edge: a code that matches an Object prototype name must not leak a function as text.
@@ -47,6 +47,6 @@ describe("reasonText", () => {
     const shown = reasonText(code);
 
     // Assert
-    expect(shown).toBe(GENERIC_REASON);
+    expect(shown).toBe(genericReasonText());
   });
 });

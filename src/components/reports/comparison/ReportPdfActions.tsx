@@ -6,6 +6,8 @@ import { openAsModal } from "@/components/ui/ConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { saveBlob } from "@/lib/browserDownload";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 import { pdfErrorMessage, reportPdfFileName, supportsInlinePdf } from "@/lib/reports/reportRules";
 import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsApi";
 
@@ -13,6 +15,17 @@ const BUTTON =
   "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
 const PRIMARY =
   "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
+
+const COPY = messages(
+  both({
+    preview: ["Pratinjau PDF", "Preview PDF"],
+    download: ["Unduh PDF", "Download PDF"],
+    unsupported: ["Pratinjau PDF tidak didukung di perangkat ini.", "PDF preview is not supported on this device."],
+    close: ["Tutup", "Close"],
+    preparing: ["Menyiapkan PDF…", "Preparing the PDF…"],
+    frame: ["Pratinjau PDF laporan", "Report PDF preview"],
+  }),
+);
 
 const noSubscription = () => () => {};
 
@@ -36,6 +49,7 @@ export function ReportPdfActions({
   gateway = httpReportsGateway,
   canPreview,
 }: Readonly<{ reportId: string; gateway?: ReportsGateway; canPreview?: boolean }>) {
+  const copy = useText(COPY);
   const detected = useInlinePdfSupport();
   const previewable = canPreview ?? detected;
   const titleId = useId();
@@ -97,13 +111,13 @@ export function ReportPdfActions({
     <div className="flex flex-wrap items-center gap-2">
       {previewable && (
         <button type="button" className={BUTTON} onClick={openPreview} disabled={loading}>
-          Pratinjau PDF
+          {copy.preview}
         </button>
       )}
       <button type="button" className={PRIMARY} onClick={download} disabled={loading}>
-        Unduh PDF
+        {copy.download}
       </button>
-      {!previewable && <span className="text-xs text-slate-500">Pratinjau PDF tidak didukung di perangkat ini.</span>}
+      {!previewable && <span className="text-xs text-slate-500">{copy.unsupported}</span>}
       {error && !open && (
         <p role="alert" className="w-full text-sm text-red-700">
           {error}
@@ -123,24 +137,24 @@ export function ReportPdfActions({
         >
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 id={titleId} className="text-base font-medium">
-              Pratinjau PDF
+              {copy.preview}
             </h2>
             <button type="button" className={BUTTON} onClick={closePreview}>
-              Tutup
+              {copy.close}
             </button>
           </div>
-          {loading && <LoadingState label="Menyiapkan PDF…" />}
+          {loading && <LoadingState label={copy.preparing} />}
           {error && <ErrorState message={error} onRetry={openPreview} />}
           {previewUrl && (
             <iframe
-              title="Pratinjau PDF laporan"
+              title={copy.frame}
               src={previewUrl}
               className="h-[70vh] w-full rounded-lg border border-slate-200"
             />
           )}
           <div className="mt-3 flex justify-end">
             <button type="button" className={PRIMARY} onClick={download} disabled={!previewUrl}>
-              Unduh PDF
+              {copy.download}
             </button>
           </div>
         </dialog>

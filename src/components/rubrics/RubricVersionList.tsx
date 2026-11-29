@@ -6,12 +6,25 @@ import { Badge, type Column, DataTable, EmptyState, Pager } from "@/components/u
 import { sortNewestFirst, toVersionRow, type VersionRow, versionRangeText } from "@/lib/rubrics/rubricVersion";
 import { paginate } from "@/lib/ui/tableModel";
 import type { RubricVersionSummary } from "@/types/rubric";
+import { both, messages, type Locale } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 /** Kartu ponsel per halaman (A3): lima kartu masih muat satu layar 390 px. */
 const CARDS_PER_PAGE = 5;
 
-const EMPTY_TITLE = "Belum ada versi rubrik";
-const EMPTY_TEXT = "Sesi belum bisa dinilai sebelum ada versi aktif.";
+const COPY = messages(
+  both({
+    emptyTitle: ["Belum ada versi rubrik", "No rubric version yet"],
+    emptyText: ["Sesi belum bisa dinilai sebelum ada versi aktif.", "A session cannot be graded until a version is active."],
+    version: ["Versi", "Version"],
+    effective: ["Berlaku sejak", "Effective from"],
+    createdBy: ["Dibuat oleh", "Created by"],
+    approvedBy: ["Disetujui oleh", "Approved by"],
+    approvedAt: ["Tanggal persetujuan", "Approval date"],
+    status: ["Status", "Status"],
+    list: ["Versi rubrik", "Rubric versions"],
+  }),
+);
 
 function StatusBadge({ row }: Readonly<{ row: VersionRow }>) {
   return (
@@ -27,14 +40,17 @@ function StatusBadge({ row }: Readonly<{ row: VersionRow }>) {
  */
 const ACTIVE_ROW = "[&>td:first-child]:shadow-[inset_3px_0_0_var(--color-success)]";
 
-const COLUMNS: readonly Column<VersionRow>[] = [
-  { key: "title", header: "Versi", cell: (row) => <span className="text-sm font-semibold text-ink">{row.title}</span> },
-  { key: "effectiveDate", header: "Berlaku sejak", cell: (row) => <span className="text-muted">{row.effectiveDate}</span> },
-  { key: "createdBy", header: "Dibuat oleh", cell: (row) => row.createdBy },
-  { key: "approverName", header: "Disetujui oleh", cell: (row) => row.approverName },
-  { key: "approvedAt", header: "Tanggal persetujuan", cell: (row) => <span className="text-muted">{row.approvedAt}</span> },
-  { key: "status", header: "Status", cell: (row) => <StatusBadge row={row} /> },
-];
+function columns(locale: Locale): readonly Column<VersionRow>[] {
+  const copy = COPY[locale];
+  return [
+    { key: "title", header: copy.version, cell: (row) => <span className="text-sm font-semibold text-ink">{row.title}</span> },
+    { key: "effectiveDate", header: copy.effective, cell: (row) => <span className="text-muted">{row.effectiveDate}</span> },
+    { key: "createdBy", header: copy.createdBy, cell: (row) => row.createdBy },
+    { key: "approverName", header: copy.approvedBy, cell: (row) => row.approverName },
+    { key: "approvedAt", header: copy.approvedAt, cell: (row) => <span className="text-muted">{row.approvedAt}</span> },
+    { key: "status", header: copy.status, cell: (row) => <StatusBadge row={row} /> },
+  ];
+}
 
 function Field({ label, value }: Readonly<{ label: string; value: string }>) {
   return (
@@ -47,17 +63,19 @@ function Field({ label, value }: Readonly<{ label: string; value: string }>) {
 
 /** Kartu per versi untuk ponsel (A3, pola lapDetail ponsel 390): tabel enam kolom tidak muat. */
 function VersionCards({ rows }: Readonly<{ rows: VersionRow[] }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const [page, setPage] = useState(1);
   const paged = paginate(rows, page, CARDS_PER_PAGE);
   const from = (paged.page - 1) * CARDS_PER_PAGE + 1;
 
   if (rows.length === 0) {
-    return <EmptyState title={EMPTY_TITLE} description={EMPTY_TEXT} className="rounded-control border border-line bg-paper" />;
+    return <EmptyState title={copy.emptyTitle} description={copy.emptyText} className="rounded-control border border-line bg-paper" />;
   }
 
   return (
     <div className="space-y-3">
-      <ul aria-label="Versi rubrik" className="space-y-3">
+      <ul aria-label={copy.list} className="space-y-3">
         {paged.items.map((row) => (
           <li
             key={row.id}
@@ -68,14 +86,14 @@ function VersionCards({ rows }: Readonly<{ rows: VersionRow[] }>) {
               <StatusBadge row={row} />
             </div>
             <dl className="space-y-1">
-              <Field label="Berlaku sejak" value={row.effectiveDate} />
-              <Field label="Disetujui oleh" value={row.approver} />
-              <Field label="Dibuat oleh" value={row.createdBy} />
+              <Field label={copy.effective} value={row.effectiveDate} />
+              <Field label={copy.approvedBy} value={row.approver} />
+              <Field label={copy.createdBy} value={row.createdBy} />
             </dl>
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-muted">{versionRangeText({ from, to: from + paged.items.length - 1, total: paged.total })}</p>
+      <p className="text-[13px] text-muted">{versionRangeText({ from, to: from + paged.items.length - 1, total: paged.total }, locale)}</p>
       {paged.lastPage > 1 && <Pager page={paged.page} lastPage={paged.lastPage} onPageChange={setPage} />}
     </div>
   );
@@ -88,18 +106,23 @@ function VersionCards({ rows }: Readonly<{ rows: VersionRow[] }>) {
  */
 export function RubricVersionList({ versions }: Readonly<{ versions: RubricVersionSummary[] }>) {
   // Baris yang sama di tiap render: DataTable kembali ke halaman 1 bila identitas barisnya berubah.
-  const rows = useMemo(() => sortNewestFirst(versions).map(toVersionRow), [versions]);
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const rows = useMemo(
+    () => sortNewestFirst(versions).map((version) => toVersionRow(version, locale)),
+    [versions, locale],
+  );
 
   return (
     <>
       <div className="hidden sm:block">
         <DataTable
-          caption="Versi rubrik"
-          columns={COLUMNS}
+          caption={copy.list}
+          columns={columns(locale)}
           rows={rows}
           rowKey={(row) => row.id}
-          empty={<EmptyState title={EMPTY_TITLE} description={EMPTY_TEXT} />}
-          summary={versionRangeText}
+          empty={<EmptyState title={copy.emptyTitle} description={copy.emptyText} />}
+          summary={(range) => versionRangeText(range, locale)}
           rowClassName={(row) => (row.isActive ? ACTIVE_ROW : undefined)}
         />
       </div>
