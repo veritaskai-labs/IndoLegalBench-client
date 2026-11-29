@@ -36,7 +36,7 @@ describe("ReportsPage (PBI-14 AC8, PO decision: Viewer reads results under Lapor
 
     expect(screen.getByRole("heading", { level: 1, name: "Laporan" })).toBeInTheDocument();
     const section = screen.getByRole("region", { name: "Hasil penilaian sesi" });
-    expect(await within(section).findByRole("link", { name: "Uji Coba Produk A" })).toHaveAttribute(
+    expect(await within(section).findByRole("link", { name: "Buka hasil Uji Coba Produk A" })).toHaveAttribute(
       "href",
       "/reports/sessions/s-1/runs/run-1",
     );
