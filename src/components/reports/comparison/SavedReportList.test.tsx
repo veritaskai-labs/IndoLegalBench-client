@@ -50,7 +50,7 @@ describe("SavedReportList", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Gagal memuat daftar laporan. Coba lagi.");
     await userEvent.click(screen.getByRole("button", { name: "Coba lagi" }));
 
-    expect(await screen.findByRole("link", { name: "Perbandingan 5 produk, Oktober 2026" })).toBeInTheDocument();
+    expect(await screen.findByRole("rowheader", { name: "Perbandingan 5 produk, Oktober 2026" })).toBeInTheDocument();
     expect(list).toHaveBeenCalledTimes(2);
   });
 
@@ -62,9 +62,10 @@ describe("SavedReportList", () => {
         gateway={gatewayWith(vi.fn().mockResolvedValue([summary({ score_scope: "dev_test", status: "published" })]))}
       />,
     );
-    const link = await screen.findByRole("link", { name: "Perbandingan 5 produk, Oktober 2026" });
-    const cells = within(link.closest("tr") as HTMLElement).getAllByRole("cell").map((cell) => cell.textContent);
-    expect(cells).toEqual(["AiYU, DeepSeek", "Dev + Test", "Terbit", "19 Nov 2026"]);
+    const title = await screen.findByRole("rowheader", { name: "Perbandingan 5 produk, Oktober 2026" });
+    const cells = within(title.closest("tr") as HTMLElement).getAllByRole("cell").map((cell) => cell.textContent);
+    // The last cell is the Aksi column: icons only, so it has no text.
+    expect(cells).toEqual(["AiYU, DeepSeek", "Dev + Test", "Terbit", "19 Nov 2026", ""]);
     // SCRUM-346 N9 (H2): the column holds the case type (Dev, Test, Dev + Test), so it says "Jenis kasus".
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
       "Judul",
@@ -72,6 +73,7 @@ describe("SavedReportList", () => {
       "Jenis kasus",
       "Status",
       "Dibuat",
+      "Aksi",
     ]);
   });
 
@@ -122,12 +124,68 @@ describe("SavedReportList", () => {
     expect(screen.getByRole("link", { name: "Buat laporan" })).toHaveAttribute("href", "/reports/comparisons/new");
   });
 
+  // SCRUM-396 (PBI-25 AC12): no text in a table works as a link; the way to the report is an eye icon in Aksi.
+  it("Positif: shows the title as plain bold black text, not a link", async () => {
+    // Arrange
+    render(<SavedReportList gateway={gatewayWith(vi.fn().mockResolvedValue([summary()]))} />);
+
+    // Act
+    const title = await screen.findByRole("rowheader", { name: "Perbandingan 5 produk, Oktober 2026" });
+
+    // Assert
+    expect(within(title).queryByRole("link")).toBeNull();
+    expect(title).toHaveClass("font-bold", "text-ink");
+    expect(title.className).not.toMatch(/indigo|violet|purple/);
+  });
+
   // The id travels in the URL, so it is encoded the same way the page decodes it.
-  it("links each title to its report page", async () => {
+  it("Positif: opens the report from an eye icon in the Aksi column, with the id encoded", async () => {
+    // Arrange
     render(<SavedReportList gateway={gatewayWith(vi.fn().mockResolvedValue([summary({ id: "a b/c" })]))} />);
-    expect(await screen.findByRole("link", { name: "Perbandingan 5 produk, Oktober 2026" })).toHaveAttribute(
-      "href",
-      "/reports/comparisons/a%20b%2Fc",
-    );
+
+    // Act
+    const open = await screen.findByRole("link", { name: "Buka laporan Perbandingan 5 produk, Oktober 2026" });
+
+    // Assert
+    expect(open).toHaveAttribute("href", "/reports/comparisons/a%20b%2Fc");
+    expect(open.closest("td")).not.toBeNull();
+  });
+
+  it("Positif: shows the tooltip above the eye icon on hover", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<SavedReportList gateway={gatewayWith(vi.fn().mockResolvedValue([summary()]))} />);
+    const open = await screen.findByRole("link", { name: /^Buka laporan / });
+
+    // Act
+    await user.hover(open);
+
+    // Assert
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Buka laporan");
+  });
+
+  it("Edge: gives every row its own eye icon named after its report", async () => {
+    // Arrange
+    const reports = [summary({ id: "a", title: "Satu" }), summary({ id: "b", title: "Dua" })];
+    render(<SavedReportList gateway={gatewayWith(vi.fn().mockResolvedValue(reports))} />);
+
+    // Act
+    await screen.findByRole("table");
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Buka laporan Satu" })).toHaveAttribute("href", "/reports/comparisons/a");
+    expect(screen.getByRole("link", { name: "Buka laporan Dua" })).toHaveAttribute("href", "/reports/comparisons/b");
+  });
+
+  // SCRUM-396 (PBI-25 AC11): the main action is black with a plus on the left, never purple.
+  it("Positif: shows Buat laporan as a black button with a plus icon before the label", () => {
+    // Arrange / Act
+    render(<SavedReportList gateway={gatewayWith(vi.fn(() => new Promise<ReportSummary[]>(() => {})))} />);
+
+    // Assert
+    const create = screen.getByRole("link", { name: "Buat laporan" });
+    expect(create).toHaveClass("bg-ink", "text-paper");
+    expect(create.className).not.toMatch(/indigo|violet|purple/);
+    expect(create.firstElementChild?.tagName.toLowerCase()).toBe("svg");
   });
 });

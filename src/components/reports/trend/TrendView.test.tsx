@@ -354,3 +354,46 @@ describe("TrendView result states", () => {
     );
   });
 });
+
+// SCRUM-396 (PBI-25 AC3): the reader always knows where they are on the trend page and can go back to Laporan.
+describe("TrendView breadcrumb", () => {
+  // Positive
+  it("shows Laporan as a link back to the reports page and the trend page as the current step", async () => {
+    // Arrange
+    signedInAs("viewer");
+
+    // Act
+    renderView();
+
+    // Assert
+    const breadcrumb = await screen.findByRole("navigation", { name: "Breadcrumb" });
+    expect(within(breadcrumb).getByRole("link", { name: "Laporan" })).toHaveAttribute("href", "/reports");
+    expect(within(breadcrumb).getByText("Tren kualitas produk")).toHaveAttribute("aria-current", "page");
+  });
+
+  // Edge case
+  it("keeps the breadcrumb while the product list loads, fails or is empty", async () => {
+    // Arrange
+    signedInAs("admin");
+    eligibleSessions.mockReset().mockRejectedValue(new ApiError(500, "ANY"));
+
+    // Act
+    renderView();
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
+  });
+
+  // Negative
+  it("shows no breadcrumb while the role is still loading", () => {
+    // Arrange
+    useAuthMock.mockReturnValue({ status: "loading" });
+
+    // Act
+    renderView();
+
+    // Assert
+    expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).not.toBeInTheDocument();
+  });
+});

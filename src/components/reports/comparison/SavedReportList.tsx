@@ -3,12 +3,15 @@
 import Link from "next/link";
 
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Icon } from "@/components/ui/Icon";
+import { IconButton } from "@/components/ui/IconButton";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useReports } from "@/hooks/useReports";
 import { formatWibDate } from "@/lib/datetime/formatWib";
-import { both, messages, text } from "@/lib/i18n/locale";
+import { both, fill, messages, text } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { reportStatusLabel, scoreScopeLabel } from "@/lib/reports/reportRules";
 import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
@@ -33,6 +36,9 @@ const COPY = messages(
     caseType: ["Jenis kasus", "Case type"],
     status: ["Status", "Status"],
     created: ["Dibuat", "Created"],
+    actions: ["Aksi", "Actions"],
+    open: ["Buka laporan", "Open report"],
+    openLabel: ["Buka laporan {title}", "Open report {title}"],
     intro: [
       "Setiap laporan tersimpan otomatis saat dibuat dan bisa dibuka ulang di sini.",
       "Every report is saved automatically when it is created and can be reopened here.",
@@ -61,18 +67,14 @@ function ReportTable({ reports }: Readonly<{ reports: readonly ReportSummary[] }
             <th scope="col" className={CELL}>{copy.caseType}</th>
             <th scope="col" className={CELL}>{copy.status}</th>
             <th scope="col" className={CELL}>{copy.created}</th>
+            <th scope="col" className={CELL}>{copy.actions}</th>
           </tr>
         </thead>
         <tbody>
           {newestFirst(reports).map((report) => (
             <tr key={report.id} className="border-t border-slate-100">
-              <th scope="row" className={`${CELL} text-left font-medium`}>
-                <Link
-                  href={`/reports/comparisons/${encodeURIComponent(report.id)}`}
-                  className="text-indigo-700 hover:underline"
-                >
-                  {report.title}
-                </Link>
+              <th scope="row" className={`${CELL} text-left font-bold text-ink`}>
+                {report.title}
               </th>
               <td className={CELL}>
                 <ProductListCell labels={report.products} />
@@ -84,6 +86,14 @@ function ReportTable({ reports }: Readonly<{ reports: readonly ReportSummary[] }
                 </span>
               </td>
               <td className={`${CELL} whitespace-nowrap`}>{formatWibDate(report.created_at)}</td>
+              <td className={CELL}>
+                <IconButton
+                  icon="tinjauan"
+                  href={`/reports/comparisons/${encodeURIComponent(report.id)}`}
+                  label={fill(copy.openLabel, { title: report.title })}
+                  tooltip={copy.open}
+                />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -111,10 +121,8 @@ export function SavedReportList({ gateway = httpReportsGateway }: Readonly<{ gat
           <p className="text-sm text-slate-600">{copy.intro}</p>
         </div>
         {/* Semua peran boleh membuat laporan (SCRUM-321), jadi tautan ini tampil di setiap keadaan daftar. */}
-        <Link
-          href="/reports/comparisons/new"
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-        >
+        <Link href="/reports/comparisons/new" className={buttonClasses({ variant: "primary" })}>
+          <Icon name="tambah" />
           {copy.create}
         </Link>
       </div>

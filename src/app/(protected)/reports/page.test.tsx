@@ -147,14 +147,19 @@ describe("ReportsPage layout (SCRUM-392)", () => {
     expect(card.querySelector("svg[aria-hidden='true']")).not.toBeNull();
   });
 
-  it("shows Buka laporan terbit as a black button and the other two as outlined buttons", () => {
+  // SCRUM-396: the Laporan terbit card button is outlined like the other two, so all three cards look the same.
+  it("shows the three Buka buttons as outlined buttons, none of them black", () => {
+    // Arrange
     signedInAs("viewer");
 
+    // Act
     render(<ReportsPage />);
 
-    expect(screen.getByRole("link", { name: "Buka laporan terbit" })).toHaveClass("bg-ink", "text-paper");
-    for (const name of ["Buka laporan perbandingan", "Buka tren kualitas"]) {
-      expect(screen.getByRole("link", { name })).toHaveClass("border-line", "bg-paper");
+    // Assert
+    for (const name of ["Buka laporan perbandingan", "Buka laporan terbit", "Buka tren kualitas"]) {
+      const button = screen.getByRole("link", { name });
+      expect(button).toHaveClass("border-line", "bg-paper", "text-ink");
+      expect(button).not.toHaveClass("bg-ink");
     }
   });
 

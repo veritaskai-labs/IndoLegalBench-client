@@ -100,6 +100,7 @@ describe("PublishedReportList in English", () => {
     expect(await screen.findByRole("columnheader", { name: "Published" })).toBeInTheDocument();
     expect(screen.getByText("Version 2")).toBeInTheDocument();
     expect(screen.getByText("Nov 18, 2026")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Perbandingan November" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Actions" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open report Perbandingan November" })).toHaveAttribute("href", "/reports/comparisons/r-2");
   });
 });
