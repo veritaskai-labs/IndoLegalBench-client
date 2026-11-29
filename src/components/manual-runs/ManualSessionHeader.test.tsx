@@ -7,7 +7,6 @@ import { PROGRESS_POLL_MS } from "@/hooks/useMeasurementProgress";
 import { ApiError } from "@/lib/apiClient";
 import type { GradingGateway } from "@/lib/grading/gradingApi";
 import { gradingProgress, gradingResponse, gradingRunSummary } from "@/test/gradingFixtures";
-import type { SessionGradingResponse } from "@/types/grading";
 import type { ManualSessionDetail } from "@/types/measurement";
 import type { Role } from "@/types";
 
@@ -113,7 +112,7 @@ function fakeGradingGateway(progress: GradingGateway["progress"] = () => Promise
     progress: vi.fn(progress),
     estimate: vi.fn(),
     results: vi.fn().mockRejectedValue(new ApiError(404, "GRADING_NOT_FOUND")),
-    runs: vi.fn(),
+    runs: vi.fn().mockResolvedValue([]),
     run: vi.fn(),
     sessions: vi.fn(),
   };
@@ -681,7 +680,7 @@ describe("ManualSessionHeader (PBI-22 AC8, AC9, AC10, AC12, AC13)", () => {
 
   it("offers Unduh skor once a finalized session has a grading result", async () => {
     const gradingGateway = fakeGradingGateway();
-    gradingGateway.results = vi.fn().mockResolvedValue({} as SessionGradingResponse);
+    gradingGateway.results = vi.fn().mockResolvedValue(gradingResponse());
 
     render(
       <ManualSessionHeader
@@ -732,7 +731,7 @@ describe("ManualSessionHeader (PBI-22 AC8, AC9, AC10, AC12, AC13)", () => {
       expect(screen.getByRole("button", { name: "Unduh skor" })).toBeDisabled();
       expect(gradingGateway.results).toHaveBeenCalledTimes(1);
 
-      vi.mocked(gradingGateway.results).mockResolvedValue({} as SessionGradingResponse);
+      vi.mocked(gradingGateway.results).mockResolvedValue(gradingResponse());
       await act(async () => {
         await vi.advanceTimersByTimeAsync(5000);
       });
@@ -796,7 +795,7 @@ describe("ManualSessionHeader grading results (SCRUM-397)", () => {
     expect(screen.getByRole("heading", { name: "Rata-rata skor" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Skor per kasus" })).toBeInTheDocument();
     expect(await screen.findByRole("table", { name: "Riwayat penilaian" })).toBeInTheDocument();
-    expect(gateway.runs).toHaveBeenCalledWith("session-123");
+    expect(gateway.runs).toHaveBeenCalledWith("session-1");
   });
 
   it("links the rubric version to the rubric list for an admin", async () => {
