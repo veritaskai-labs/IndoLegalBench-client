@@ -143,7 +143,7 @@ describe("RubricsGateway surface", () => {
     const members = Object.keys(httpRubricsGateway).sort();
 
     // Act / Assert
-    expect(members).toEqual(["createVersion", "listVersions"]);
+    expect(members).toEqual(["createVersion", "getVersion", "listVersions"]);
   });
 });
 
