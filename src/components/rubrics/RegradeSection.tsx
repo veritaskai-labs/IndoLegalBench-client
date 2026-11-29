@@ -9,13 +9,15 @@ import { useGradingRuns } from "@/hooks/useGradingRuns";
 import type { JudgeOptionsApi } from "@/hooks/useJudgeOptions";
 import { useRubricVersions } from "@/hooks/useRubricVersions";
 import { httpGradingGateway, type GradingGateway } from "@/lib/grading/gradingApi";
-import { REGRADE_UNAVAILABLE_TEXT, regradeAvailability, type RegradeUnavailableReason } from "@/lib/rubrics/regradeRules";
+import { regradeAvailability, regradeUnavailableText, type RegradeUnavailableReason } from "@/lib/rubrics/regradeRules";
 import { httpRubricsGateway, type RubricsGateway } from "@/lib/rubrics/rubricsApi";
 import type { Role } from "@/types";
 import type { GradingRunQueued, SessionGradingResponse } from "@/types/grading";
 import type { SessionDetail } from "@/types/measurement";
 import { GradingHistoryList } from "./GradingHistoryList";
 import { RegradeDialog } from "./RegradeDialog";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 type RegradeSession = Pick<SessionDetail, "id" | "status" | "archived_at">;
 
@@ -51,6 +53,14 @@ export function RegradeSection(props: Props) {
 }
 
 /** Pesan dari sumber data pertama yang gagal dimuat, atau null kalau semuanya baik-baik saja. */
+const COPY = messages(
+  both({
+    regrade: ["Nilai ulang", "Re-grade"],
+    history: ["Riwayat penilaian", "Grading history"],
+    queued: ["Penilaian ulang berjalan di latar belakang.", "The re-grade is running in the background."],
+  }),
+);
+
 function firstError(...resources: AsyncResource<unknown>[]): string | null {
   for (const resource of resources) {
     if (resource.status === "error") return resource.message;
@@ -71,6 +81,8 @@ function AdminRegrade({
   gradingActive = false,
   onQueued,
 }: Props) {
+  const locale = useLocale();
+  const copy = COPY[locale];
   const { showToast } = useToast();
   const versions = useRubricVersions(rubricsGateway);
   const runs = useGradingRuns(session.id, gradingGateway);
@@ -96,18 +108,18 @@ function AdminRegrade({
   const reason = availability.available ? null : (availability.reason as Exclude<RegradeUnavailableReason, "not_admin">);
 
   return (
-    <section aria-label="Nilai ulang" className="space-y-2">
+    <section aria-label={copy.regrade} className="space-y-2">
       <button
         type="button"
         onClick={() => setOpen(true)}
         disabled={!availability.available}
         className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 disabled:opacity-50"
       >
-        Nilai ulang
+        {copy.regrade}
       </button>
-      {reason !== null && <p className="text-sm text-slate-500">{REGRADE_UNAVAILABLE_TEXT[reason]}</p>}
+      {reason !== null && <p className="text-sm text-slate-500">{regradeUnavailableText(reason, locale)}</p>}
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-slate-900">Riwayat penilaian</h3>
+        <h3 className="text-sm font-semibold text-slate-900">{copy.history}</h3>
         <GradingHistoryList runs={runs.data} selectedId={selectedRunId ?? latest?.grading_run_id ?? null} onSelect={onSelectRun} />
       </div>
       {open && availability.available && (
@@ -121,7 +133,7 @@ function AdminRegrade({
           onQueued={(queued) => {
             setOpen(false);
             onQueued?.(queued);
-            showToast("Penilaian ulang berjalan di latar belakang.");
+            showToast(copy.queued);
           }}
           onClose={(afterError) => {
             setOpen(false);

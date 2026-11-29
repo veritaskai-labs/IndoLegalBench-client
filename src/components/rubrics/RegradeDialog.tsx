@@ -13,6 +13,8 @@ import { gradeErrorMessage } from "@/lib/grading/gradingRules";
 import { versionLabel } from "@/lib/rubrics/rubricVersion";
 import type { GradingRunQueued } from "@/types/grading";
 import type { RubricVersionSummary } from "@/types/rubric";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
 
 const BOX = "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
 
@@ -23,6 +25,20 @@ const BOX = "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 t
  * kunci tombol, dan pesan error datang dari ConfirmDialog; gateway dan daftar judge disuntikkan.
  * Nilai ulang hanya mengantre run (K-13, SCRUM-285): server membalas 202 dan halaman mengikuti progresnya.
  */
+const COPY = messages(
+  both({
+    title: ["Nilai ulang sesi ini?", "Re-grade this session?"],
+    confirm: ["Nilai ulang", "Re-grade"],
+    busy: ["Mengirim…", "Sending…"],
+    rubric: ["Versi rubrik", "Rubric version"],
+    version: ["Versi {n}", "Version {n}"],
+    note: [
+      "Hasil lama tetap tersimpan dengan rubrik dan penilainya sendiri. Hasil baru ditandai Terbaru.",
+      "Old results stay saved with their own rubric and judge. The new result is marked Latest.",
+    ],
+  }),
+);
+
 export function RegradeDialog({
   session,
   versions,
@@ -44,6 +60,7 @@ export function RegradeDialog({
   onQueued: (queued: GradingRunQueued) => void;
   onClose: (afterError: boolean) => void;
 }>) {
+  const copy = useText(COPY);
   const versionId = useId();
   const [version, setVersion] = useState(versionLabel(defaultVersion.version_no));
   const [judgeId, setJudgeId] = useState(defaultJudgeId);
@@ -57,9 +74,9 @@ export function RegradeDialog({
 
   return (
     <ConfirmDialog
-      title="Nilai ulang sesi ini?"
-      confirmLabel="Nilai ulang"
-      busyLabel="Mengirim…"
+      title={copy.title}
+      confirmLabel={copy.confirm}
+      busyLabel={copy.busy}
       confirmDisabled={judgeId === "" || !canStartGrading(estimate)}
       onConfirm={() => gateway.enqueue(session.id, { rubricVersion: version, judgeProviderId: judgeId })}
       errorMessage={gradeErrorMessage}
@@ -69,12 +86,12 @@ export function RegradeDialog({
       <div className="mt-3 space-y-3">
         <div>
           <label htmlFor={versionId} className="block text-sm font-medium text-slate-700">
-            Versi rubrik
+            {copy.rubric}
           </label>
           <select id={versionId} value={version} onChange={(event) => setVersion(event.target.value)} className={BOX}>
             {newestFirst.map((item) => (
               <option key={item.id} value={versionLabel(item.version_no)}>
-                {`Versi ${item.version_no}`}
+                {fill(copy.version, { n: item.version_no })}
               </option>
             ))}
           </select>
@@ -82,7 +99,7 @@ export function RegradeDialog({
         <JudgeProviderSelect value={judgeId} onChange={setJudgeId} api={judgeApi} />
         <GradeEstimateTable estimate={estimate} />
         <p className="text-sm text-slate-600">
-          Hasil lama tetap tersimpan dengan rubrik dan penilainya sendiri. Hasil baru ditandai Terbaru.
+          {copy.note}
         </p>
       </div>
     </ConfirmDialog>

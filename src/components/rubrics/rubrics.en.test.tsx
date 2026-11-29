@@ -27,8 +27,9 @@ describe("rubric components in English", () => {
   it("shows the empty list in English", () => {
     render(<RubricVersionList versions={[]} />);
 
-    expect(screen.getByText("No rubric version yet")).toBeInTheDocument();
-    expect(screen.getByText("A session cannot be graded until a version is active.")).toBeInTheDocument();
+    // The empty state is drawn twice: in the table for wide screens and in the cards for phones.
+    expect(screen.getAllByText("No rubric version yet")).toHaveLength(2);
+    expect(screen.getAllByText("A session cannot be graded until a version is active.")).toHaveLength(2);
   });
 
   it("names the grading history table and the empty history in English", () => {
