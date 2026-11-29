@@ -20,7 +20,7 @@ describe("sign-in result screens in English", () => {
 
   it("says the sign-in is being processed", () => {
     // Arrange
-    global.fetch = vi.fn(() => new Promise(() => {})) as unknown as typeof fetch;
+    global.fetch = vi.fn(() => new Promise(() => undefined)) as unknown as typeof fetch;
 
     // Act
     render(<AuthDoneHandler />);

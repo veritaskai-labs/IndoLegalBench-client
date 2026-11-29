@@ -85,7 +85,7 @@ describe("translated screens", () => {
     const hits = literals(source).filter(({ text }) => INDONESIAN.test(text)).map(({ text }) => text);
 
     // Assert
-    expect(hits.sort()).toEqual(["Muat ulang data", "Tidak ada catatan audit"]);
+    expect(hits.sort((a, b) => a.localeCompare(b))).toEqual(["Muat ulang data", "Tidak ada catatan audit"]);
   });
 
   it("leaves English markup and catalog entries alone", () => {

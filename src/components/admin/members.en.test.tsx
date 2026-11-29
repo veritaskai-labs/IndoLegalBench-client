@@ -101,7 +101,7 @@ describe("confirm modals in English", () => {
 
   it("shows the English processing label while the confirmation runs", async () => {
     // Arrange
-    render(<ActivateConfirmModal user={MEMBER} isOpen onClose={vi.fn()} onConfirm={() => new Promise(() => {})} />);
+    render(<ActivateConfirmModal user={MEMBER} isOpen onClose={vi.fn()} onConfirm={() => new Promise(() => undefined)} />);
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "Reactivate" }));
