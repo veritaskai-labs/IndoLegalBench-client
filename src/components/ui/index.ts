@@ -30,3 +30,4 @@ export * from "./BarChart";
 export * from "./PageTitle";
 
 export * from "./SideSheet";
+export * from "./HeroBackdrop";
