@@ -21,6 +21,7 @@ const GENERAL_TITLE = "Hasil penilaian sesi";
  * Nama sesi dan produk datang bersama hasilnya (server#114); tanpa keduanya, judul umum dipakai.
  */
 export default function SessionResultsReportPage() {
+  useLanguage();
   return (
     <GradedResultsGuard>
       <SessionResults />
@@ -30,7 +31,6 @@ export default function SessionResultsReportPage() {
 
 /** Komponen terpisah supaya hook fetch hanya berjalan setelah pagar peran meloloskan. */
 function SessionResults() {
-  useLanguage();
   const sessionId = decodeRouteParam(useParams<{ id: string }>().id);
   const results = useSessionResults(sessionId);
 

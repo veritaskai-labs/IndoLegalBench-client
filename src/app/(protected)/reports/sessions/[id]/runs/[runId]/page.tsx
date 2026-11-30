@@ -21,6 +21,7 @@ const GENERAL_TITLE = "Hasil penilaian";
  * mengarahkannya ke /reports; sesi yang masih berjalan hanya untuk Admin.
  */
 export default function ReportRunPage() {
+  useLanguage();
   return (
     <GradedResultsGuard>
       <ReportRun />
@@ -30,7 +31,6 @@ export default function ReportRunPage() {
 
 /** Komponen terpisah supaya hook fetch hanya berjalan setelah pagar peran meloloskan. */
 function ReportRun() {
-  useLanguage();
   const routeParams = useParams<{ id: string; runId: string }>();
   const run = useSessionRun(decodeRouteParam(routeParams.id), decodeRouteParam(routeParams.runId));
 
