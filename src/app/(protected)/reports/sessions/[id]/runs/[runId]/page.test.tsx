@@ -4,13 +4,23 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/apiClient";
 import { httpGradingGateway } from "@/lib/grading/gradingApi";
+import type { Role } from "@/types";
 import { resultMeta } from "@/test/resultMeta";
 import { gradingResponse } from "@/test/gradingFixtures";
 import ReportRunPage from "./page";
 
 // The page reads both ids from the URL; useParams hands them over still encoded.
 const params = vi.hoisted(() => ({ id: "s-1", runId: "run-1" }));
-vi.mock("next/navigation", () => ({ useParams: () => params }));
+const { replace, useAuthMock } = vi.hoisted(() => ({ replace: vi.fn(), useAuthMock: vi.fn() }));
+vi.mock("next/navigation", () => ({ useParams: () => params, useRouter: () => ({ replace }) }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: useAuthMock }));
+
+function signedInAs(role: Role) {
+  useAuthMock.mockReturnValue({
+    status: "authenticated",
+    user: { id: "u-1", name: "Uji", email: "u@veritask.test", role },
+  });
+}
 
 // gradingApi has its own request tests (stubbed fetch); here only the page's reaction matters.
 vi.mock("@/lib/grading/gradingApi", () => ({ httpGradingGateway: { results: vi.fn(), run: vi.fn() } }));
@@ -18,6 +28,8 @@ vi.mock("@/lib/grading/gradingApi", () => ({ httpGradingGateway: { results: vi.f
 const runRead = vi.mocked(httpGradingGateway.run);
 
 beforeEach(() => {
+  replace.mockReset();
+  signedInAs("admin");
   params.id = "s-1";
   params.runId = "run-1";
   runRead.mockReset();
@@ -110,5 +122,39 @@ describe("ReportRunPage (PBI-22 AC9, one run opened from Laporan)", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Hasil penilaian" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Memuat…");
+  });
+});
+
+// PBI-15 AC7, AC14, PBI-17 AC1, PBI-16 AC3: a pure Viewer must not read a session's results, even by typing the URL.
+describe("ReportRunPage (SCRUM-227 fix: closed to a pure Viewer)", () => {
+  it("sends a viewer to Laporan and renders and requests nothing", () => {
+    signedInAs("viewer");
+    runRead.mockResolvedValue(gradingResponse());
+
+    render(<ReportRunPage />);
+
+    expect(replace).toHaveBeenCalledWith("/reports");
+    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
+    expect(runRead).not.toHaveBeenCalled();
+  });
+
+  it.each<Role>(["admin", "contributor", "developer_ai"])("does not redirect %s", (role) => {
+    signedInAs(role);
+    runRead.mockResolvedValue(gradingResponse());
+
+    render(<ReportRunPage />);
+
+    expect(replace).not.toHaveBeenCalled();
+    expect(runRead).toHaveBeenCalled();
+  });
+
+  it("waits while the role is still loading, without redirecting or requesting", () => {
+    useAuthMock.mockReturnValue({ status: "loading" });
+    runRead.mockResolvedValue(gradingResponse());
+
+    render(<ReportRunPage />);
+
+    expect(replace).not.toHaveBeenCalled();
+    expect(runRead).not.toHaveBeenCalled();
   });
 });
