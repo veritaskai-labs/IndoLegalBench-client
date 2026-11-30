@@ -33,13 +33,13 @@ export function AuditTable({ entries, onRowClick }: Readonly<Props>) {
   const locale = useLocale();
   const headings = HEADINGS[locale];
   return (
-    <table className="w-full text-left text-sm">
+    <table className="w-full min-w-[720px] table-fixed text-left text-sm">
       <thead className="bg-surface text-sm font-medium text-ink-soft">
         <tr>
-          <th className="py-3 px-4">{headings.time}</th>
-          <th className="py-3 px-4">{headings.actor}</th>
+          <th className="w-[26%] py-3 px-4">{headings.time}</th>
+          <th className="w-[26%] py-3 px-4">{headings.actor}</th>
           <th className="py-3 px-4">{headings.action}</th>
-          <th className="py-3 px-4">{headings.object}</th>
+          <th className="w-[16%] py-3 px-4">{headings.object}</th>
         </tr>
       </thead>
       <tbody>
@@ -54,10 +54,10 @@ export function AuditTable({ entries, onRowClick }: Readonly<Props>) {
               <ActorCell entry={item} locale={locale} />
             </td>
             <td className="py-3 px-4 text-slate-700">{auditActionSentence(item, locale)}</td>
-            <td className="py-3 px-4 text-slate-700">
+            <td className="py-3 px-4 break-words text-slate-700">
               {auditObjectNoun(item.entity_type, locale)}{" "}
               {item.entity_label ?? (
-                <span className="font-mono text-xs text-slate-500">{item.entity_id}</span>
+                <span className="font-mono text-xs break-all text-slate-500">{item.entity_id}</span>
               )}
             </td>
           </tr>

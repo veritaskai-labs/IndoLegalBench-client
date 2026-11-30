@@ -365,6 +365,23 @@ describe("AdminMembersPage, existing paths", () => {
     expect(await screen.findByText("Budi Author")).toBeInTheDocument();
   });
 
+  it("shows Tambah pengguna as a black button with the plus icon on the left (SCRUM-391)", async () => {
+    await renderList([ADMIN]);
+
+    const button = screen.getByRole("button", { name: "Tambah pengguna" });
+    expect(button).toHaveClass("bg-ink", "text-paper");
+    expect(button.firstElementChild).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("keeps the role chevron as far from the right edge as the text is from the left (SCRUM-391)", async () => {
+    await renderList([ADMIN, AUTHOR]);
+
+    const select = screen.getByLabelText("Ubah peran Budi Author");
+    expect(select).toHaveClass("appearance-none", "pl-3", "pr-9");
+    expect(select.nextElementSibling).toHaveClass("right-3");
+    expect(select.nextElementSibling).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("closes the add dialog on Batal without calling the server", async () => {
     await renderList([ADMIN]);
 

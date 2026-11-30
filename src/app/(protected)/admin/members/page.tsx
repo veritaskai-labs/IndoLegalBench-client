@@ -247,7 +247,7 @@ export default function AdminMembersPage() {
           </div>
         </div>
 
-        <Button variant="accent" onClick={() => setIsCreateOpen(true)}>
+        <Button onClick={() => setIsCreateOpen(true)}>
           <Icon name="tambah" />
           {copy.add}
         </Button>
@@ -336,18 +336,24 @@ export default function AdminMembersPage() {
                   </td>
                   <td className="truncate px-4 py-3 text-ink-soft">{user.email}</td>
                   <td className="px-4 py-3">
-                    <select
-                      aria-label={fill(copy.changeRole, { name: user.name })}
-                      value={user.role}
-                      disabled={!user.is_active || isSelf}
-                      title={isSelf ? copy.selfLocked : undefined}
-                      onChange={(e) => handleRoleChange(user, e.target.value as Role)}
-                      className="h-8 w-full cursor-pointer rounded-control border-0 bg-surface px-3 text-sm text-ink hover:bg-surface-press disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-subtle"
-                    >
-                      {roleOptions(locale).map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </select>
+                    <span className="relative block">
+                      <select
+                        aria-label={fill(copy.changeRole, { name: user.name })}
+                        value={user.role}
+                        disabled={!user.is_active || isSelf}
+                        title={isSelf ? copy.selfLocked : undefined}
+                        onChange={(e) => handleRoleChange(user, e.target.value as Role)}
+                        className="peer h-8 w-full cursor-pointer appearance-none rounded-control border-0 bg-surface pr-9 pl-3 text-sm text-ink hover:bg-surface-press disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-subtle"
+                      >
+                        {roleOptions(locale).map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                      <Icon
+                        name="bawah"
+                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink peer-disabled:text-subtle"
+                      />
+                    </span>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
