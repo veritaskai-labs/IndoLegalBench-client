@@ -22,6 +22,7 @@ export const ICON = {
   info: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5M12 8v.5",
   peringatan: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v6M12 16.5v.5",
   panahKanan: "M5 12h14M13 6l6 6-6 6",
+  bawah: "m6 9 6 6 6-6",
   kembali: "M15 18l-6-6 6-6",
   unduh: "M12 3v12M7 10l5 5 5-5M5 21h14",
   cari: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-3.5-3.5",
