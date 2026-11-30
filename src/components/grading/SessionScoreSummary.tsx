@@ -32,7 +32,7 @@ export function SessionScoreSummary({ scores, versionLabel }: Readonly<{ scores:
               <span className="sr-only">{copy.group}</span>
             </th>
             {SCORE_PATHS.map((path) => (
-              <th key={path} scope="col" className="px-3 py-2 text-right font-medium">
+              <th key={path} scope="col" className="px-3 py-2 text-left font-medium">
                 <span className="inline-flex items-center gap-1.5">
                   {scorePathLabel(path, locale)}
                   <InfoTip label={scorePathLabel(path, locale)} text={scoreHelp(path, versionLabel, locale)} />
@@ -51,7 +51,7 @@ export function SessionScoreSummary({ scores, versionLabel }: Readonly<{ scores:
                   {scoreGroupLabel(group, locale)}
                 </th>
                 {SCORE_PATHS.map((path) => (
-                  <td key={path} className={`border-t border-line-soft px-3 py-2.5 text-right tabular-nums text-ink ${combined ? "font-semibold" : ""}`}>
+                  <td key={path} className={`border-t border-line-soft px-3 py-2.5 text-left tabular-nums text-ink ${combined ? "font-semibold" : ""}`}>
                     {cells[path]}
                   </td>
                 ))}

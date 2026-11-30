@@ -49,4 +49,18 @@ describe("SessionScoreSummary (PBI-14 AC1, AC3, PBI-11 AC9)", () => {
 
     expect(rowCells(screen.getByRole("table", { name: "Skor sesi" }), "Test")).toEqual(["–", "–", "–"]);
   });
+
+  // SCRUM-397: every column reads from the left, number columns included.
+  it("aligns every header and cell to the left, not to the right", () => {
+    // Arrange
+    render(<SessionScoreSummary scores={gradingResponse().scores} versionLabel="Versi 1" />);
+    const table = screen.getByRole("table", { name: "Skor sesi" });
+
+    // Act
+    const cells = [...within(table).getAllByRole("columnheader"), ...within(table).getAllByRole("cell")];
+
+    // Assert
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells) expect(cell).not.toHaveClass("text-right");
+  });
 });
