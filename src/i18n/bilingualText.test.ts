@@ -1,6 +1,6 @@
 // PBI-26 AC2 (text goes through the id/en catalogs) and AC4 (legal terms stay Indonesian in English).
 import { describe, expect, it } from "vitest";
-import { fileOf, filesWith, sourceFiles, violations } from "@/test/sourceFiles";
+import { sourceFiles, violations } from "@/test/sourceFiles";
 
 const files = sourceFiles("src").filter((file) => !file.path.startsWith("src/lib/generated/"));
 
@@ -55,25 +55,6 @@ const TEXT_PROP = new RegExp(
 );
 const COMMENT = /^\s*(?:\/\/|\*|\/\*|\{\s*\/\*)/;
 
-// Reported bugs. Delete the entry once its fix lands; the last test fails until you do.
-const KNOWN: Record<string, string> = {
-  "src/app/(protected)/admin/audit/page.tsx": "SCRUM-?",
-  "src/app/(protected)/admin/members/page.tsx": "SCRUM-?",
-  "src/app/(protected)/dashboard/page.tsx": "SCRUM-?",
-  "src/app/auth/done/AuthDoneHandler.tsx": "SCRUM-?",
-  "src/app/forbidden/page.tsx": "SCRUM-?",
-  "src/components/admin/ActivateConfirmModal.tsx": "SCRUM-?",
-  "src/components/admin/CreateUserModal.tsx": "SCRUM-?",
-  "src/components/admin/DeactivateConfirmModal.tsx": "SCRUM-?",
-  "src/components/admin/FilterPopover.tsx": "SCRUM-?",
-  "src/components/admin/PendingReviewsModal.tsx": "SCRUM-?",
-  "src/components/audit/AuditFilterBar.tsx": "SCRUM-?",
-  "src/components/dashboard/CaseCountCards.tsx": "SCRUM-?",
-  "src/components/dashboard/NeedsReassignmentCard.tsx": "SCRUM-?",
-  "src/components/notifications/NotificationBell.tsx": "SCRUM-?",
-  "src/components/ui/LoadingSkeleton.tsx": "SCRUM-?",
-};
-
 // shortcut: one line at a time, JSX text and text props only; constant tables are left to the manual checklist.
 const found = violations(
   files.filter(({ path }) => path.endsWith(".tsx")),
@@ -82,10 +63,6 @@ const found = violations(
 
 describe("interface text goes through the catalogs (PBI-26 AC2)", () => {
   it("no JSX text or text prop is written in Indonesian only", () => {
-    expect(found.filter((hit) => !(fileOf(hit) in KNOWN))).toEqual([]);
-  });
-
-  it("the known list is still accurate", () => {
-    expect(filesWith(found)).toEqual(new Set(Object.keys(KNOWN)));
+    expect(found).toEqual([]);
   });
 });
