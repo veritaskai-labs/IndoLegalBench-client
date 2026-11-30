@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { setLanguage } from "@/i18n/languageStore";
 import { saveBlob } from "@/lib/browserDownload";
 import { ApiError } from "@/lib/apiClient";
 import type { TrendGateway, TrendQuery } from "@/lib/reports/trend/trendApi";
@@ -51,8 +52,49 @@ describe("TrendPdfButton (AC8)", () => {
 
     // Assert
     await waitFor(() => expect(saveBlob).toHaveBeenCalledTimes(1));
-    expect(pdf).toHaveBeenCalledWith({ ...QUERY, metric: "llm", range: "6m" });
-    expect(saveBlob).toHaveBeenCalledWith(file, "tren-11111111-1111-4111-8111-111111111111-test-llm-6m.pdf");
+    expect(pdf).toHaveBeenCalledWith({ ...QUERY, metric: "llm", range: "6m" }, "id");
+    expect(saveBlob).toHaveBeenCalledWith(file, "tren-11111111-1111-4111-8111-111111111111-test-llm-6m-id.pdf");
+  });
+
+  // Positive
+  it("asks for the English PDF and names the file after it while the interface is English", async () => {
+    // Arrange
+    setLanguage("en");
+    const user = userEvent.setup();
+    const file = new Blob(["%PDF-1.7"], { type: "application/pdf" });
+    const pdf = vi.fn().mockResolvedValue(file);
+    render(<TrendPdfButton query={QUERY} gateway={gatewayWith(pdf)} />);
+
+    // Act
+    await user.click(screen.getByRole("button", { name: "Download PDF" }));
+
+    // Assert
+    await waitFor(() => expect(saveBlob).toHaveBeenCalledTimes(1));
+    expect(pdf).toHaveBeenCalledWith(QUERY, "en");
+    expect(saveBlob).toHaveBeenCalledWith(file, "tren-11111111-1111-4111-8111-111111111111-test-total-all-en.pdf");
+  });
+
+  // Edge case: the file is named after the language it was requested in, not the language when the answer arrives.
+  it("names the file after the language it asked for when the language changes during the request", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    let finish: (file: Blob) => void = () => undefined;
+    const pdf = vi.fn().mockReturnValue(
+      new Promise<Blob>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    render(<TrendPdfButton query={QUERY} gateway={gatewayWith(pdf)} />);
+
+    // Act
+    await user.click(screen.getByRole("button", { name: "Unduh PDF" }));
+    act(() => setLanguage("en"));
+    finish(new Blob(["%PDF-1.7"]));
+
+    // Assert
+    await waitFor(() => expect(saveBlob).toHaveBeenCalledTimes(1));
+    expect(pdf).toHaveBeenCalledWith(QUERY, "id");
+    expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), "tren-11111111-1111-4111-8111-111111111111-test-total-all-id.pdf");
   });
 
   // Edge case

@@ -104,7 +104,7 @@ describe("httpTrendGateway.pdf (GET /reports/trend/pdf)", () => {
     fetchMock.mockResolvedValue(fakeResponse(200, undefined, file));
 
     // Act
-    const result = await httpTrendGateway.pdf({ ...QUERY, metric: "deterministic", range: "12m" });
+    const result = await httpTrendGateway.pdf({ ...QUERY, metric: "deterministic", range: "12m" }, "id");
 
     // Assert
     expect(result).toBe(file);
@@ -116,8 +116,23 @@ describe("httpTrendGateway.pdf (GET /reports/trend/pdf)", () => {
       score_scope: "test",
       metric: "deterministic",
       range: "12m",
+      language: "id",
     });
     expect(init).toMatchObject({ credentials: "include" });
+  });
+
+  // The trend PDF has no saved language to fall back on: without the parameter the server answers in English.
+  // Positive
+  it.each(["en", "id"] as const)("asks the server for the %s language", async (language) => {
+    // Arrange
+    fetchMock.mockResolvedValue(fakeResponse(200, undefined, new Blob(["%PDF-1.7"])));
+
+    // Act
+    await httpTrendGateway.pdf(QUERY, language);
+
+    // Assert
+    const parsed = new URL(fetchMock.mock.calls[0][0] as string);
+    expect(parsed.searchParams.get("language")).toBe(language);
   });
 
   // Negative
@@ -127,7 +142,7 @@ describe("httpTrendGateway.pdf (GET /reports/trend/pdf)", () => {
     fetchMock.mockResolvedValue(fakeResponse(403, { code: "TREND_SCOPE_FORBIDDEN" }));
 
     // Act
-    const failure = await httpTrendGateway.pdf({ ...QUERY, scope: "dev_test" }).catch((error: unknown) => error);
+    const failure = await httpTrendGateway.pdf({ ...QUERY, scope: "dev_test" }, "en").catch((error: unknown) => error);
 
     // Assert
     expect(failure).toMatchObject({ status: 403, code: "TREND_SCOPE_FORBIDDEN" });
