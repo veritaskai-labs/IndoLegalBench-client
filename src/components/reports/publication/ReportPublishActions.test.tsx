@@ -145,3 +145,26 @@ describe("ReportPublishActions link to the published reports (SCRUM-392)", () =>
     expect(screen.getByRole("link", { name: "Lihat daftar laporan terbit" })).toHaveAttribute("href", "/reports/published");
   });
 });
+
+// SCRUM-396 (PBI-25): the Terbitkan button is black like every other primary button, never purple.
+describe("ReportPublishActions Terbitkan colour (SCRUM-396)", () => {
+  it("shows Terbitkan as a black button to Admin", () => {
+    // Arrange + Act
+    render(<ReportPublishActions report={firstReport({ id: "r-1" })} gateway={fakeGateway()} onChanged={vi.fn()} />);
+
+    // Assert
+    const button = screen.getByRole("button", { name: "Terbitkan" });
+    expect(button).toHaveClass("bg-ink", "text-paper");
+    expect(button.className).not.toMatch(/indigo/);
+  });
+
+  it("keeps the black Terbitkan button turned off for a report with dev scores", () => {
+    // Arrange + Act
+    render(<ReportPublishActions report={devTestReport()} gateway={fakeGateway()} onChanged={vi.fn()} />);
+
+    // Assert
+    const button = screen.getByRole("button", { name: "Terbitkan" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveClass("bg-ink");
+  });
+});
