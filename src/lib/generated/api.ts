@@ -6816,6 +6816,11 @@ export interface components {
              * @description Jumlah kasus yang sama pada segmen garis titik ini; semua titik di satu segmen memakai kumpulan kasus yang sama, jadi nilainya sama. 0 bila tidak ada kasus yang sama
              */
             case_count: number;
+            /**
+             * Connected
+             * @description Garis dari titik sebelumnya ke titik ini digambar. False untuk titik pertama, titik tanpa nilai, bulan tanpa kasus yang sama dengan bulan sebelumnya, dan (skor dev atau All) bulan yang beda versi rubrik, model penilai, atau suite. Putus-putus atau tidak ditentukan breaks
+             */
+            connected: boolean;
         };
         /**
          * TrendRange
@@ -6846,7 +6851,7 @@ export interface components {
             points: components["schemas"]["TrendPointRead"][];
             /**
              * Warnings
-             * @description NO_SHARED_CASES: ada garis tanpa kasus yang sama, nilainya tidak digambar
+             * @description NO_SHARED_CASES: ada bulan tanpa kasus yang sama dengan bulan sebelumnya, garisnya tidak digambar. Hanya untuk skor dev dan All: RUBRIC_VERSION_BREAK, JUDGE_MODEL_BREAK, SUITE_VERSION_BREAK, garis ke bulan yang beda syarat itu tidak digambar. Urut menurut bulan, tiap kode sekali
              */
             warnings: string[];
         };
