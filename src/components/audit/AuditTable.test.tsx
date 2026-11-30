@@ -36,6 +36,17 @@ describe("AuditTable", () => {
     expect(row).toHaveTextContent("c1");
   });
 
+  it("gives Objek the narrowest column so Waktu, Pelaku and Aksi get more room (SCRUM-391)", () => {
+    render(<AuditTable entries={[entry()]} onRowClick={vi.fn()} />);
+
+    expect(screen.getByRole("table")).toHaveClass("table-fixed");
+    const [time, actor, action, object] = screen.getAllByRole("columnheader");
+    expect(time).toHaveClass("w-[26%]");
+    expect(actor).toHaveClass("w-[26%]");
+    expect(action.className).not.toMatch(/\bw-/);
+    expect(object).toHaveClass("w-[16%]");
+  });
+
   // Positive: F-06 and K-07, the action reads as a sentence with who did it, not a system code.
   it("shows the action as a sentence instead of the system code", () => {
     render(<AuditTable entries={[entry({ action: "case.submitted" })]} onRowClick={vi.fn()} />);

@@ -97,7 +97,7 @@ export function GradingHistoryList({ runs, selectedId = null, onSelect }: Props)
           <thead className="bg-surface text-left text-ink-soft">
             <tr>
               {columns.map((column) => (
-                <th key={column} scope="col" className={`whitespace-nowrap px-3 py-2 font-medium ${column === copy.cost ? "text-right" : ""}`}>
+                <th key={column} scope="col" className="whitespace-nowrap px-3 py-2 font-medium">
                   {column}
                 </th>
               ))}
@@ -115,7 +115,7 @@ export function GradingHistoryList({ runs, selectedId = null, onSelect }: Props)
                   <StatusBadge row={row} />
                 </td>
                 <td className="whitespace-nowrap border-t border-line-soft px-3 py-2.5 align-top text-muted">{row.triggeredAt}</td>
-                <td className="whitespace-nowrap border-t border-line-soft px-3 py-2.5 text-right align-top tabular-nums text-ink">
+                <td className="whitespace-nowrap border-t border-line-soft px-3 py-2.5 align-top tabular-nums text-ink">
                   {row.cost ?? DASH}
                 </td>
               </tr>

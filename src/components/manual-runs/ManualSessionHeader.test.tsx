@@ -6,8 +6,7 @@ import { ManualSessionHeader } from "./ManualSessionHeader";
 import { PROGRESS_POLL_MS } from "@/hooks/useMeasurementProgress";
 import { ApiError } from "@/lib/apiClient";
 import type { GradingGateway } from "@/lib/grading/gradingApi";
-import { gradingProgress } from "@/test/gradingFixtures";
-import type { SessionGradingResponse } from "@/types/grading";
+import { gradingProgress, gradingResponse, gradingRunSummary } from "@/test/gradingFixtures";
 import type { ManualSessionDetail } from "@/types/measurement";
 import type { Role } from "@/types";
 
@@ -113,7 +112,7 @@ function fakeGradingGateway(progress: GradingGateway["progress"] = () => Promise
     progress: vi.fn(progress),
     estimate: vi.fn(),
     results: vi.fn().mockRejectedValue(new ApiError(404, "GRADING_NOT_FOUND")),
-    runs: vi.fn(),
+    runs: vi.fn().mockResolvedValue([]),
     run: vi.fn(),
     sessions: vi.fn(),
   };
@@ -681,7 +680,7 @@ describe("ManualSessionHeader (PBI-22 AC8, AC9, AC10, AC12, AC13)", () => {
 
   it("offers Unduh skor once a finalized session has a grading result", async () => {
     const gradingGateway = fakeGradingGateway();
-    gradingGateway.results = vi.fn().mockResolvedValue({} as SessionGradingResponse);
+    gradingGateway.results = vi.fn().mockResolvedValue(gradingResponse());
 
     render(
       <ManualSessionHeader
@@ -732,7 +731,7 @@ describe("ManualSessionHeader (PBI-22 AC8, AC9, AC10, AC12, AC13)", () => {
       expect(screen.getByRole("button", { name: "Unduh skor" })).toBeDisabled();
       expect(gradingGateway.results).toHaveBeenCalledTimes(1);
 
-      vi.mocked(gradingGateway.results).mockResolvedValue({} as SessionGradingResponse);
+      vi.mocked(gradingGateway.results).mockResolvedValue(gradingResponse());
       await act(async () => {
         await vi.advanceTimersByTimeAsync(5000);
       });
@@ -762,5 +761,109 @@ describe("ManualSessionHeader English", () => {
     expect(screen.getByText("Filling progress")).toBeInTheDocument();
     expect(screen.getByText("LegalHero")).toBeInTheDocument();
     expect(screen.getByText("Paket Premium 299k")).toBeInTheDocument();
+  });
+});
+
+// SCRUM-397: once a manual session is graded, the page shows the same results as the automatic one.
+describe("ManualSessionHeader grading results (SCRUM-397)", () => {
+  function renderGraded({
+    role = "admin",
+    results = vi.fn().mockResolvedValue(gradingResponse()),
+    runs = vi.fn().mockResolvedValue([gradingRunSummary()]),
+  }: { role?: Role; results?: GradingGateway["results"]; runs?: GradingGateway["runs"] } = {}) {
+    const gradingGateway = { ...fakeGradingGateway(), results, runs };
+    render(
+      <ManualSessionHeader
+        session={createMockDetail({ status: "graded", filled_answers: 50, total_answers: 50 })}
+        role={role}
+        unfilledOnly={false}
+        onToggleUnfilled={vi.fn()}
+        onSessionUpdated={vi.fn()}
+        gradingGateway={gradingGateway}
+      />,
+    );
+    return gradingGateway;
+  }
+
+  // Positive: the three parts the ticket asks for.
+  it("shows the grading results, the average scores per case and the grading history to an admin", async () => {
+    // Arrange + Act
+    const gateway = renderGraded();
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Hasil penilaian" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Rata-rata skor" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Skor per kasus" })).toBeInTheDocument();
+    expect(await screen.findByRole("table", { name: "Riwayat penilaian" })).toBeInTheDocument();
+    expect(gateway.runs).toHaveBeenCalledWith("session-1");
+  });
+
+  it("links the rubric version to the rubric list for an admin", async () => {
+    // Arrange + Act
+    renderGraded();
+
+    // Assert
+    expect(await screen.findByRole("link", { name: "Versi 1" })).toHaveAttribute("href", "/admin/rubrics");
+  });
+
+  // Negative: the history endpoint is Admin only, so a contributor never calls it.
+  it("shows the results to a contributor without the history and without the rubric link", async () => {
+    // Arrange + Act
+    const gateway = renderGraded({ role: "contributor" });
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Hasil penilaian" })).toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Riwayat penilaian" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Versi 1" })).not.toBeInTheDocument();
+    expect(gateway.runs).not.toHaveBeenCalled();
+  });
+
+  // The Grade button already sits in the header, so the results must not add a second one.
+  it("does not add a second grade action next to the results", async () => {
+    // Arrange + Act
+    renderGraded();
+    await screen.findByRole("heading", { name: "Hasil penilaian" });
+
+    // Assert
+    expect(screen.queryByRole("button", { name: "Nilai" })).not.toBeInTheDocument();
+  });
+
+  // Edge: nothing to show before the first grading, and no "not graded yet" box on a manual session.
+  it("shows no results section while the session has not been graded", async () => {
+    // Arrange + Act
+    const gateway = renderGraded({ results: vi.fn().mockRejectedValue(new ApiError(404, "GRADING_NOT_FOUND")) });
+    await waitFor(() => expect(gateway.results).toHaveBeenCalled());
+
+    // Assert
+    expect(screen.queryByRole("heading", { name: "Hasil penilaian" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Sesi ini belum dinilai.")).not.toBeInTheDocument();
+  });
+
+  // Negative: a failed load is visible and can be retried.
+  it("shows the load error with a retry button and loads again on retry", async () => {
+    // Arrange
+    const results = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError(500, "INTERNAL"))
+      .mockResolvedValue(gradingResponse());
+    renderGraded({ results });
+
+    // Act
+    await userEvent.click(await screen.findByRole("button", { name: "Coba lagi" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Hasil penilaian" })).toBeInTheDocument();
+    expect(results).toHaveBeenCalledTimes(2);
+  });
+
+  // Negative: a failed history load must not hide the results above it.
+  it("keeps the results and shows a retry for the history when the history fails to load", async () => {
+    // Arrange + Act
+    renderGraded({ runs: vi.fn().mockRejectedValue(new ApiError(500, "INTERNAL")) });
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Hasil penilaian" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Coba lagi" })).toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Riwayat penilaian" })).not.toBeInTheDocument();
   });
 });

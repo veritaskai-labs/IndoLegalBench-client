@@ -173,4 +173,17 @@ describe("GradingHistoryList choosing a run (K-17/K-18, SCRUM-283)", () => {
     // Assert
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
+
+  // SCRUM-397: the Biaya column reads from the left like the rest.
+  it("aligns the cost column to the left, not to the right", () => {
+    // Arrange
+    render(<GradingHistoryList runs={[gradingResponse()]} />);
+    const table = within(screen.getByRole("table", { name: "Riwayat penilaian" }));
+
+    // Act
+    const cells = [...table.getAllByRole("columnheader"), ...table.getAllByRole("cell")];
+
+    // Assert
+    for (const cell of cells) expect(cell).not.toHaveClass("text-right");
+  });
 });
