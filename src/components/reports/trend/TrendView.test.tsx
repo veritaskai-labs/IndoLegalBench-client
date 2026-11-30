@@ -350,7 +350,10 @@ describe("TrendView result states", () => {
 
     // Assert
     await waitFor(() =>
-      expect(trendGateway.pdf).toHaveBeenCalledWith({ productId: "p-a", scope: "test", metric: "llm", range: "all" }),
+      expect(trendGateway.pdf).toHaveBeenCalledWith(
+        { productId: "p-a", scope: "test", metric: "llm", range: "all" },
+        "id",
+      ),
     );
   });
 });
