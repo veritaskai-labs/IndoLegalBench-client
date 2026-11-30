@@ -41,10 +41,10 @@ describe("AuditTable", () => {
 
     expect(screen.getByRole("table")).toHaveClass("table-fixed");
     const [time, actor, action, object] = screen.getAllByRole("columnheader");
-    expect(time).toHaveClass("w-[22%]");
+    expect(time).toHaveClass("w-[26%]");
     expect(actor).toHaveClass("w-[26%]");
     expect(action.className).not.toMatch(/\bw-/);
-    expect(object).toHaveClass("w-[18%]");
+    expect(object).toHaveClass("w-[16%]");
   });
 
   // Positive: F-06 and K-07, the action reads as a sentence with who did it, not a system code.

@@ -36,10 +36,10 @@ export function AuditTable({ entries, onRowClick }: Readonly<Props>) {
     <table className="w-full min-w-[720px] table-fixed text-left text-sm">
       <thead className="bg-surface text-sm font-medium text-ink-soft">
         <tr>
-          <th className="w-[22%] py-3 px-4">{headings.time}</th>
+          <th className="w-[26%] py-3 px-4">{headings.time}</th>
           <th className="w-[26%] py-3 px-4">{headings.actor}</th>
           <th className="py-3 px-4">{headings.action}</th>
-          <th className="w-[18%] py-3 px-4">{headings.object}</th>
+          <th className="w-[16%] py-3 px-4">{headings.object}</th>
         </tr>
       </thead>
       <tbody>
