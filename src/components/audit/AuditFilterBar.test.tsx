@@ -206,4 +206,16 @@ describe("AuditFilterBar", () => {
     expect(input).toHaveValue("PHK");
     expect(input).toHaveAttribute("maxLength", "64");
   });
+
+  it.each(["Jenis data", "Pelaku"])(
+    "keeps the %s chevron as far from the right edge as the text is from the left (SCRUM-391)",
+    (label) => {
+      setup();
+
+      const select = screen.getByLabelText(label);
+      expect(select).toHaveClass("appearance-none", "px-2.5", "pr-9");
+      expect(select.nextElementSibling).toHaveClass("right-2.5");
+      expect(select.nextElementSibling).toHaveAttribute("aria-hidden", "true");
+    },
+  );
 });
