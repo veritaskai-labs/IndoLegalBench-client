@@ -94,18 +94,18 @@ describe("supportsInlinePdf (Fase 0 K5)", () => {
 
 describe("reportPdfFileName", () => {
   // Same name as the server's Content-Disposition (pdf.py report_pdf_filename): the id, never the typed title.
-  it("names the file after the report id", () => {
-    expect(reportPdfFileName("8f1c2d3e-0000-4000-8000-000000000001")).toBe(
-      "laporan-8f1c2d3e-0000-4000-8000-000000000001.pdf",
+  it.each(["en", "id"] as const)("names the file after the report id and the %s language", (language) => {
+    expect(reportPdfFileName("8f1c2d3e-0000-4000-8000-000000000001", language)).toBe(
+      `laporan-8f1c2d3e-0000-4000-8000-000000000001-${language}.pdf`,
     );
   });
 
   // Negative: the id comes from the URL, so anything that could act as a path is replaced.
   it.each([
-    ["../../etc", "laporan-------etc.pdf"],
-    ["a/b\\c", "laporan-a-b-c.pdf"],
+    ["../../etc", "laporan-------etc-en.pdf"],
+    ["a/b\\c", "laporan-a-b-c-en.pdf"],
   ])("keeps the unsafe id %j out of the file name", (id, name) => {
-    expect(reportPdfFileName(id)).toBe(name);
+    expect(reportPdfFileName(id, "en")).toBe(name);
   });
 });
 
