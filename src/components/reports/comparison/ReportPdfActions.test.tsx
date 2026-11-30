@@ -204,3 +204,44 @@ describe("ReportPdfActions: preview", () => {
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:report-pdf");
   });
 });
+
+// SCRUM-396 (PBI-25): the Unduh PDF buttons are black like every other primary button, never purple.
+describe("ReportPdfActions button colour (SCRUM-396)", () => {
+  it("shows Unduh PDF as a black button on the report page", () => {
+    // Arrange
+    render(<ReportPdfActions reportId={REPORT_ID} gateway={gatewayWith(vi.fn())} canPreview />);
+
+    // Act
+    const button = screen.getByRole("button", { name: "Unduh PDF" });
+
+    // Assert
+    expect(button).toHaveClass("bg-ink", "text-paper");
+    expect(button.className).not.toMatch(/indigo/);
+  });
+
+  it("shows Unduh PDF as a black button inside the preview dialog", async () => {
+    // Arrange
+    render(<ReportPdfActions reportId={REPORT_ID} gateway={gatewayWith(vi.fn().mockResolvedValue(pdfFile))} canPreview />);
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Pratinjau PDF" }));
+    const dialog = screen.getByRole("dialog", { name: "Pratinjau PDF" });
+    await within(dialog).findByTitle("Pratinjau PDF laporan");
+    const button = within(dialog).getByRole("button", { name: "Unduh PDF" });
+
+    // Assert
+    expect(button).toHaveClass("bg-ink", "text-paper");
+    expect(button.className).not.toMatch(/indigo/);
+  });
+
+  it("keeps the black Unduh PDF button turned off while the PDF is being made", async () => {
+    // Arrange
+    render(<ReportPdfActions reportId={REPORT_ID} gateway={gatewayWith(vi.fn(() => new Promise<Blob>(() => {})))} canPreview />);
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Unduh PDF" }));
+
+    // Assert
+    expect(screen.getByRole("button", { name: "Unduh PDF" })).toBeDisabled();
+  });
+});

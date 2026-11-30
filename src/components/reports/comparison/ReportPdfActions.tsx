@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
+import { Button } from "@/components/ui/Button";
 import { openAsModal } from "@/components/ui/ConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -13,8 +14,6 @@ import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsAp
 
 const BUTTON =
   "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
-const PRIMARY =
-  "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
 
 const COPY = messages(
   both({
@@ -114,9 +113,9 @@ export function ReportPdfActions({
           {copy.preview}
         </button>
       )}
-      <button type="button" className={PRIMARY} onClick={download} disabled={loading}>
+      <Button type="button" variant="primary" size="sm" onClick={download} disabled={loading}>
         {copy.download}
-      </button>
+      </Button>
       {!previewable && <span className="text-xs text-slate-500">{copy.unsupported}</span>}
       {error && !open && (
         <p role="alert" className="w-full text-sm text-red-700">
@@ -153,9 +152,9 @@ export function ReportPdfActions({
             />
           )}
           <div className="mt-3 flex justify-end">
-            <button type="button" className={PRIMARY} onClick={download} disabled={!previewUrl}>
+            <Button type="button" variant="primary" size="sm" onClick={download} disabled={!previewUrl}>
               {copy.download}
-            </button>
+            </Button>
           </div>
         </dialog>
       )}
