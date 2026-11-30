@@ -151,12 +151,12 @@ describe("sessionsErrorMessage (AC8, Laporan list)", () => {
   });
 });
 
-// server#133 list_graded_sessions answers 403 to every other role, so the list is not offered to them.
-// The API stays the real gate (AGENTS.md: hiding alone is not enough).
-describe("canSeeGradedSessions (PBI-14 AC8, PBI-24 AC10: Contributor has Viewer rights under Laporan)", () => {
+// A pure Viewer sees test scores only (PBI-15 AC7, AC14, PBI-17 AC1) and no case content (PBI-16 AC3), so the list of
+// graded sessions is not offered to them. The API stays the real gate (AGENTS.md: hiding alone is not enough).
+describe("canSeeGradedSessions (SCRUM-227 fix: hidden from a pure Viewer)", () => {
   it.each<[Role, boolean]>([
     ["admin", true],
-    ["viewer", true],
+    ["viewer", false],
     ["contributor", true],
     ["developer_ai", false],
   ])("answers %s with %s", (role, allowed) => {

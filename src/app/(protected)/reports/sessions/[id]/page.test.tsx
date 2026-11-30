@@ -5,12 +5,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
 import { httpGradingGateway } from "@/lib/grading/gradingApi";
 import { gradedAttempt, gradedCase, gradingResponse } from "@/test/gradingFixtures";
+import type { Role } from "@/types";
 import { resultMeta } from "@/test/resultMeta";
 import SessionResultsReportPage from "./page";
 
 // The page reads the id from the URL; useParams hands it over still encoded.
 const params = vi.hoisted(() => ({ id: "s-1" }));
-vi.mock("next/navigation", () => ({ useParams: () => params }));
+const { replace, useAuthMock } = vi.hoisted(() => ({ replace: vi.fn(), useAuthMock: vi.fn() }));
+vi.mock("next/navigation", () => ({ useParams: () => params, useRouter: () => ({ replace }) }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: useAuthMock }));
+
+function signedInAs(role: Role) {
+  useAuthMock.mockReturnValue({
+    status: "authenticated",
+    user: { id: "u-1", name: "Uji", email: "u@veritask.test", role },
+  });
+}
 
 // gradingApi has its own request tests (stubbed fetch); here only the page's reaction matters.
 vi.mock("@/lib/grading/gradingApi", () => ({ httpGradingGateway: { results: vi.fn() } }));
@@ -18,6 +28,8 @@ vi.mock("@/lib/grading/gradingApi", () => ({ httpGradingGateway: { results: vi.f
 const resultsRead = vi.mocked(httpGradingGateway.results);
 
 beforeEach(() => {
+  replace.mockReset();
+  signedInAs("admin");
   params.id = "s-1";
   resultsRead.mockReset();
 });
@@ -190,5 +202,39 @@ describe("SessionResultsReportPage (PBI-14 AC8, Viewer under Laporan)", () => {
     render(<SessionResultsReportPage />);
 
     expect(await screen.findByText("Sesi tidak ditemukan. Muat ulang halaman.")).toBeInTheDocument();
+  });
+});
+
+// PBI-15 AC7, AC14, PBI-17 AC1, PBI-16 AC3: a pure Viewer must not read a session's results, even by typing the URL.
+describe("SessionResultsReportPage (SCRUM-227 fix: closed to a pure Viewer)", () => {
+  it("sends a viewer to Laporan and renders and requests nothing", () => {
+    signedInAs("viewer");
+    resultsRead.mockResolvedValue(gradingResponse());
+
+    render(<SessionResultsReportPage />);
+
+    expect(replace).toHaveBeenCalledWith("/reports");
+    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
+    expect(resultsRead).not.toHaveBeenCalled();
+  });
+
+  it.each<Role>(["admin", "contributor", "developer_ai"])("does not redirect %s", (role) => {
+    signedInAs(role);
+    resultsRead.mockResolvedValue(gradingResponse());
+
+    render(<SessionResultsReportPage />);
+
+    expect(replace).not.toHaveBeenCalled();
+    expect(resultsRead).toHaveBeenCalled();
+  });
+
+  it("waits while the role is still loading, without redirecting or requesting", () => {
+    useAuthMock.mockReturnValue({ status: "loading" });
+    resultsRead.mockResolvedValue(gradingResponse());
+
+    render(<SessionResultsReportPage />);
+
+    expect(replace).not.toHaveBeenCalled();
+    expect(resultsRead).not.toHaveBeenCalled();
   });
 });
