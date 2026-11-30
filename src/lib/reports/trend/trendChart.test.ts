@@ -176,6 +176,56 @@ describe("buildPlot segments (AC5)", () => {
   });
 
   // Negative
+  it("draws no line into a point whose line is not connected, but keeps both points (AC11, AC13)", () => {
+    // Arrange
+    const points = [
+      trendPoint({ month: "2026-11-01", value: "0.50" }),
+      trendPoint({ month: "2026-12-01", value: "0.17", breaks: ["SUITE_VERSION"], connected: false }),
+    ];
+
+    // Act
+    const plot = buildPlot(points, SIZE);
+
+    // Assert
+    expect(plot.segments).toEqual([]);
+    expect(plot.points.map((p) => p.y)).not.toContain(null);
+  });
+
+  // Positive
+  it("draws the line again after a point that was not connected", () => {
+    // Arrange
+    const points = [
+      trendPoint({ month: "2026-09-01" }),
+      trendPoint({ month: "2026-10-01", breaks: ["RUBRIC_VERSION"], connected: false }),
+      trendPoint({ month: "2026-11-01" }),
+    ];
+
+    // Act
+    const plot = buildPlot(points, SIZE);
+
+    // Assert
+    expect(plot.segments).toHaveLength(1);
+    expect(plot.segments[0].from).toBe(plot.points[1]);
+    expect(plot.segments[0].to).toBe(plot.points[2]);
+    expect(plot.segments[0].dashed).toBe(false);
+  });
+
+  // Positive
+  it("keeps a connected point with a break as a dashed line (AC5, test scope)", () => {
+    // Arrange
+    const points = [
+      trendPoint({ month: "2026-09-01" }),
+      trendPoint({ month: "2026-10-01", breaks: ["JUDGE_MODEL"], connected: true }),
+    ];
+
+    // Act
+    const plot = buildPlot(points, SIZE);
+
+    // Assert
+    expect(plot.segments.map((s) => s.dashed)).toEqual([true]);
+  });
+
+  // Negative
   it("does not join across a point that has no score", () => {
     // Arrange
     const points = [
