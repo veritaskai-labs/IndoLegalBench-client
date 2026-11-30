@@ -5,6 +5,7 @@ import { GradeSessionDialog } from "@/components/grading/GradeSessionDialog";
 import { GradingProgressBar } from "@/components/grading/GradingProgressBar";
 import { retryGradingDialog } from "@/lib/grading/gradingRules";
 import { FinalizeSessionDialog } from "@/components/manual-runs/FinalizeSessionDialog";
+import { ManualGradingResults } from "@/components/manual-runs/ManualGradingResults";
 import { ScoreDownloadButton, gradingOf } from "@/components/runs/ScoreDownloadButton";
 import { SessionStatusBadge } from "@/components/runs/SessionStatusBadge";
 import { useToast } from "@/components/ui/Toast";
@@ -346,6 +347,8 @@ export function ManualSessionHeader({
 
         <GradingProgressBar progress={grading} onRetry={isAdmin ? () => setGradeDialog("retry") : undefined} />
       </section>
+
+      <ManualGradingResults sessionId={session.id} role={role} results={results} gateway={gradingGateway} />
 
       {isFinalizeOpen && (
         <FinalizeSessionDialog

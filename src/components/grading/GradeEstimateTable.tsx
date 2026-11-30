@@ -44,7 +44,7 @@ export function GradeEstimateTable({
               <th scope="row" className="py-2 pr-3 font-normal text-muted">
                 {row.label}
               </th>
-              <td className="py-2 text-right break-words text-ink">{row.value}</td>
+              <td className="py-2 break-words text-ink">{row.value}</td>
             </tr>
           ))}
         </tbody>
