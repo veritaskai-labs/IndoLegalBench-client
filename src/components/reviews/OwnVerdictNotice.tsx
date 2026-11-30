@@ -32,13 +32,13 @@ export function OwnVerdictNotice({ verdict, roundStatus, roundDecision, assignme
   const copy = useText(COPY);
   const locale = useLocale();
   return (
-    <section aria-label={copy.region} className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
-      <h2 className="text-base font-semibold text-slate-900">{copy.title}</h2>
+    <section aria-label={copy.region} className="space-y-3 rounded-lg border border-line bg-paper p-5">
+      <h2 className="text-base font-semibold text-ink">{copy.title}</h2>
 
       <VerdictSummary verdict={verdict} />
       {assignmentId && verdict.comment && <DiscussionLauncher assignmentId={assignmentId} label={copy.openDiscussion} />}
 
-      <output className="block rounded bg-slate-50 px-3 py-2 text-xs text-slate-700">
+      <output className="block rounded bg-surface px-3 py-2 text-xs text-ink-soft">
         {roundLine(roundStatus, roundDecision, locale)}
       </output>
     </section>

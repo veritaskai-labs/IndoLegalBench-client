@@ -20,7 +20,8 @@ const COPY = messages(both({
 export function ReviewerFeedbackSection({
   caseId,
   caseStatus = null,
-}: Readonly<{ caseId: string; caseStatus?: CaseStatus | null }>) {
+  readOnly = false,
+}: Readonly<{ caseId: string; caseStatus?: CaseStatus | null; readOnly?: boolean }>) {
   const copy = useText(COPY);
   const feedback = useFoundCaseReview(caseId);
 
@@ -28,5 +29,5 @@ export function ReviewerFeedbackSection({
   if (feedback.status === "error") return <ErrorState message={feedback.message} onRetry={feedback.reload} />;
   if (feedback.review === null) return null;
 
-  return <ReviewerFeedback review={feedback.review} caseStatus={caseStatus} />;
+  return <ReviewerFeedback review={feedback.review} caseStatus={caseStatus} readOnly={readOnly} />;
 }

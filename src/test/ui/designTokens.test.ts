@@ -22,7 +22,14 @@ const KNOWN: Record<string, string> = {
 // The case preview sidebar and the section list it draws (SCRUM-389: purple became the accent blue).
 const PREVIEW = new Set(["src/components/cases/CasePreviewDrawer.tsx", "src/components/cases/CaseSectionList.tsx"]);
 const preview = sourceFiles("src/components/cases").filter((file) => PREVIEW.has(file.path));
-const shared = [...sourceFiles("src/components/ui"), ...sourceFiles("src/components/layout"), ...preview];
+// The review comment and discussion components (SCRUM-395).
+const REVIEW = new Set(
+  ["ReviewerFeedback", "VerdictSummary", "AwaitingRevisionList", "OwnVerdictNotice", "CommentDiscussion", "DiscussionDrawer"].map(
+    (name) => `src/components/reviews/${name}.tsx`,
+  ),
+);
+const review = sourceFiles("src/components/reviews").filter((file) => REVIEW.has(file.path));
+const shared = [...sourceFiles("src/components/ui"), ...sourceFiles("src/components/layout"), ...preview, ...review];
 const found = violations(shared, (line) => RAW_COLOUR.test(line));
 
 describe("komponen bersama memakai token design system (PBI-25 AC1)", () => {
