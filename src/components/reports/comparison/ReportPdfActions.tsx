@@ -8,9 +8,10 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { saveBlob } from "@/lib/browserDownload";
 import { both, messages } from "@/lib/i18n/locale";
-import { useText } from "@/lib/i18n/LocaleProvider";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { pdfErrorMessage, reportPdfFileName, supportsInlinePdf } from "@/lib/reports/reportRules";
 import { httpReportsGateway, type ReportsGateway } from "@/lib/reports/reportsApi";
+import type { ReportLanguage } from "@/types/reports";
 
 const BUTTON =
   "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
@@ -41,7 +42,9 @@ function useInlinePdfSupport(): boolean {
  * Tombol Pratinjau dan Unduh PDF laporan (Fase 0 K5). Pratinjau menampilkan berkas PDF asli dari server di dalam
  * dialog, karena grafik web horizontal sedangkan PDF vertikal (K4). Perangkat yang tidak bisa menampilkan PDF di
  * halaman, umumnya ponsel, hanya mendapat tombol Unduh. Berkas diminta sekali lalu dipakai ulang untuk pratinjau
- * dan unduhan; URL sementaranya dicabut saat dialog ditutup atau halaman ditinggalkan.
+ * dan unduhan; URL sementaranya dicabut saat dialog ditutup atau halaman ditinggalkan. PDF-nya memakai bahasa
+ * layar saat diminta. Ganti bahasa tidak memasang ulang halaman, jadi berkas yang tersimpan hanya dipakai ulang
+ * untuk bahasa yang sama.
  */
 export function ReportPdfActions({
   reportId,
@@ -49,6 +52,7 @@ export function ReportPdfActions({
   canPreview,
 }: Readonly<{ reportId: string; gateway?: ReportsGateway; canPreview?: boolean }>) {
   const copy = useText(COPY);
+  const language: ReportLanguage = useLocale();
   const detected = useInlinePdfSupport();
   const previewable = canPreview ?? detected;
   const titleId = useId();
@@ -57,7 +61,7 @@ export function ReportPdfActions({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const fileRef = useRef<Blob | null>(null);
+  const fileRef = useRef<{ language: ReportLanguage; blob: Blob } | null>(null);
   const openRef = useRef(false);
   const urlRef = useRef<string | null>(null);
 
@@ -69,12 +73,13 @@ export function ReportPdfActions({
   );
 
   async function loadPdf(): Promise<Blob | null> {
-    if (fileRef.current) return fileRef.current;
+    if (fileRef.current?.language === language) return fileRef.current.blob;
     setLoading(true);
     setError(null);
     try {
-      fileRef.current = await gateway.pdf(reportId);
-      return fileRef.current;
+      const blob = await gateway.pdf(reportId, language);
+      fileRef.current = { language, blob };
+      return blob;
     } catch (failure) {
       setError(pdfErrorMessage(failure));
       return null;
@@ -103,7 +108,7 @@ export function ReportPdfActions({
 
   async function download() {
     const file = await loadPdf();
-    if (file) saveBlob(file, reportPdfFileName(reportId));
+    if (file) saveBlob(file, reportPdfFileName(reportId, language));
   }
 
   return (

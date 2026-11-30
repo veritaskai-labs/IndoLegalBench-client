@@ -6,6 +6,7 @@ import type {
   ReportCreate,
   ReportCreateResponse,
   ReportDetail,
+  ReportLanguage,
   ReportSummary,
   ReportValidateRequest,
   ReportValidation,
@@ -17,8 +18,8 @@ export interface ReportsGateway {
   list(): Promise<ReportSummary[]>;
   /** Satu laporan dari hasil beku, tanpa hitung ulang (D3 langkah 11). */
   detail(reportId: string): Promise<ReportDetail>;
-  /** PDF yang dibuat server dari hasil tersimpan, dalam bahasa laporan (D3 langkah 13–15). */
-  pdf(reportId: string): Promise<Blob>;
+  /** PDF yang dibuat server dari hasil tersimpan, dalam bahasa yang diminta, yaitu bahasa layar (D3 langkah 13–15). */
+  pdf(reportId: string, language: ReportLanguage): Promise<Blob>;
   /** Semua sesi yang bisa dipilih di report builder, layak atau tidak beserta alasannya (SCRUM-321, PBI-15 AC4). */
   eligibleSessions(filter: MeasurementFilter): Promise<EligibleSession[]>;
   /** Buat laporan (PBI-15 AC1). 200 tanpa laporan berarti NO_SHARED_CASES, tidak ada yang disimpan. */
@@ -36,7 +37,7 @@ export const httpReportsGateway: ReportsGateway = {
   // tidak boleh hilang.
   list: () => readAllPages<ReportSummary>("/reports"),
   detail: (reportId) => apiFetch<ReportDetail>(reportPath(reportId), { silentForbidden: true }),
-  pdf: (reportId) => apiFetchBlob(`${reportPath(reportId)}/pdf`, { silentForbidden: true }),
+  pdf: (reportId, language) => apiFetchBlob(`${reportPath(reportId)}/pdf?language=${language}`, { silentForbidden: true }),
   eligibleSessions: (filter) =>
     apiFetch<EligibleSession[]>(
       `/reports/eligible-sessions?measurement_filter=${encodeURIComponent(filter)}`,

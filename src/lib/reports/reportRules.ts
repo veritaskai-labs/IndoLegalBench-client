@@ -2,7 +2,7 @@ import { getLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
 import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { productLabelsText } from "@/lib/reports/publicationRules";
-import type { ReportStatus, ScoreScope } from "@/types/reports";
+import type { ReportLanguage, ReportStatus, ScoreScope } from "@/types/reports";
 
 const COPY = messages(
   both({
@@ -88,8 +88,8 @@ export function supportsInlinePdf(nav: { pdfViewerEnabled?: boolean } | undefine
  * Nama berkas unduhan sama dengan server (pdf.py report_pdf_filename): memakai id, bukan judul yang diketik
  * pengguna. Id datang dari URL, jadi karakter selain huruf, angka, garis bawah, dan tanda hubung diganti.
  */
-export function reportPdfFileName(reportId: string): string {
-  return `laporan-${reportId.replaceAll(/[^A-Za-z0-9_-]/g, "-")}.pdf`;
+export function reportPdfFileName(reportId: string, language: ReportLanguage): string {
+  return `laporan-${reportId.replaceAll(/[^A-Za-z0-9_-]/g, "-")}-${language}.pdf`;
 }
 
 /** Sampai jumlah ini semua produk ditulis; lebih dari itu dipotong, karena "A, B +1" tidak menghemat apa pun. */

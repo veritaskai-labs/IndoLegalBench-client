@@ -117,10 +117,22 @@ describe("trendPdfFileName", () => {
     const query = { productId: "11111111-1111-4111-8111-111111111111", scope: "test", metric: "llm", range: "6m" } as const;
 
     // Act
-    const name = trendPdfFileName(query);
+    const name = trendPdfFileName(query, "en");
 
     // Assert
-    expect(name).toBe("tren-11111111-1111-4111-8111-111111111111-test-llm-6m.pdf");
+    expect(name).toBe("tren-11111111-1111-4111-8111-111111111111-test-llm-6m-en.pdf");
+  });
+
+  // Positive
+  it("ends the name with the language of the PDF, so the two languages never overwrite each other", () => {
+    // Arrange
+    const query = { productId: "11111111-1111-4111-8111-111111111111", scope: "test", metric: "llm", range: "6m" } as const;
+
+    // Act
+    const name = trendPdfFileName(query, "id");
+
+    // Assert
+    expect(name).toBe("tren-11111111-1111-4111-8111-111111111111-test-llm-6m-id.pdf");
   });
 
   // Edge case
@@ -129,10 +141,10 @@ describe("trendPdfFileName", () => {
     const query = { productId: "../a b", scope: "dev_test", metric: "total", range: "all" } as const;
 
     // Act
-    const name = trendPdfFileName(query);
+    const name = trendPdfFileName(query, "en");
 
     // Assert
-    expect(name).toBe("tren----a-b-dev_test-total-all.pdf");
+    expect(name).toBe("tren----a-b-dev_test-total-all-en.pdf");
   });
 });
 

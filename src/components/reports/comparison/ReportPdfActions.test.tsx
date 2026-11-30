@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { setLanguage } from "@/i18n/languageStore";
 import { ApiError } from "@/lib/apiClient";
 import { saveBlob } from "@/lib/browserDownload";
 import type { ReportsGateway } from "@/lib/reports/reportsApi";
@@ -83,8 +84,36 @@ describe("ReportPdfActions: download", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Unduh PDF" }));
 
-    await waitFor(() => expect(saveBlob).toHaveBeenCalledWith(pdfFile, `laporan-${REPORT_ID}.pdf`));
-    expect(pdf).toHaveBeenCalledWith(REPORT_ID);
+    await waitFor(() => expect(saveBlob).toHaveBeenCalledWith(pdfFile, `laporan-${REPORT_ID}-id.pdf`));
+    expect(pdf).toHaveBeenCalledWith(REPORT_ID, "id");
+  });
+
+  it("asks for the English PDF and names the file after it while the interface is English", async () => {
+    setLanguage("en");
+    const pdf = vi.fn().mockResolvedValue(pdfFile);
+    render(<ReportPdfActions reportId={REPORT_ID} gateway={gatewayWith(pdf)} canPreview={false} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+
+    await waitFor(() => expect(saveBlob).toHaveBeenCalledWith(pdfFile, `laporan-${REPORT_ID}-en.pdf`));
+    expect(pdf).toHaveBeenCalledWith(REPORT_ID, "en");
+  });
+
+  // Switching the language does not remount the page, so the PDF kept from the first request must not be reused.
+  it("asks the server again after the interface language changes", async () => {
+    const indonesian = new Blob(["%PDF-id"], { type: "application/pdf" });
+    const english = new Blob(["%PDF-en"], { type: "application/pdf" });
+    const pdf = vi.fn().mockResolvedValueOnce(indonesian).mockResolvedValueOnce(english);
+    render(<ReportPdfActions reportId={REPORT_ID} gateway={gatewayWith(pdf)} canPreview={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "Unduh PDF" }));
+    await waitFor(() => expect(saveBlob).toHaveBeenCalledTimes(1));
+
+    act(() => setLanguage("en"));
+    await userEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+
+    await waitFor(() => expect(saveBlob).toHaveBeenLastCalledWith(english, `laporan-${REPORT_ID}-en.pdf`));
+    expect(pdf).toHaveBeenNthCalledWith(1, REPORT_ID, "id");
+    expect(pdf).toHaveBeenNthCalledWith(2, REPORT_ID, "en");
   });
 
   it("asks the server only once for repeated downloads", async () => {
@@ -135,7 +164,7 @@ describe("ReportPdfActions: preview", () => {
     await within(dialog).findByTitle("Pratinjau PDF laporan");
     await userEvent.click(within(dialog).getByRole("button", { name: "Unduh PDF" }));
 
-    await waitFor(() => expect(saveBlob).toHaveBeenCalledWith(pdfFile, `laporan-${REPORT_ID}.pdf`));
+    await waitFor(() => expect(saveBlob).toHaveBeenCalledWith(pdfFile, `laporan-${REPORT_ID}-id.pdf`));
     expect(pdf).toHaveBeenCalledTimes(1);
   });
 

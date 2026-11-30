@@ -118,15 +118,24 @@ describe("httpReportsGateway.pdf (GET /reports/{id}/pdf, D3 step 13)", () => {
     const file = new Blob(["%PDF-1.4"], { type: "application/pdf" });
     fetchMock.mockResolvedValue(fakeResponse(200, undefined, file));
 
-    await expect(httpReportsGateway.pdf("r-1")).resolves.toBe(file);
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/reports\/r-1\/pdf$/);
+    await expect(httpReportsGateway.pdf("r-1", "en")).resolves.toBe(file);
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/reports\/r-1\/pdf\?language=en$/);
+  });
+
+  // The PDF follows the language on screen, not the language frozen in the report when it was created.
+  it.each(["en", "id"] as const)("asks the server for the %s language", async (language) => {
+    fetchMock.mockResolvedValue(fakeResponse(200, undefined, new Blob(["%PDF-1.4"])));
+
+    await httpReportsGateway.pdf("r-1", language);
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(new RegExp(`/reports/r-1/pdf\\?language=${language}$`));
   });
 
   it("rejects with an ApiError and stays on the page on 403", async () => {
     fetchMock.mockResolvedValue(fakeResponse(403, { code: "FORBIDDEN" }));
     const forbidden = listenForbidden();
 
-    await expect(httpReportsGateway.pdf("r-1")).rejects.toBeInstanceOf(ApiError);
+    await expect(httpReportsGateway.pdf("r-1", "en")).rejects.toBeInstanceOf(ApiError);
     expect(forbidden).not.toHaveBeenCalled();
   });
 });

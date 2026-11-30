@@ -3,7 +3,7 @@ import { ApiError } from "@/lib/apiClient";
 import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 import { allowedScoreScopes } from "@/lib/reports/builder/builderRules";
 import type { Role } from "@/types";
-import type { EligibleSession, ScoreScope, TrendPointRead, TrendRead } from "@/types/reports";
+import type { EligibleSession, ReportLanguage, ScoreScope, TrendPointRead, TrendRead } from "@/types/reports";
 
 import type { TrendQuery } from "./trendApi";
 import { breakLabel, markerLabel, warningLabel } from "./trendLabels";
@@ -62,10 +62,11 @@ export function trendPdfErrorMessage(error: unknown, locale: Locale = getLanguag
 
 /**
  * Nama berkas unduhan memuat produk dan semua pilihan, supaya dua unduhan tidak saling menimpa. Id produk
- * datang dari pilihan pengguna, jadi karakter selain huruf, angka, garis bawah, dan tanda hubung diganti.
+ * datang dari pilihan pengguna, jadi karakter selain huruf, angka, garis bawah, dan tanda hubung diganti. Akhirannya
+ * bahasa PDF, seperti nama berkas dari server.
  */
-export function trendPdfFileName({ productId, scope, metric, range }: TrendQuery): string {
-  return `tren-${productId.replaceAll(/[^A-Za-z0-9_-]/g, "-")}-${scope}-${metric}-${range}.pdf`;
+export function trendPdfFileName({ productId, scope, metric, range }: TrendQuery, language: ReportLanguage): string {
+  return `tren-${productId.replaceAll(/[^A-Za-z0-9_-]/g, "-")}-${scope}-${metric}-${range}-${language}.pdf`;
 }
 
 /** Ada titik yang punya skor. Bila tidak ada, garis tidak digambar sama sekali (PBI-17 AC11). */
