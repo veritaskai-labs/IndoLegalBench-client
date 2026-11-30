@@ -1,9 +1,9 @@
 import type { ButtonHTMLAttributes } from "react";
 
 export type ButtonVariant = "primary" | "accent" | "ghost" | "danger";
-export type ButtonSize = "md" | "sm";
+export type ButtonSize = "lg" | "md" | "sm";
 
-const LAYOUT = "inline-flex items-center gap-1.5 rounded-control font-sans transition-colors";
+const LAYOUT = "inline-flex items-center rounded-control font-sans transition-colors";
 const INTERACTIVE =
   "cursor-pointer disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-ink";
 
@@ -27,9 +27,15 @@ const TURNED_OFF: Record<ButtonVariant, string> = {
 };
 
 // One line and a fixed height, or (multiline) a minimum height so long text such as a case code can wrap.
+// The gap between icon and label belongs to the size too, so no caller adds a second gap-*.
+// lg has less side padding on phones (px-4) so a long label keeps room, and its wrapped label stays centred.
 const SIZES: Record<ButtonSize, { line: string; multiline: string }> = {
-  md: { line: "h-9 px-3.5 text-sm", multiline: "min-h-9 px-3.5 py-2 text-sm" },
-  sm: { line: "h-8 px-3 text-[13px]", multiline: "min-h-8 px-3 py-1.5 text-[13px]" },
+  lg: {
+    line: "h-[54px] gap-2.5 px-4 text-base sm:px-9",
+    multiline: "min-h-[54px] justify-center gap-2.5 px-4 py-3 text-center text-base sm:px-9",
+  },
+  md: { line: "h-9 gap-1.5 px-3.5 text-sm", multiline: "min-h-9 justify-start gap-1.5 px-3.5 py-2 text-left text-sm" },
+  sm: { line: "h-8 gap-1.5 px-3 text-[13px]", multiline: "min-h-8 justify-start gap-1.5 px-3 py-1.5 text-left text-[13px]" },
 };
 
 export type ButtonLook = {
@@ -48,7 +54,7 @@ export type ButtonLook = {
  */
 export function buttonClasses({ variant = "primary", size = "md", disabled = false, multiline = false }: ButtonLook = {}): string {
   const look = disabled ? TURNED_OFF[variant] : `${INTERACTIVE} ${VARIANTS[variant]}`;
-  const flow = multiline ? "flex-wrap justify-start text-left leading-snug" : "justify-center whitespace-nowrap leading-none";
+  const flow = multiline ? "flex-wrap leading-snug" : "justify-center whitespace-nowrap leading-none";
   return `${LAYOUT} ${flow} ${look} ${multiline ? SIZES[size].multiline : SIZES[size].line}`;
 }
 

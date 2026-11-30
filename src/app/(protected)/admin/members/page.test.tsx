@@ -283,7 +283,7 @@ describe("AdminMembersPage, existing paths", () => {
 
       await userEvent.click(screen.getByRole("button", { name: "Filter" }));
       await userEvent.click(screen.getByLabelText(status));
-      await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+      await userEvent.click(screen.getByRole("button", { name: "Terapkan" }));
 
       await waitFor(() => expect(apiFetchMock).toHaveBeenLastCalledWith(url));
       expect(await screen.findByText(shown)).toBeInTheDocument();
@@ -296,14 +296,14 @@ describe("AdminMembersPage, existing paths", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Filter" }));
     await userEvent.click(screen.getByLabelText("Kontributor"));
-    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await userEvent.click(screen.getByRole("button", { name: "Terapkan" }));
 
     expect(screen.getByText("Budi Author")).toBeInTheDocument();
     expect(screen.queryByText("Ani Admin")).toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "Filter" }));
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Batal" }));
+    expect(screen.queryByRole("button", { name: "Terapkan" })).toBeNull();
   });
 
   // SCRUM-347: the Filter button says which filter is on, as in the design ("Filter: Semua peran").
@@ -314,13 +314,13 @@ describe("AdminMembersPage, existing paths", () => {
 
     await userEvent.click(filter);
     await userEvent.click(screen.getByLabelText("Kontributor"));
-    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await userEvent.click(screen.getByRole("button", { name: "Terapkan" }));
     expect(filter).toHaveTextContent("Filter: Kontributor");
 
     await userEvent.click(filter);
     await userEvent.click(screen.getByLabelText("Admin"));
     await userEvent.click(screen.getByLabelText("Aktif"));
-    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await userEvent.click(screen.getByRole("button", { name: "Terapkan" }));
     expect(filter).toHaveTextContent("Filter: 2 peran, Aktif");
   });
 

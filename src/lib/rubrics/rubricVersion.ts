@@ -1,7 +1,7 @@
 import { getLanguage } from "@/i18n/languageStore";
 import { formatWibDate } from "@/lib/datetime/formatWib";
 import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
-import type { RubricVersionSummary } from "@/types/rubric";
+import type { RubricVersion, RubricVersionSummary } from "@/types/rubric";
 
 /** Satu baris daftar versi rubrik (PBI-14 AC7), siap tampil tanpa logika di komponen. */
 export interface VersionRow {
@@ -24,6 +24,10 @@ const COPY = messages(
     version: ["Versi {n}", "Version {n}"],
     active: ["Aktif", "Active"],
     inactive: ["Tidak aktif", "Inactive"],
+    deterministic: ["Otomatis (aturan)", "Automatic (rules)"],
+    llm: ["Penilai LLM", "LLM judge"],
+    passing: ["Lulus", "Passing"],
+    notPassing: ["Tidak lulus", "Not passing"],
     range: ["Menampilkan {from}–{to} dari {total} versi · terbaru di atas", "Showing {from}–{to} of {total} versions · newest on top"],
   }),
 );
@@ -88,4 +92,72 @@ export function versionRangeText(
  */
 export function nextVersionNo(versions: readonly { version_no: number }[]): number {
   return versions.reduce((highest, version) => Math.max(highest, version.version_no), 0) + 1;
+}
+
+export interface AspectView {
+  id: string;
+  name: string;
+  /** Jalur penilaian: aturan deterministik atau penilai LLM. */
+  pathLabel: string;
+  weightLabel: string;
+  definition: string;
+}
+
+export interface LevelView {
+  id: string;
+  /** Skor dan nama level dalam satu baris, mis. "5 · Sempurna". */
+  heading: string;
+  passingLabel: string;
+  isPassing: boolean;
+  descriptors: { aspectName: string; text: string }[];
+}
+
+/** Isi sidebar detail versi (SCRUM-389), siap tampil: komponen hanya menggambar, tanpa logika. */
+export interface VersionDetail extends Pick<VersionRow, "title" | "effectiveDate" | "createdBy" | "approverName" | "approvedAt" | "statusLabel" | "isActive"> {
+  aspects: AspectView[];
+  levels: LevelView[];
+  judgePrompts: { quality: string; format: string };
+}
+
+/** Bobot dari server berupa teks ("40.00"); kosong atau bukan angka tampil sebagai "-", bukan "NaN%". */
+function weightLabel(weight: string | null): string {
+  const value = weight === null ? Number.NaN : Number(weight);
+  return Number.isFinite(value) ? `${value}%` : EMPTY;
+}
+
+/**
+ * Kepala versi memakai toVersionRow supaya sama persis dengan baris daftar. Aspek menurut sort_order,
+ * level dari skor tertinggi, dan array milik pemanggil tidak diubah urutannya.
+ */
+export function toVersionDetail(version: RubricVersion, locale: Locale = getLanguage()): VersionDetail {
+  const words = text(COPY, locale);
+  const row = toVersionRow(version, locale);
+  return {
+    title: row.title,
+    effectiveDate: row.effectiveDate,
+    createdBy: row.createdBy,
+    approverName: row.approverName,
+    approvedAt: row.approvedAt,
+    statusLabel: row.statusLabel,
+    isActive: row.isActive,
+    aspects: [...version.aspects]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((aspect) => ({
+        id: aspect.id,
+        name: aspect.name,
+        pathLabel: aspect.grader_path === "llm" ? words.llm : words.deterministic,
+        weightLabel: weightLabel(aspect.weight),
+        definition: aspect.definition,
+      })),
+    levels: [...version.levels]
+      .sort((a, b) => b.score - a.score)
+      .map((level) => ({
+        id: level.id,
+        heading: `${level.score} · ${level.label}`,
+        passingLabel: level.is_passing ? words.passing : words.notPassing,
+        isPassing: level.is_passing,
+        descriptors: level.descriptors.map((item) => ({ aspectName: item.aspect_name, text: item.descriptor })),
+      })),
+    judgePrompts: { quality: version.judge_prompt_quality, format: version.judge_prompt_format },
+  };
 }

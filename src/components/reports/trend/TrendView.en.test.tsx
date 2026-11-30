@@ -33,6 +33,14 @@ beforeEach(() => {
 
 // SCRUM-358 (PBI-26 AC2, AC5): the trend screen follows the account language.
 describe("TrendView in English", () => {
+  it("names the breadcrumb steps in English", async () => {
+    renderView();
+
+    const breadcrumb = await screen.findByRole("navigation", { name: "Breadcrumb" });
+    expect(within(breadcrumb).getByRole("link", { name: "Reports" })).toHaveAttribute("href", "/reports");
+    expect(within(breadcrumb).getByText("Product quality trend")).toHaveAttribute("aria-current", "page");
+  });
+
   it("names the heading, the filters and the options in English", async () => {
     renderView();
 

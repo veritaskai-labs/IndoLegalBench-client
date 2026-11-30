@@ -383,9 +383,9 @@ describe("SuitesPage", () => {
 
       render(<SuitesPage />);
 
-      expect(screen.getByRole("link", { name: "Perburuhan" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Buka Perburuhan" })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Buat Suite" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("columnheader", { name: "Aksi" })).not.toBeInTheDocument();
+      expect(screen.getByRole("columnheader", { name: "Aksi" })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Ubah Perburuhan" })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Arsipkan Perburuhan" })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Hapus Perburuhan" })).not.toBeInTheDocument();

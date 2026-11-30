@@ -39,11 +39,71 @@ describe("PublishedReportList", () => {
     render(<PublishedReportList gateway={gatewayWith(vi.fn().mockResolvedValue([item()]))} />);
 
     const row = (await screen.findByRole("rowheader", { name: "Perbandingan November" })).closest("tr") as HTMLElement;
-    expect(within(row).getByRole("link", { name: "Perbandingan November" })).toHaveAttribute("href", "/reports/comparisons/r-2");
+    expect(within(row).getByRole("link", { name: "Buka laporan Perbandingan November" })).toHaveAttribute("href", "/reports/comparisons/r-2");
     expect(within(row).getByText("Versi 2")).toBeInTheDocument();
     // AC10: the names come frozen from the server under the PBI-15 rule (real name or code).
     expect(within(row).getByText("AiYU, Produk B")).toBeInTheDocument();
     expect(within(row).getByText("18 Nov 2026")).toBeInTheDocument();
+  });
+
+  // SCRUM-396 (PBI-25 AC12): no text in the table is a link; the title is plain bold black text and the way in is Aksi.
+  it("Positif: shows the title as plain bold black text and adds an Aksi column", async () => {
+    // Arrange
+    render(<PublishedReportList gateway={gatewayWith(vi.fn().mockResolvedValue([item()]))} />);
+
+    // Act
+    const title = await screen.findByRole("rowheader", { name: "Perbandingan November" });
+
+    // Assert
+    expect(within(title).queryByRole("link")).toBeNull();
+    expect(title).toHaveClass("font-bold", "text-ink");
+    expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+      "Judul",
+      "Versi",
+      "Produk",
+      "Diterbitkan",
+      "Aksi",
+    ]);
+  });
+
+  it("Positif: shows the tooltip above the eye icon on hover", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<PublishedReportList gateway={gatewayWith(vi.fn().mockResolvedValue([item()]))} />);
+    const open = await screen.findByRole("link", { name: "Buka laporan Perbandingan November" });
+
+    // Act
+    await user.hover(open);
+
+    // Assert
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Buka laporan");
+  });
+
+  it("Edge: encodes the report id in the eye icon link and names each icon after its report", async () => {
+    // Arrange
+    const items = [item({ id: "p-1", report_id: "a b/c", title: "Satu" }), item({ id: "p-2", report_id: "r-9", title: "Dua" })];
+    render(<PublishedReportList gateway={gatewayWith(vi.fn().mockResolvedValue(items))} />);
+
+    // Act
+    await screen.findByRole("table");
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Buka laporan Satu" })).toHaveAttribute("href", "/reports/comparisons/a%20b%2Fc");
+    expect(screen.getByRole("link", { name: "Buka laporan Dua" })).toHaveAttribute("href", "/reports/comparisons/r-9");
+  });
+
+  // AC11: linked text on the Laporan pages is black and bold, never purple.
+  it("Positif: shows the link to the comparison reports as black bold text", async () => {
+    // Arrange
+    render(<PublishedReportList gateway={gatewayWith(vi.fn().mockResolvedValue([item()]))} />);
+
+    // Act
+    await screen.findByRole("table");
+
+    // Assert
+    const link = screen.getByRole("link", { name: "Laporan perbandingan" });
+    expect(link).toHaveClass("font-bold", "text-ink");
+    expect(link.className).not.toMatch(/indigo|violet|purple/);
   });
 
   // AC9: replaced versions are kept and still readable from the comparison report list.

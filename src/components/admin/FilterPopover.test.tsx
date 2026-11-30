@@ -30,7 +30,7 @@ describe("FilterPopover", () => {
     const props = renderPopover();
 
     await userEvent.click(screen.getByLabelText("Kontributor"));
-    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await userEvent.click(screen.getByRole("button", { name: "Terapkan" }));
 
     expect(props.onApply).toHaveBeenCalledWith(["contributor"], "all");
     expect(props.onClose).toHaveBeenCalled();

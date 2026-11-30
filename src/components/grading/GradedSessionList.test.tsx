@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -28,6 +28,7 @@ describe("GradedSessionList (PBI-22 AC9, Laporan: one row per grading run)", () 
       "Biaya pengukuran",
       "Biaya penilaian",
       "Total",
+      "Aksi",
     ]);
     const row = within(table).getByRole("row", { name: /Uji Coba Produk A/ });
     expect(within(row).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
@@ -40,6 +41,7 @@ describe("GradedSessionList (PBI-22 AC9, Laporan: one row per grading run)", () 
       formatRupiah("0.00"),
       formatRupiah("1500.00"),
       formatRupiah("1500.00"),
+      "",
     ]);
   });
 
@@ -61,14 +63,14 @@ describe("GradedSessionList (PBI-22 AC9, Laporan: one row per grading run)", () 
     expect(rows[1]).toHaveTextContent("Sebelumnya");
   });
 
-  // Clicking a row opens that run, not always the latest one.
-  it("links each row to its own run", () => {
+  // The Aksi icon opens that run, not always the latest one (PBI-25 AC12: no clickable text in a table).
+  it("links each row to its own run from an icon in the Aksi column", () => {
     renderList({
       status: "ready",
       data: [gradedRunItem({ grading_run_id: "run-2" }), gradedRunItem({ grading_run_id: "run-1", is_latest: false })],
     });
 
-    const links = screen.getAllByRole("link", { name: "Uji Coba Produk A" });
+    const links = screen.getAllByRole("link", { name: "Buka hasil Uji Coba Produk A" });
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/reports/sessions/s-1/runs/run-2",
       "/reports/sessions/s-1/runs/run-1",
@@ -79,7 +81,10 @@ describe("GradedSessionList (PBI-22 AC9, Laporan: one row per grading run)", () 
   it("encodes the session id and the run id in the link", () => {
     renderList({ status: "ready", data: [gradedRunItem({ session_id: "a/b?c", grading_run_id: "x#y" })] });
 
-    expect(screen.getByRole("link", { name: "Uji Coba Produk A" })).toHaveAttribute("href", "/reports/sessions/a%2Fb%3Fc/runs/x%23y");
+    expect(screen.getByRole("link", { name: "Buka hasil Uji Coba Produk A" })).toHaveAttribute(
+      "href",
+      "/reports/sessions/a%2Fb%3Fc/runs/x%23y",
+    );
   });
 
   // Edge: runs graded before the judge was recorded have no judge.
@@ -102,7 +107,7 @@ describe("GradedSessionList (PBI-22 AC9, Laporan: one row per grading run)", () 
 
     const table = screen.getByRole("table", { name: "Hasil penilaian per run" });
     expect(table).toHaveTextContent("Belum ada sesi yang dinilai.");
-    expect(within(table).getByText("Belum ada sesi yang dinilai.").closest("td")).toHaveAttribute("colspan", "9");
+    expect(within(table).getByText("Belum ada sesi yang dinilai.").closest("td")).toHaveAttribute("colspan", "10");
   });
 
   // Mobile: the table scrolls sideways instead of squeezing the columns.
@@ -196,35 +201,103 @@ describe("GradedSessionList cost columns (SCRUM-299)", () => {
     expect(cells[8].textContent).toBe("–");
   });
 
-  it("pins the session name while the rest of the table scrolls", async () => {
-    renderList({ status: "ready", data: [gradedRunItem({ label: "Uji kurs tinggi" })] });
+  it("shows the session name as black bold text, not a link", () => {
+    renderList({ status: "ready", data: [gradedRunItem()] });
 
-    const table = screen.getByRole("table", { name: "Hasil penilaian per run" });
-    const header = within(table).getByRole("columnheader", { name: "Sesi" });
-    const session = within(screen.getByRole("row", { name: /Uji kurs tinggi/ })).getAllByRole("cell")[0];
-    expect(header).toHaveClass("md:sticky", "md:left-0", "md:whitespace-nowrap", "md:bg-slate-50");
-    expect(session).toHaveClass("md:sticky", "md:left-0", "md:whitespace-nowrap", "md:bg-white");
-    expect(header.className).not.toContain("shadow");
-    expect(session.className).not.toContain("shadow");
-
-    const scroller = table.parentElement;
-    if (!scroller) throw new Error("missing scroller");
-    Object.defineProperty(scroller, "scrollLeft", { value: 120, configurable: true });
-    scroller.dispatchEvent(new Event("scroll"));
-
-    await waitFor(() => expect(header.className).toContain("shadow"));
-    expect(session.className).toContain("shadow");
+    const cell = cellsOf(/Uji Coba Produk A/)[0];
+    expect(within(cell).queryByRole("link")).not.toBeInTheDocument();
+    expect(within(cell).getByText("Uji Coba Produk A")).toHaveClass("font-semibold", "text-ink");
   });
 
-  it("right-aligns the three cost columns", () => {
+  it("shows the same tooltip over the icon that opens a run", async () => {
+    const user = userEvent.setup();
+    renderList({ status: "ready", data: [gradedRunItem()] });
+
+    await user.hover(screen.getByRole("link", { name: "Buka hasil Uji Coba Produk A" }));
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Buka hasil");
+  });
+
+  it("left-aligns the three cost columns like every other column", () => {
     renderList({ status: "ready", data: [gradedRunItem()] });
 
     const table = screen.getByRole("table", { name: "Hasil penilaian per run" });
     for (const name of ["Biaya pengukuran", "Biaya penilaian", "Total"]) {
-      expect(within(table).getByRole("columnheader", { name })).toHaveClass("text-right");
+      expect(within(table).getByRole("columnheader", { name })).not.toHaveClass("text-right");
     }
-    for (const cell of cellsOf(/Uji Coba Produk A/).slice(6)) {
-      expect(cell).toHaveClass("text-right", "tabular-nums");
+    for (const cell of cellsOf(/Uji Coba Produk A/)) {
+      expect(cell).not.toHaveClass("text-right");
     }
+  });
+});
+
+describe("GradedSessionList sorting (SCRUM-392, PBI-25 AC16)", () => {
+  const rows = [
+    gradedRunItem({ grading_run_id: "r-a", label: "Sesi A", product_name: "Produk B", rubric_version: "v10", measurement_cost_idr: "10.00", graded_at: "2026-11-07T03:00:00Z" }),
+    gradedRunItem({ grading_run_id: "r-b", label: "Sesi B", product_name: "Produk C", rubric_version: "v2", measurement_cost_idr: "9.00", graded_at: "2026-11-06T03:00:00Z" }),
+    gradedRunItem({ grading_run_id: "r-c", label: "Sesi C", product_name: "Produk A", rubric_version: "v1", measurement_cost_idr: null, graded_at: "2026-11-08T03:00:00Z" }),
+  ];
+
+  function sessionOrder() {
+    return screen
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => within(row).getAllByRole("cell")[0].textContent);
+  }
+
+  async function sortBy(header: string, times = 1) {
+    const user = userEvent.setup();
+    for (let press = 0; press < times; press += 1) {
+      await user.click(screen.getByRole("button", { name: header }));
+    }
+  }
+
+  it("sorts only the columns that need it", () => {
+    renderList({ status: "ready", data: rows });
+
+    for (const name of ["Sesi", "Produk", "Versi rubrik", "Dinilai", "Biaya pengukuran", "Biaya penilaian", "Total"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    for (const name of ["LLM judge", "Status", "Aksi"]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+      expect(screen.getByRole("columnheader", { name })).not.toHaveAttribute("aria-sort", "ascending");
+    }
+  });
+
+  // Edge: v2 comes before v10, which plain text order would get the other way round.
+  it("orders the rubric version by its number", async () => {
+    renderList({ status: "ready", data: rows });
+
+    await sortBy("Versi rubrik");
+
+    expect(sessionOrder()).toEqual(["Sesi C", "Sesi B", "Sesi A"]);
+  });
+
+  it("orders the graded time by the clock, newest first on the second press", async () => {
+    renderList({ status: "ready", data: rows });
+
+    await sortBy("Dinilai", 2);
+
+    expect(sessionOrder()).toEqual(["Sesi C", "Sesi A", "Sesi B"]);
+  });
+
+  // Edge: a missing cost is a dash, not Rp 0, so it goes last in both directions.
+  it("orders the cost by value and keeps a missing cost last in both directions", async () => {
+    renderList({ status: "ready", data: rows });
+
+    await sortBy("Biaya pengukuran");
+    expect(sessionOrder()).toEqual(["Sesi B", "Sesi A", "Sesi C"]);
+
+    await sortBy("Biaya pengukuran");
+    expect(sessionOrder()).toEqual(["Sesi A", "Sesi B", "Sesi C"]);
+  });
+
+  it("marks the sorted column for assistive technology", async () => {
+    renderList({ status: "ready", data: rows });
+
+    await sortBy("Produk");
+
+    expect(screen.getByRole("columnheader", { name: "Produk" })).toHaveAttribute("aria-sort", "ascending");
+    expect(sessionOrder()).toEqual(["Sesi C", "Sesi A", "Sesi B"]);
   });
 });

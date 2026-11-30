@@ -24,6 +24,13 @@ describe('CommentDiscussion', () => {
     expect(screen.getByLabelText('Balasan Anda')).toHaveAccessibleDescription(/5.000/);
     expect(screen.getByRole('button', { name: 'Kirim balasan' })).toBeDisabled();
   });
+
+  it('draws the send button black and the round label blue (SCRUM-390)', async () => {
+    render(<CommentDiscussion assignmentId="a1" />);
+    await screen.findByText('Mohon perjelas rujukan.');
+    expect(screen.getByRole('button', { name: 'Kirim balasan' })).toHaveClass('bg-ink', 'text-paper');
+    expect(screen.getByText(/^Putaran \d/)).toHaveClass('text-accent-ink');
+  });
   it('trims and submits once, then reloads the persisted reply', async () => {
     let resolve!: (value: typeof reply) => void;
     send.mockReturnValue(new Promise((done) => { resolve = done; }));

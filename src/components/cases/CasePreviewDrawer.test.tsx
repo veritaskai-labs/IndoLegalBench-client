@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import type { CaseDirectoryRow } from "@/lib/cases/caseDirectory";
@@ -46,5 +47,46 @@ describe("CasePreviewDrawer", () => {
     expect(screen.getByRole("heading", { name: "Case preview" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Sengketa sewa" })).toBeInTheDocument();
     expect(screen.getByText("Perdata")).toBeInTheDocument();
+  });
+
+  // Positive (SCRUM-389): Duplicate is the black primary button, and it runs the duplicate action.
+  it("shows Duplikat as the black primary button and runs onDuplicate", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    const onDuplicate = vi.fn();
+    render(<CasePreviewDrawer row={row} onClose={vi.fn()} onDuplicate={onDuplicate} />);
+    const duplicate = screen.getByRole("button", { name: "Duplikat" });
+
+    // Act
+    await user.click(duplicate);
+
+    // Assert
+    expect(duplicate.className).toContain("bg-ink");
+    expect(duplicate.className).not.toContain("indigo");
+    expect(onDuplicate).toHaveBeenCalledTimes(1);
+  });
+
+  // Negative: a role that may not duplicate gets no Duplikat button at all.
+  it("has no Duplikat button when the caller gives no onDuplicate", () => {
+    // Act
+    render(<CasePreviewDrawer row={row} onClose={vi.fn()} />);
+
+    // Assert
+    expect(screen.queryByRole("button", { name: "Duplikat" })).not.toBeInTheDocument();
+  });
+
+  // Positive: both close controls leave the preview.
+  it("closes from the header button and from the footer button", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<CasePreviewDrawer row={row} onClose={onClose} />);
+
+    // Act
+    await user.click(screen.getByRole("button", { name: "Tutup pratinjau" }));
+    await user.click(screen.getByRole("button", { name: "Tutup" }));
+
+    // Assert
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });

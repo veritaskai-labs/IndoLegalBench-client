@@ -287,7 +287,7 @@ export function CreateMeasurementForm() {
               placeholder={copy.labelPlaceholder}
               maxLength={200}
               required
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <p className="mt-1 text-xs text-slate-500">{copy.labelHelp}</p>
           </div>
@@ -307,7 +307,7 @@ export function CreateMeasurementForm() {
                     aria-pressed={isSelected}
                     className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
                       isSelected
-                        ? "border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold shadow-xs"
+                        ? "border-accent bg-accent-wash text-accent-ink font-semibold shadow-xs"
                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
@@ -341,7 +341,7 @@ export function CreateMeasurementForm() {
               <button
                 type="button"
                 onClick={handleSelectAllSuites}
-                className="text-indigo-600 hover:text-indigo-800 font-medium"
+                className="text-accent-ink hover:text-ink font-medium"
               >
                 {copy.selectAll}
               </button>
@@ -370,7 +370,7 @@ export function CreateMeasurementForm() {
               >
                 <span
                   aria-hidden="true"
-                  className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600 align-middle"
+                  className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-accent align-middle"
                 />
                 <span>{copy.suitesLoading}</span>
               </div>
@@ -417,7 +417,7 @@ export function CreateMeasurementForm() {
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => handleSuiteToggle(suite.id)}
-                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        className="rounded border-slate-300 text-accent-ink focus:ring-accent"
                       />
                       <span className="flex-1 font-medium text-slate-900">
                         {suite.name}
@@ -452,7 +452,7 @@ export function CreateMeasurementForm() {
                     aria-pressed={isSelected}
                     className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
                       isSelected
-                        ? "border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold shadow-xs"
+                        ? "border-accent bg-accent-wash text-accent-ink font-semibold shadow-xs"
                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
@@ -540,7 +540,7 @@ export function CreateMeasurementForm() {
                 }
               }}
               required
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <p className="mt-1 text-xs text-slate-500">{copy.repeatHelpCount}</p>
 
@@ -573,7 +573,7 @@ export function CreateMeasurementForm() {
               onClick={handleFetchSummary}
               disabled={!canRequestSummary || isSummaryLoading}
               aria-describedby={summaryBlockedReason ? summaryReasonId : undefined}
-              className="rounded-md border border-indigo-600 bg-white px-4 py-2 text-sm font-semibold text-indigo-600 shadow-xs hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-md border border-accent bg-white px-4 py-2 text-sm font-semibold text-accent-ink shadow-xs hover:bg-accent-wash disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSummaryLoading ? copy.calculating : copy.reviewCost}
             </button>
@@ -614,7 +614,7 @@ export function CreateMeasurementForm() {
             onClick={() => setIsConfirmOpen(true)}
             disabled={!canStart}
             aria-describedby={startBlockedReason ? startReasonId : undefined}
-            className="shrink-0 rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="shrink-0 rounded-md bg-ink px-5 py-2 text-sm font-semibold text-paper shadow-xs hover:bg-ink-hover disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {copy.start}
           </button>
@@ -673,7 +673,7 @@ export function CreateMeasurementForm() {
               type="button"
               onClick={handleStart}
               disabled={isStarting}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-paper hover:bg-ink-hover disabled:opacity-50"
             >
               {isStarting ? copy.starting : copy.confirm}
             </button>

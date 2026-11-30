@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CASE_STATUS_LABEL } from "@/lib/cases/caseStatus";
+import { caseStatusLabel } from "@/lib/cases/caseStatus";
 import { CaseCountCards } from "./CaseCountCards";
 
 const COUNTS = { draft: 3, in_review: 2, needs_revision: 0, approved: 5 };
@@ -25,10 +25,10 @@ describe("CaseCountCards", () => {
       .getAllByRole("listitem")
       .map((card) => card.textContent);
 
-    expect(labels[0]).toContain(CASE_STATUS_LABEL.draft);
-    expect(labels[1]).toContain(CASE_STATUS_LABEL.in_review);
-    expect(labels[2]).toContain(CASE_STATUS_LABEL.needs_revision);
-    expect(labels[3]).toContain(CASE_STATUS_LABEL.approved);
+    expect(labels[0]).toContain(caseStatusLabel("draft"));
+    expect(labels[1]).toContain(caseStatusLabel("in_review"));
+    expect(labels[2]).toContain(caseStatusLabel("needs_revision"));
+    expect(labels[3]).toContain(caseStatusLabel("approved"));
   });
 
   // Corner: status kosong tetap muncul sebagai nol, bukan hilang.

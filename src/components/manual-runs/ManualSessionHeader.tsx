@@ -19,6 +19,7 @@ import { caseFilterLabel, measurementPurposeLabel } from "@/lib/runs/sessionDeta
 import { AUTOMATIC_SESSION_STANDARD_REPETITIONS } from "@/types/measurement";
 import type { Role } from "@/types";
 import type { ManualSessionDetail } from "@/types/measurement";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(both({
   noAnswers: ["Sesi ini tidak memiliki jawaban untuk diisi.", "This session has no answers to fill in."],
@@ -167,8 +168,8 @@ export function ManualSessionHeader({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-900">{session.label}</h1>
-              <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+              <PageTitle>{session.label}</PageTitle>
+              <span className="rounded bg-accent-wash px-2 py-0.5 text-xs font-semibold text-accent-ink">
                 {copy.manual}
               </span>
             </div>
@@ -213,7 +214,7 @@ export function ManualSessionHeader({
                   href={session.site_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-indigo-600 hover:underline inline-flex items-center gap-1"
+                  className="text-xs text-accent-ink hover:underline inline-flex items-center gap-1"
                 >
                   {fill(copy.openSite, { name: session.product_name ?? "" })}
                 </a>
@@ -278,7 +279,7 @@ export function ManualSessionHeader({
           <div className="space-y-1">
             <h2 className="text-sm font-semibold text-slate-900">{copy.progressTitle}</h2>
             <p className="text-sm font-medium text-slate-700">
-              <span className="text-indigo-600 font-bold">{session.filled_answers}</span>
+              <span className="text-accent-ink font-bold">{session.filled_answers}</span>
               {copy.between}
               <span className="font-bold">{session.total_answers}</span>
               {fill(copy.answers, { percent })}
@@ -292,7 +293,7 @@ export function ManualSessionHeader({
                 type="checkbox"
                 checked={unfilledOnly}
                 onChange={(e) => onToggleUnfilled(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 cursor-pointer"
+                className="h-4 w-4 rounded border-slate-300 text-accent-ink focus:ring-accent cursor-pointer"
               />
               <span>{copy.unfilled}</span>
             </label>
@@ -319,7 +320,7 @@ export function ManualSessionHeader({
                 onClick={() => setGradeDialog("grade")}
                 aria-describedby={gradeBlockedReason ? actionsReasonId : undefined}
                 title={gradeButtonTitle(isAllFilled, grading.active, copy)}
-                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-paper shadow-xs hover:bg-ink-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {copy.grade}
               </button>
@@ -337,7 +338,7 @@ export function ManualSessionHeader({
         <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
           <div
             className={`h-2.5 rounded-full transition-all duration-300 ${
-              isAllFilled ? "bg-emerald-600" : "bg-indigo-600"
+              isAllFilled ? "bg-emerald-600" : "bg-accent"
             }`}
             style={{ width: `${percent}%` }}
           />

@@ -139,18 +139,24 @@ describe("SuiteDetailPage (SCRUM-110)", () => {
     expect(within(table).getByText("Disetujui")).toBeInTheDocument();
   });
 
-  it("membuka editor kasus lewat kode kasus maupun klik baris", async () => {
+  it("membuka editor kasus lewat ikon di kolom Aksi, bukan lewat teks atau klik baris (PBI-25 AC12)", async () => {
     vi.mocked(casesApi.getCasesForSuite).mockResolvedValue(mockCases);
 
     await renderPage();
 
     const table = await screen.findByRole("table");
-    const link = await within(table).findByRole("link", { name: "PHK-001" });
+    expect(within(table).queryByRole("link", { name: "PHK-001" })).not.toBeInTheDocument();
+    const link = await within(table).findByRole("link", { name: "Buka PHK-001" });
     const editPath = "/cases/9c1b3f94-91eb-4c8d-8a07-887e5b2e9871/edit";
     expect(link).toHaveAttribute("href", editPath);
+    expect(link.textContent).toBe("");
+    expect(within(table).getByRole("columnheader", { name: "Aksi" })).toBeInTheDocument();
+
+    fireEvent.mouseEnter(link);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Buka kasus");
 
     fireEvent.click(within(table).getByText("Kompensasi PHK efisiensi perusahaan"));
-    expect(pushMock).toHaveBeenCalledWith(editPath);
+    expect(pushMock).not.toHaveBeenCalled();
   });
 
   it("menampilkan EmptyState dan tombol Tambah Kasus Sekarang di suite aktif", async () => {
@@ -350,12 +356,12 @@ describe("SuiteDetailPage untuk Developer AI (SCRUM-184)", () => {
     await renderPage();
 
     const table = await screen.findByRole("table");
-    const link = await within(table).findByRole("link", { name: "PHK-001" });
+    const link = await within(table).findByRole("link", { name: "Buka PHK-001" });
     const readPath = "/cases/9c1b3f94-91eb-4c8d-8a07-887e5b2e9871";
     expect(link).toHaveAttribute("href", readPath);
 
     fireEvent.click(within(table).getByText("Kompensasi PHK efisiensi perusahaan"));
-    expect(pushMock).toHaveBeenCalledWith(readPath);
+    expect(pushMock).not.toHaveBeenCalled();
   });
 
   it("menampilkan kasus test tersamar tanpa tautan dan tanpa kelengkapan", async () => {
@@ -363,7 +369,7 @@ describe("SuiteDetailPage untuk Developer AI (SCRUM-184)", () => {
 
     const table = await screen.findByRole("table");
     expect(await within(table).findByText("TERSEMBUNYI")).toBeInTheDocument();
-    expect(within(table).queryByRole("link", { name: "TERSEMBUNYI" })).not.toBeInTheDocument();
+    expect(within(table).queryByRole("link", { name: /TERSEMBUNYI/ })).not.toBeInTheDocument();
     expect(within(table).queryByText("100%")).not.toBeInTheDocument();
 
     fireEvent.click(within(table).getByText("Kasus test disembunyikan"));

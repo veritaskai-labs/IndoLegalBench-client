@@ -26,18 +26,18 @@ export function CaseSectionList({
 }: Readonly<{ sections: VersionSections; omit?: readonly string[] }>) {
   const locale = useLocale();
   return (
-    <dl className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+    <dl className="divide-y divide-line-soft rounded-control border border-line bg-paper">
       {SECTION_KEYS.filter((key) => !omit.includes(key)).map((key) => {
         const lines = sectionLines(key, sections, locale);
         return (
           // K-08: label kecil berwarna, isi lebih besar dan gelap, supaya tidak menyatu.
           <div key={key} className="px-4 py-4">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-accent-ink">
               {sectionLabel(key, locale)}
             </dt>
-            <dd className="mt-2 space-y-1 text-base text-slate-900">
+            <dd className="mt-2 space-y-1 text-base text-ink">
               {lines.length === 0 ? (
-                <span className="text-slate-400">—</span>
+                <span className="text-subtle">—</span>
               ) : (
                 keyedLines(lines).map(({ id, line }) => (
                   <p key={id} className="whitespace-pre-wrap">

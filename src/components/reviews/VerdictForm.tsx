@@ -58,7 +58,7 @@ export function VerdictForm({ assignmentId, versionNo, onSubmitted }: Readonly<P
           <label
             key={option}
             className={`grid cursor-pointer grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border p-3 ${
-              decision === option ? "border-indigo-600 bg-indigo-50" : "border-slate-200 bg-white"
+              decision === option ? "border-accent bg-accent-wash" : "border-slate-200 bg-white"
             }`}
           >
             <input
@@ -96,7 +96,7 @@ export function VerdictForm({ assignmentId, versionNo, onSubmitted }: Readonly<P
         <button
           type="submit"
           disabled={!canSend}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+          className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-ink-hover disabled:opacity-50"
         >
           {pending ? copy.sending : copy.submit}
         </button>

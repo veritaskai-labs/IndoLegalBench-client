@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { CaseEditorForm } from "@/components/cases/CaseEditorForm";
 import { CaseStatusBadge } from "@/components/cases/CaseStatusBadge";
 import { SplitTagBadge } from "@/components/cases/SplitTagBadge";
-import { Breadcrumb } from "@/components/ui";
+import { Breadcrumb, PageTitle } from "@/components/ui";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useAuth } from "@/hooks/useAuth";
@@ -101,7 +101,7 @@ function CaseReadView({ caseId }: Readonly<{ caseId: string }>) {
       />
 
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold text-slate-900">{saved.case_code}</h1>
+        <PageTitle>{saved.case_code}</PageTitle>
         <CaseStatusBadge status={saved.status} />
         <SplitTagBadge tag={saved.split_tag} wasDev={saved.was_dev} />
       </header>

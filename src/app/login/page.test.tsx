@@ -128,3 +128,95 @@ describe("LoginPage, SCRUM-253 AC3 no loop and one notice", () => {
     expect(screen.getAllByRole("status")).toHaveLength(1);
   });
 });
+
+// SCRUM-394 (PBI-25 AC17): the login page follows the approved Figma frame. What the page does stays the same.
+describe("LoginPage, SCRUM-394 desain Figma", () => {
+  it("greets the user with the page heading", async () => {
+    // Arrange / Act
+    await renderLogin();
+
+    // Assert
+    expect(screen.getByRole("heading", { level: 1, name: "Selamat datang!" })).toBeInTheDocument();
+  });
+
+  it("has a link back to the landing page", async () => {
+    // Arrange / Act
+    await renderLogin();
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Kembali ke beranda" })).toHaveAttribute("href", "/");
+  });
+
+  it("draws the sign-in button black, with a lock icon, as the primary action", async () => {
+    // Arrange / Act
+    await renderLogin();
+
+    // Assert
+    const tombol = screen.getByRole("link", { name: NAMA_TOMBOL_MASUK });
+    expect(tombol.className).toContain("bg-ink");
+    expect(tombol.className).not.toMatch(/bg-(accent|indigo|violet|purple)/);
+    expect(tombol.querySelector("svg")).not.toBeNull();
+  });
+
+  // SCRUM-394 review (AC5): the English label is too long for one line on a 320 px phone, so it must be allowed to wrap.
+  it("lets the sign-in label wrap on narrow phones instead of overflowing the button", async () => {
+    // Arrange / Act
+    await renderLogin();
+
+    // Assert
+    const tombol = screen.getByRole("link", { name: NAMA_TOMBOL_MASUK });
+    const classes = tombol.className.split(" ");
+    expect(classes).toEqual(expect.arrayContaining(["flex-wrap", "min-h-[54px]"]));
+    expect(classes).not.toContain("whitespace-nowrap");
+    expect(classes).not.toContain("h-[54px]");
+    expect(classes.filter((name) => name.startsWith("gap-"))).toEqual(["gap-2.5"]);
+  });
+
+  it("explains that sign-in goes through single sign-on without a separate password", async () => {
+    // Arrange / Act
+    await renderLogin();
+
+    // Assert
+    expect(
+      screen.getByText("Akses melalui single sign-on, tanpa kata sandi terpisah untuk platform ini."),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the benchmark line and headline on the photo panel", async () => {
+    // Arrange / Act
+    await renderLogin();
+
+    // Assert
+    expect(screen.getByText("Tolok ukur netral untuk AI hukum Indonesia")).toBeInTheDocument();
+    expect(screen.getByText("Klaim kualitas menjadi angka yang bisa diperiksa siapa pun.")).toBeInTheDocument();
+    expect(screen.getByText("Fakultas Ilmu Komputer, Universitas Indonesia")).toBeInTheDocument();
+  });
+
+  it("puts the photo backdrop on the panel and hides it from screen readers", async () => {
+    // Arrange / Act
+    const { container } = await renderLogin();
+
+    // Assert
+    const foto = container.querySelector('img[src="/landing/hero.jpg"]');
+    expect(foto).not.toBeNull();
+    expect(foto?.closest("[aria-hidden='true']")).not.toBeNull();
+  });
+
+  it("names the course and group in the page footer", async () => {
+    // Arrange / Act
+    await renderLogin();
+
+    // Assert
+    expect(screen.getByText("Propensi x PPL 2026 · Kelompok 4")).toBeInTheDocument();
+  });
+
+  // Edge: the redesign must not take the notice away. The Figma frame has no spot for it, so it is easy to lose.
+  it("keeps the expired session notice and the help link on the redesigned page", async () => {
+    // Arrange / Act
+    await renderLogin("expired");
+
+    // Assert
+    expect(screen.getByRole("status")).toHaveTextContent(PESAN_KEDALUWARSA);
+    expect(screen.getByRole("link", { name: "Lupa kata sandi atau masalah MFA" })).toBeInTheDocument();
+  });
+});

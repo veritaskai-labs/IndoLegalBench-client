@@ -21,7 +21,7 @@ export function ProviderCard({
     >
       <div>
         <div className="flex items-start gap-3 mb-4">
-          <div className="w-9 h-9 rounded bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded bg-accent-wash border border-accent-wash text-accent-ink flex items-center justify-center shrink-0">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"

@@ -10,7 +10,7 @@ export const DASHBOARD_POLL_MS = 60_000;
 type DashboardState =
   | { status: "loading" }
   | { status: "ready"; summary: DashboardSummary }
-  | { status: "error"; message: string };
+  | { status: "error" };
 
 export type UseDashboard = DashboardState & { reload: () => void };
 
@@ -46,7 +46,7 @@ export function useDashboard(enabled: boolean): UseDashboard {
         })
         .catch(() => {
           if (cancelled || shown.current) return;
-          setState({ status: "error", message: "Gagal memuat dasbor." });
+          setState({ status: "error" });
         });
     };
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ManualSessionTable } from "@/components/manual-runs/ManualSessionTable";
-import { EmptyState, ErrorState } from "@/components/ui";
+import { EmptyState, ErrorState, PageTitle } from "@/components/ui";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useAuth } from "@/hooks/useAuth";
 import { useManualSessions } from "@/hooks/useManualSessions";
@@ -49,7 +49,7 @@ export default function ManualRunsPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">{copy.title}</h1>
+          <PageTitle>{copy.title}</PageTitle>
           <p className="text-sm text-slate-500">{copy.description}</p>
         </div>
         {role === "admin" && (

@@ -120,3 +120,28 @@ describe("ReportPublishActions", () => {
     expect(screen.getByRole("link", { name: "Lihat daftar laporan terbit" })).toBeInTheDocument();
   });
 });
+
+// SCRUM-392 (PBI-25 AC11): the way to the published reports is a black button, never purple text.
+describe("ReportPublishActions link to the published reports (SCRUM-392)", () => {
+  it("shows it as a black button on a published report", () => {
+    render(<ReportPublishActions report={firstReport({ status: "published" })} gateway={fakeGateway()} onChanged={vi.fn()} />);
+
+    const link = screen.getByRole("link", { name: "Lihat daftar laporan terbit" });
+    expect(link).toHaveClass("bg-ink", "text-paper");
+    expect(link.className).not.toMatch(/indigo/);
+  });
+
+  it("shows it as a black button inside the note of a replaced report", () => {
+    render(<ReportPublishActions report={firstReport({ status: "superseded" })} gateway={fakeGateway()} onChanged={vi.fn()} />);
+
+    const link = within(screen.getByRole("note")).getByRole("link", { name: "Lihat daftar laporan terbit" });
+    expect(link).toHaveClass("bg-ink", "text-paper");
+    expect(link.className).not.toMatch(/indigo/);
+  });
+
+  it("still opens the published list", () => {
+    render(<ReportPublishActions report={firstReport({ status: "published" })} gateway={fakeGateway()} onChanged={vi.fn()} />);
+
+    expect(screen.getByRole("link", { name: "Lihat daftar laporan terbit" })).toHaveAttribute("href", "/reports/published");
+  });
+});

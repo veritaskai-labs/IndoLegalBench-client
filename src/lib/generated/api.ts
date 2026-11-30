@@ -3174,9 +3174,34 @@ export interface components {
             judge_model_version: string | null;
             /**
              * Case Kinds
-             * @description Jenis kasus di sesi ini: dev, test, atau keduanya; kosong bila tanpa kasus
+             * @description Jenis kasus snapshot yang terlihat oleh peran ini
              */
             case_kinds: components["schemas"]["SplitTag"][];
+            /**
+             * Rubric Label
+             * @description Versi rubrik penilaian sesi; null bila belum dinilai
+             */
+            rubric_label: string | null;
+            /**
+             * Suite Labels
+             * @description Nama suite yang dipilih, diurutkan menurut nama
+             */
+            suite_labels: string[];
+            /**
+             * Test Case Count
+             * @description Jumlah kasus test di snapshot sesi
+             */
+            test_case_count: number;
+            /**
+             * Dev Case Count
+             * @description Jumlah kasus dev di snapshot; hanya Admin dan Developer AI
+             */
+            dev_case_count?: number;
+            /**
+             * Total Case Count
+             * @description Jumlah kasus dev dan test di snapshot; hanya Admin dan Developer AI
+             */
+            total_case_count?: number;
             /** Eligible */
             eligible: boolean;
             /**

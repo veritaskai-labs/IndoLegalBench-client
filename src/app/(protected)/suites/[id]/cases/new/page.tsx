@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { CaseEditorForm } from "@/components/cases/CaseEditorForm";
 import { CaseStatusBadge } from "@/components/cases/CaseStatusBadge";
-import { Breadcrumb } from "@/components/ui";
+import { Breadcrumb, PageTitle } from "@/components/ui";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useToast } from "@/components/ui/Toast";
 import { useSuiteName } from "@/hooks/useSuiteName";
@@ -91,7 +91,7 @@ export default function NewCasePage() {
       </button>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <h1 className="font-serif text-4xl leading-10 text-ink">{copy.heading}</h1>
+        <PageTitle>{copy.heading}</PageTitle>
         {/* Kasus baru selalu disimpan server sebagai draf. */}
         <CaseStatusBadge status="draft" />
       </div>

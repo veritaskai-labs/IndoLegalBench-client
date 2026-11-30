@@ -80,10 +80,13 @@ describe("SavedReportList in English", () => {
     ]);
     render(<SavedReportList gateway={gateway({ list })} />);
 
-    const row = (await screen.findByRole("link", { name: "Perbandingan A" })).closest("tr") as HTMLElement;
+    const row = (await screen.findByRole("rowheader", { name: "Perbandingan A" })).closest("tr") as HTMLElement;
     expect(within(row).getByText("Published")).toBeInTheDocument();
     expect(within(row).getByText("Nov 18, 2026")).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Case type" })).toBeInTheDocument();
+    // SCRUM-396: the title is plain text and the report opens from an eye icon in the Actions column.
+    expect(screen.getByRole("columnheader", { name: "Actions" })).toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "Open report Perbandingan A" })).toHaveAttribute("href", "/reports/comparisons/r-1");
   });
 });
 

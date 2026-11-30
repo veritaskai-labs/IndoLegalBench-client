@@ -1,8 +1,17 @@
 "use client";
 
 import type { PendingMemberChange } from "@/hooks/useMemberChange";
-import { confirmationQuestion } from "./errorMessage";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
+import { adminText, confirmationQuestion } from "./errorMessage";
 import { MemberConfirmModal } from "./MemberConfirmModal";
+
+const COPY = messages(both({
+  title: ["Kasus menunggu penilaian", "Cases waiting for grading"],
+  before: ["Akun ", "The account "],
+  after: [" masih memiliki kasus yang menunggu penilaian.", " still has cases waiting for grading."],
+  confirm: ["Lanjutkan", "Continue"],
+}));
 
 interface Props {
   pending: PendingMemberChange | null;
@@ -16,6 +25,7 @@ interface Props {
  * memutuskan dialog tertutup atau tampil lagi dengan jumlah terbaru.
  */
 export function PendingReviewsModal({ pending, onConfirm, onCancel }: Readonly<Props>) {
+  const copy = useText(COPY);
   return (
     <MemberConfirmModal
       user={pending?.user ?? null}
@@ -23,12 +33,12 @@ export function PendingReviewsModal({ pending, onConfirm, onCancel }: Readonly<P
       onClose={onCancel}
       onConfirm={onConfirm}
       closeAfterConfirm={false}
-      title="Kasus menunggu penilaian"
-      questionBefore="Akun "
-      questionAfter=" masih memiliki kasus yang menunggu penilaian."
+      title={copy.title}
+      questionBefore={copy.before}
+      questionAfter={copy.after}
       note={pending === null ? "" : confirmationQuestion(pending.count)}
-      confirmLabel="Lanjutkan"
-      failureMessage="Gagal menyimpan perubahan."
+      confirmLabel={copy.confirm}
+      failureMessage={adminText("saveFailed")}
       confirmClassName="bg-indigo-600 hover:bg-indigo-700"
     />
   );

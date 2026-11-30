@@ -331,7 +331,7 @@ describe("Daftar kasus", () => {
   });
 
   // Positive: every row has Buka editor in the Aksi column, next to Pratinjau and Duplikat, pointing at its editor.
-  it("puts a Buka editor button with a tooltip next to Duplikat in the Aksi column", async () => {
+  it("puts Buka editor, Pratinjau and Duplikat in the Aksi column as icons only (PBI-25 AC12)", async () => {
     // Arrange / Act
     render(<CasesPage />);
 
@@ -340,9 +340,25 @@ describe("Daftar kasus", () => {
     const actions = within(within(row).getAllByRole("cell").at(-1) as HTMLElement);
     const open = actions.getByRole("link", { name: "Buka editor KAS-01" });
     expect(open).toHaveAttribute("href", "/cases/source/edit");
-    expect(open).toHaveAttribute("title", "Buka editor kasus KAS-01");
-    expect(actions.getAllByRole("link").concat(actions.getAllByRole("button")).map((item) => item.textContent).sort())
-      .toEqual(["Buka editor", "Duplikat", "Pratinjau"]);
+    expect(actions.getAllByRole("link").concat(actions.getAllByRole("button")).map((item) => item.textContent))
+      .toEqual(["", "", ""]);
+  });
+
+  it.each([
+    ["link", "Buka editor KAS-01", "Buka editor"],
+    ["button", "Pratinjau KAS-01", "Pratinjau"],
+    ["button", "Duplikat KAS-01", "Duplikat"],
+  ] as const)("shows a tooltip on the %s %s icon", async (role, name, tooltip) => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<CasesPage />);
+    const icon = await screen.findByRole(role, { name });
+
+    // Act
+    await user.hover(icon);
+
+    // Assert
+    expect(screen.getByRole("tooltip")).toHaveTextContent(tooltip);
   });
 
   // Edge: a case in an archived suite still opens in the editor (read-only there), only Duplikat is withheld.
@@ -472,7 +488,8 @@ describe("Daftar kasus", () => {
     expect(header).toHaveAttribute("aria-sort", "descending");
     const editor = screen.getByRole("link", { name: "Open editor for KAS-01" });
     expect(editor).toHaveAttribute("href", "/cases/source/edit");
-    expect(editor).toHaveAttribute("title", "Open editor for case KAS-01");
+    await userEvent.hover(editor);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Open editor");
     await userEvent.click(within(header).getByRole("button"));
     expect(list).toHaveBeenLastCalledWith({ ...firstPage, sort: { key: "updated_at", direction: "asc" } });
   });
