@@ -21,15 +21,15 @@ export function VerdictSummary({
   return (
     <div className="space-y-2">
       <div className="space-y-1">
-        <p className="text-sm font-medium text-slate-900">{verdictFormLabel(verdict.decision, locale)}</p>
+        <p className="text-sm font-medium text-ink">{verdictFormLabel(verdict.decision, locale)}</p>
         {verdict.submitted_at !== null && (
-          <p className="text-xs text-slate-500">{formatWib(verdict.submitted_at)}</p>
+          <p className="text-xs text-muted">{formatWib(verdict.submitted_at)}</p>
         )}
       </div>
 
-      {verdict.comment === null && <p className="text-sm text-slate-500">{copy.noComment}</p>}
+      {verdict.comment === null && <p className="text-sm text-muted">{copy.noComment}</p>}
       {verdict.comment !== null && !commentInDrawer && (
-        <p className="whitespace-pre-wrap text-sm text-slate-800">{verdict.comment}</p>
+        <p className="whitespace-pre-wrap text-sm text-ink-soft">{verdict.comment}</p>
       )}
     </div>
   );

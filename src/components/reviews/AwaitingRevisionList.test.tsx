@@ -160,3 +160,17 @@ describe("AwaitingRevisionList", () => {
     expect(screen.getByRole("link", { name: "PHK sepihak" })).toBeInTheDocument();
   });
 });
+
+// SCRUM-395: the reviewer's own comment comes first, whatever order the server sends (seen on dev: UAT-PHK-001 vs
+// KLN-PHK-004 were swapped).
+describe("AwaitingRevisionList thread order (SCRUM-395)", () => {
+  it("Positif: puts Komentar Anda before Komentar peninjau lain", () => {
+    render(
+      <AwaitingRevisionList
+        reviews={[makeAwaiting({ thread_assignment_ids: [OTHER_ASSIGNMENT_ID, ASSIGNMENT_ID] })]}
+      />,
+    );
+    const buttons = within(screen.getByRole("listitem")).getAllByRole("button").map((button) => button.textContent);
+    expect(buttons).toEqual(["Komentar Anda", "Komentar peninjau lain"]);
+  });
+});

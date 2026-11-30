@@ -114,3 +114,19 @@ describe("ReviewerFeedbackGate", () => {
     expect(screen.getByText("Pasal 151 salah")).toBeInTheDocument();
   });
 });
+
+// SCRUM-395: an Admin only reads, so the editor must not invite a reply (the server would answer can_reply false).
+describe("ReviewerFeedbackGate for an Admin (SCRUM-395)", () => {
+  it("Negatif: offers Lihat komentar and no invitation to discuss while the case needs revision", async () => {
+    renderGate(me("admin"), "needs_revision");
+    expect(await screen.findByRole("button", { name: "Lihat komentar" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Balas komentar" })).toBeNull();
+    expect(screen.queryByText(/Diskusikan catatan ini dengan peninjau/)).toBeNull();
+  });
+
+  it("Positif: the author still gets Balas komentar and the invitation", async () => {
+    renderGate(me("contributor"), "needs_revision");
+    expect(await screen.findByRole("button", { name: "Balas komentar" })).toBeInTheDocument();
+    expect(screen.getByText(/Diskusikan catatan ini dengan peninjau/)).toBeInTheDocument();
+  });
+});

@@ -213,7 +213,7 @@ describe("K-03 history discussion access", () => {
   it("links an author-reply event to the exact assignment even after the latest round changes", () => {
     render(<AuditDetailPanel entry={entry({ action: "review.comment_replied", entity_type: "review", entity_id: "a/b" })} onClose={vi.fn()} />);
     const link = screen.getByRole("link", { name: "Buka diskusi komentar" });
-    expect(link).toHaveAttribute("href", "/reviews/a%2Fb/discussion");
+    expect(link).toHaveAttribute("href", "/reviews/a%2Fb/discussion?from=%2Fadmin%2Faudit");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
@@ -377,5 +377,32 @@ describe("long content inside the detail", () => {
     const value = screen.getByText(/a{200}/);
     expect(value).toHaveClass("whitespace-pre-wrap", "break-words");
     expect(value.parentElement).toHaveClass("min-w-0");
+  });
+});
+
+// SCRUM-395: a verdict that asked for revision always carries a comment (server COMMENT_REQUIRED), so the activity log
+// links its discussion too. An approval may have no comment and the audit row does not store it, so it does not link.
+describe("discussion link on verdicts (SCRUM-395)", () => {
+  it("Positif: links a revise verdict to its discussion", () => {
+    render(
+      <AuditDetailPanel
+        entry={entry({ action: "review.verdict_submitted", entity_type: "review", entity_id: "a1", after: { decision: "revise" } })}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Buka diskusi komentar" })).toHaveAttribute(
+      "href",
+      "/reviews/a1/discussion?from=%2Fadmin%2Faudit",
+    );
+  });
+
+  it("Negatif: does not link an approval", () => {
+    render(
+      <AuditDetailPanel
+        entry={entry({ action: "review.verdict_submitted", entity_type: "review", entity_id: "a1", after: { decision: "approve" } })}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("link", { name: "Buka diskusi komentar" })).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { auditActionSentence, auditObjectLabel } from "@/lib/audit/auditSentence
 import { actorIdentity } from "@/lib/audit/actorLabel";
 import { formatWib } from "@/lib/audit/formatWib";
 import type { AuditEntry } from "@/types/audit";
+import { auditDiscussionHref } from "@/lib/reviews/discussionLinks";
 import { both } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { CHROME } from "@/lib/i18n/chrome";
@@ -101,6 +102,7 @@ export function AuditDetailPanel({ entry, onClose }: Props) {
   useDialogKeyboard(onClose, closeButton, root);
   const locale = useLocale();
   const copy = DETAIL[locale];
+  const discussionHref = auditDiscussionHref(entry);
   const { primary, secondary } = actorIdentity(entry, locale);
 
   return createPortal(
@@ -142,9 +144,9 @@ export function AuditDetailPanel({ entry, onClose }: Props) {
           </button>
         </div>
 
-        {entry.action === "review.comment_replied" && entry.entity_type === "review" && (
-          <Link href={`/reviews/${encodeURIComponent(entry.entity_id)}/discussion`} target="_blank" rel="noopener noreferrer"
-            className="mt-4 inline-block text-sm text-indigo-600 underline">
+        {discussionHref !== null && (
+          <Link href={discussionHref} target="_blank" rel="noopener noreferrer"
+            className="mt-4 inline-block text-sm text-accent-ink underline">
             {copy.discussion}
           </Link>
         )}

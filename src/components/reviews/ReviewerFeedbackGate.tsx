@@ -1,6 +1,7 @@
 "use client";
 
 import { canReadReviewFeedback } from "@/lib/cases/permissions";
+import { readsFeedbackOnly } from "@/lib/reviews/discussionRules";
 import type { Role } from "@/types";
 import type { CaseStatus } from "@/types/case";
 import { ReviewerFeedbackSection } from "./ReviewerFeedbackSection";
@@ -18,6 +19,7 @@ type Props = {
  * yang bukan pihak di kasus ini mendapat jawaban kosong dari bagian ini, tanpa dialihkan.
  */
 export function ReviewerFeedbackGate({ caseId, user, status }: Readonly<Props>) {
-  const canRead = canReadReviewFeedback(user?.role ?? null, status);
-  return canRead ? <ReviewerFeedbackSection caseId={caseId} caseStatus={status} /> : null;
+  const role = user?.role ?? null;
+  if (!canReadReviewFeedback(role, status)) return null;
+  return <ReviewerFeedbackSection caseId={caseId} caseStatus={status} readOnly={readsFeedbackOnly(role)} />;
 }
