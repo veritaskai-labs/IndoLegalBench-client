@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import userEvent from "@testing-library/user-event";
+import { setLanguage } from "@/i18n/languageStore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/apiClient";
@@ -91,8 +92,19 @@ describe("ScoreDownloadButton (SCRUM-329)", () => {
     await user.click(screen.getByRole("button", { name: "Unduh skor" }));
 
     expect(download).toHaveBeenCalledTimes(1);
-    expect(download).toHaveBeenCalledWith("s-1");
+    expect(download).toHaveBeenCalledWith("s-1", "id");
     expect(save).toHaveBeenCalledWith(expect.any(Blob), "skor-s-1.csv");
+  });
+
+  it("asks for the English file while the interface is English", async () => {
+    setLanguage("en");
+    const user = userEvent.setup();
+    const download = vi.fn().mockResolvedValue(file());
+    render(<ScoreDownloadButton session={session()} grading="graded" download={download} />);
+
+    await user.click(screen.getByRole("button", { name: "Download score" }));
+
+    expect(download).toHaveBeenCalledWith("s-1", "en");
   });
 
   it("does not ask for a file when the session is not eligible", async () => {
