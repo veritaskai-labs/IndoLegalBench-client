@@ -79,7 +79,7 @@ export function ScoreDownloadButton({
     setBusy(true);
     setFailure(null);
     try {
-      const file = await download(session.id);
+      const file = await download(session.id, locale);
       saveBlob(file.blob, file.fileName);
     } catch (error: unknown) {
       setFailure(failureText(error, locale));
