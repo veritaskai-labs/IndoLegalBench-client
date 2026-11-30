@@ -28,8 +28,8 @@ beforeEach(() => {
   sessionsRead.mockResolvedValue([gradedRunItem({ session_id: "s-1" })]);
 });
 
-describe("ReportsPage (PBI-14 AC8, PO decision: Viewer reads results under Laporan)", () => {
-  it.each<Role>(["viewer", "admin", "contributor"])("lists the graded sessions for %s", async (role) => {
+describe("ReportsPage (PBI-14 AC8, SCRUM-227 fix: graded sessions are not for a pure Viewer)", () => {
+  it.each<Role>(["admin", "contributor"])("lists the graded sessions for %s", async (role) => {
     signedInAs(role);
 
     render(<ReportsPage />);
@@ -41,6 +41,18 @@ describe("ReportsPage (PBI-14 AC8, PO decision: Viewer reads results under Lapor
       "/reports/sessions/s-1/runs/run-1",
     );
     expect(sessionsRead).toHaveBeenCalledTimes(1);
+  });
+
+  // PBI-15 AC7, AC14, PBI-17 AC1: a Viewer reads test scores only; PBI-16 AC3: no case content.
+  it("hides the graded sessions section and its open buttons from a viewer, and asks the API for nothing", () => {
+    signedInAs("viewer");
+
+    render(<ReportsPage />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Laporan" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Hasil penilaian sesi" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Buka hasil/ })).not.toBeInTheDocument();
+    expect(sessionsRead).not.toHaveBeenCalled();
   });
 
   // SCRUM-322: Laporan is the menu entry to the saved comparison reports; without this link they open by URL only.
