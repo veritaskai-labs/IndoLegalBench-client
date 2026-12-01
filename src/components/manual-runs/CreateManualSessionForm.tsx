@@ -3,6 +3,7 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ProductSelect } from "@/components/providers/ProductSelect";
+import { ActiveSuiteSelector } from "@/components/measurements/ActiveSuiteSelector";
 import { useSuites } from "@/hooks/useSuites";
 import { useToast } from "@/components/ui/Toast";
 import { CHROME } from "@/lib/i18n/chrome";
@@ -43,7 +44,6 @@ const COPY = messages(both({
   loadingSuites: ["Memuat suite kasus…", "Loading case suites…"],
   suitesFailed: ["Gagal memuat daftar suite.", "Could not load the suite list."],
   noSuites: ["Belum ada suite aktif yang tersedia.", "No active suites are available yet."],
-  selected: ["{count} suite dipilih.", "{count} suites selected."],
   filter: ["Filter Kasus", "Case filter"],
   filterHelp: ["Hanya kasus yang sudah disetujui (Approved) dan memiliki tag dev/test yang akan disertakan dalam snapshot.", "Only approved cases that have a dev/test tag are included in the snapshot."],
   productTitle: ["3. Produk AI Manual", "3. Manual AI product"],
@@ -234,7 +234,7 @@ export function CreateManualSessionForm() {
 
       {/* Bagian 2: Suite & Filter Kasus */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <header className="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <header className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {copy.suiteTitle} <span className="text-red-500">*</span>
@@ -276,27 +276,11 @@ export function CreateManualSessionForm() {
             {activeSuites.status === "ready" && activeSuites.suites.length === 0 && (
               <p className="text-sm text-slate-500">{copy.noSuites}</p>
             )}
-            {activeSuites.status === "ready" && activeSuites.suites.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1 border border-slate-200 rounded-md">
-                {activeSuites.suites.map((s) => (
-                  <label
-                    key={s.id}
-                    className="flex items-center gap-2.5 p-2 rounded-md hover:bg-slate-50 text-sm cursor-pointer border border-transparent hover:border-slate-200 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedSuiteIds.includes(s.id)}
-                      onChange={() => handleSuiteToggle(s.id)}
-                      className="h-3.5 w-3.5 rounded border-slate-300 text-accent-ink focus:ring-accent cursor-pointer"
-                    />
-                    <span className="truncate font-medium text-slate-900">{s.name}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-            <p className="mt-1.5 text-xs text-slate-500">
-              {fill(copy.selected, { count: selectedSuiteIds.length })}
-            </p>
+            <ActiveSuiteSelector
+              suites={activeSuites.status === "ready" ? activeSuites.suites : []}
+              selectedSuiteIds={selectedSuiteIds}
+              onToggle={handleSuiteToggle}
+            />
           </div>
 
           <div>
