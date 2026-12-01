@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import {
   Badge,
+  buttonClasses,
   type Column,
   DataTable,
   EmptyState,
   ErrorState,
+  Icon,
   IconButton,
   LoadingSkeleton,
 } from "@/components/ui";
@@ -26,9 +29,8 @@ const COPY = messages(both({
   created: ["Tanggal dibuat", "Created"],
   updated: ["Terakhir diubah", "Last changed"],
   actions: ["Aksi", "Actions"],
-  createCase: ["Buat kasus", "Create case"],
-  addCase: ["Tambah kasus", "Add case"],
-  caseInSuite: ["{action} di {name}", "{action} in {name}"],
+  createCase: ["Buat Kasus", "Create case"],
+  createCaseIn: ["Buat Kasus di {name}", "Create case in {name}"],
   openLabel: ["Buka {name}", "Open {name}"],
   openTip: ["Buka suite", "Open suite"],
   editLabel: ["Ubah {name}", "Edit {name}"],
@@ -160,20 +162,22 @@ function buildSuiteColumns({
     key: "actions",
     header: copy.actions,
     cell: (suite) => {
-      const caseActionText = suite.case_count === 0 ? copy.createCase : copy.addCase;
       const suiteHref = `/suites/${encodeURIComponent(suite.id)}`;
 
       return (
         <div className="flex items-center justify-end gap-0.5">
-          <IconButton icon="tinjauan" href={suiteHref} label={fill(copy.openLabel, { name: suite.name })} tooltip={copy.openTip} />
           {canManage && canCreateCase && suite.status === "active" && (
-            <IconButton
-              icon="tambah"
+            // The visible text starts the accessible name, and the suite name keeps rows apart for screen readers.
+            <Link
               href={`${suiteHref}/cases/new`}
-              label={fill(copy.caseInSuite, { action: caseActionText, name: suite.name })}
-              tooltip={caseActionText}
-            />
+              aria-label={fill(copy.createCaseIn, { name: suite.name })}
+              className={`${buttonClasses({ variant: "ghost", size: "sm" })} mr-1.5 shrink-0`}
+            >
+              <Icon name="tambah" size={14} />
+              <span>{copy.createCase}</span>
+            </Link>
           )}
+          <IconButton icon="tinjauan" href={suiteHref} label={fill(copy.openLabel, { name: suite.name })} tooltip={copy.openTip} />
           {canManage && (
             <>
               <IconButton icon="manual" label={fill(copy.editLabel, { name: suite.name })} tooltip={copy.editTip} onClick={() => onEdit(suite)} />
