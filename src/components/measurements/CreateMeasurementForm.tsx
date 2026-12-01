@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProductSelect } from "@/components/providers/ProductSelect";
+import { ActiveSuiteSelector } from "./ActiveSuiteSelector";
 import { MeasurementSummaryCard } from "./MeasurementSummaryCard";
 import { missingRequirementsText } from "@/lib/ui/disabledReason";
 import { useSuites } from "@/hooks/useSuites";
@@ -40,8 +41,6 @@ const COPY = messages(both({
   suitesLoading: ["Memuat daftar suite…", "Loading suites…"],
   suitesFailed: ["Gagal memuat suite aktif.", "Could not load the active suites."],
   suitesEmpty: ["Tidak ada suite aktif yang tersedia.", "No active suite is available."],
-  selectedOne: ["{count} suite dipilih.", "{count} suite selected."],
-  selectedMany: ["{count} suite dipilih.", "{count} suites selected."],
   filter: ["Filter Kasus", "Case filter"],
   filterHelp: ["Hanya kasus yang sudah disetujui (Approved) dan bertag sesuai filter yang akan diuji.", "Only approved cases with a tag that matches this filter will be tested."],
   productTitle: ["3. Pilih Produk AI Otomatis", "3. Choose an automatic AI product"],
@@ -327,7 +326,7 @@ export function CreateMeasurementForm() {
 
       {/* Langkah 2: Suite & Filter Kasus */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <header className="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <header className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {copy.suiteTitle}
@@ -401,37 +400,11 @@ export function CreateMeasurementForm() {
               </p>
             )}
 
-            {activeSuites.status === "ready" && activeSuites.suites.length > 0 && (
-              <div
-                data-testid="suites-list"
-                className="max-h-48 overflow-y-auto rounded-md border border-slate-200 divide-y divide-slate-100"
-              >
-                {activeSuites.suites.map((suite) => {
-                  const isChecked = selectedSuiteIds.includes(suite.id);
-                  return (
-                    <label
-                      key={suite.id}
-                      className="flex cursor-pointer items-center gap-3 p-3 hover:bg-slate-50 transition-colors"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => handleSuiteToggle(suite.id)}
-                        className="rounded border-slate-300 text-accent-ink focus:ring-accent"
-                      />
-                      <span className="flex-1 font-medium text-slate-900">
-                        {suite.name}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-            <p className="mt-1.5 text-xs text-slate-500">
-              {fill(selectedSuiteIds.length === 1 ? copy.selectedOne : copy.selectedMany, {
-                count: formatCount(selectedSuiteIds.length, locale),
-              })}
-            </p>
+            <ActiveSuiteSelector
+              suites={activeSuites.status === "ready" ? activeSuites.suites : []}
+              selectedSuiteIds={selectedSuiteIds}
+              onToggle={handleSuiteToggle}
+            />
           </div>
 
           <div>
@@ -558,7 +531,7 @@ export function CreateMeasurementForm() {
 
       {/* Langkah 5: Ringkasan & Perkiraan Biaya */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <header className="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <header className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {copy.costTitle}
