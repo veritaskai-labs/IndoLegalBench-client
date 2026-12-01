@@ -1,11 +1,14 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProductSelect } from "@/components/providers/ProductSelect";
 import { MeasurementSummaryCard } from "./MeasurementSummaryCard";
 import { missingRequirementsText } from "@/lib/ui/disabledReason";
 import { useSuites } from "@/hooks/useSuites";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Icon } from "@/components/ui/Icon";
+import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
@@ -37,9 +40,19 @@ const COPY = messages(both({
   selectAll: ["Pilih Semua", "Select all"],
   clear: ["Hapus Pilihan", "Clear selection"],
   suiteList: ["Daftar Suite Aktif", "Active suites"],
+  suiteSearchLabel: ["Cari suite aktif", "Search active suites"],
+  suiteSearchPlaceholder: ["Cari nama suite…", "Search suite name…"],
   suitesLoading: ["Memuat daftar suite…", "Loading suites…"],
   suitesFailed: ["Gagal memuat suite aktif.", "Could not load the active suites."],
   suitesEmpty: ["Tidak ada suite aktif yang tersedia.", "No active suite is available."],
+  suitesNoMatchTitle: ["Tidak ada suite yang cocok", "No matching suites"],
+  suitesNoMatchDescription: [
+    "Ubah atau hapus kata kunci pencarian untuk melihat suite aktif lainnya.",
+    "Change or clear the search keyword to see other active suites.",
+  ],
+  resetSearch: ["Reset pencarian", "Reset search"],
+  selectedSuitesLabel: ["Suite terpilih", "Selected suites"],
+  deselectSuite: ["Hapus pilihan {name}", "Deselect {name}"],
   selectedOne: ["{count} suite dipilih.", "{count} suite selected."],
   selectedMany: ["{count} suite dipilih.", "{count} suites selected."],
   filter: ["Filter Kasus", "Case filter"],
@@ -100,8 +113,26 @@ export function CreateMeasurementForm() {
   const [purpose, setPurpose] = useState<MeasurementPurpose | "">("");
 
   // Step 2: Suite & Filter Kasus
+  const suiteSearchId = useId();
+  const [suiteQuery, setSuiteQuery] = useState("");
   const [selectedSuiteIds, setSelectedSuiteIds] = useState<string[]>([]);
   const [caseFilter, setCaseFilter] = useState<CaseFilter>("both");
+  const normalizedSuiteQuery = suiteQuery.trim().toLowerCase();
+  const filteredSuites = useMemo(() => {
+    if (activeSuites.status !== "ready") return [];
+    if (!normalizedSuiteQuery) return activeSuites.suites;
+    return activeSuites.suites.filter((suite) =>
+      suite.name.toLowerCase().includes(normalizedSuiteQuery),
+    );
+  }, [activeSuites.status, activeSuites.suites, normalizedSuiteQuery]);
+  const selectedSuites = useMemo(() => {
+    if (activeSuites.status !== "ready") return [];
+    const byId = new Map(activeSuites.suites.map((suite) => [suite.id, suite]));
+    return selectedSuiteIds.map((id) => ({
+      id,
+      name: byId.get(id)?.name ?? id,
+    }));
+  }, [activeSuites.status, activeSuites.suites, selectedSuiteIds]);
 
   // Step 3: Produk AI Otomatis
   const [productId, setProductId] = useState("");
@@ -155,6 +186,11 @@ export function CreateMeasurementForm() {
   function handleClearSuites() {
     invalidateSummary();
     setSelectedSuiteIds([]);
+  }
+
+  function handleResetSuiteSearch() {
+    setSuiteQuery("");
+    document.getElementById(suiteSearchId)?.focus();
   }
 
   async function handleFetchSummary() {
@@ -327,7 +363,7 @@ export function CreateMeasurementForm() {
 
       {/* Langkah 2: Suite & Filter Kasus */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <header className="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <header className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {copy.suiteTitle}
@@ -402,30 +438,90 @@ export function CreateMeasurementForm() {
             )}
 
             {activeSuites.status === "ready" && activeSuites.suites.length > 0 && (
-              <div
-                data-testid="suites-list"
-                className="max-h-48 overflow-y-auto rounded-md border border-slate-200 divide-y divide-slate-100"
-              >
-                {activeSuites.suites.map((suite) => {
-                  const isChecked = selectedSuiteIds.includes(suite.id);
-                  return (
-                    <label
-                      key={suite.id}
-                      className="flex cursor-pointer items-center gap-3 p-3 hover:bg-slate-50 transition-colors"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => handleSuiteToggle(suite.id)}
-                        className="rounded border-slate-300 text-accent-ink focus:ring-accent"
-                      />
-                      <span className="flex-1 font-medium text-slate-900">
-                        {suite.name}
-                      </span>
-                    </label>
-                  );
-                })}
+              <div className="space-y-2">
+                <label htmlFor={suiteSearchId} className="relative block w-full">
+                  <span className="sr-only">{copy.suiteSearchLabel}</span>
+                  <Icon
+                    name="cari"
+                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+                  />
+                  <Input
+                    id={suiteSearchId}
+                    type="search"
+                    value={suiteQuery}
+                    onChange={(e) => setSuiteQuery(e.target.value)}
+                    placeholder={copy.suiteSearchPlaceholder}
+                    maxLength={200}
+                    className="pl-9"
+                  />
+                </label>
+
+                {filteredSuites.length === 0 ? (
+                  <div
+                    data-testid="suites-search-empty"
+                    className="rounded-control border border-line bg-paper"
+                  >
+                    <EmptyState
+                      className="py-6"
+                      title={copy.suitesNoMatchTitle}
+                      description={copy.suitesNoMatchDescription}
+                      action={{
+                        label: copy.resetSearch,
+                        onClick: handleResetSuiteSearch,
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    data-testid="suites-list"
+                    className="max-h-48 overflow-y-auto rounded-control border border-line bg-paper divide-y divide-line-soft"
+                  >
+                    {filteredSuites.map((suite) => {
+                      const isChecked = selectedSuiteIds.includes(suite.id);
+                      return (
+                        <label
+                          key={suite.id}
+                          className="flex cursor-pointer items-center gap-3 p-3 hover:bg-surface-hover transition-colors"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => handleSuiteToggle(suite.id)}
+                            className="rounded-tag border-line text-accent-ink accent-ink"
+                          />
+                          <span className="min-w-0 flex-1 break-words font-medium text-ink">
+                            {suite.name}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
+            )}
+            {selectedSuites.length > 0 && (
+              <ul
+                data-testid="selected-suites-chips"
+                aria-label={copy.selectedSuitesLabel}
+                className="mt-2 flex flex-wrap gap-1.5"
+              >
+                {selectedSuites.map((suite) => (
+                  <li
+                    key={suite.id}
+                    className="inline-flex max-w-full items-center gap-1 rounded-tag border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink"
+                  >
+                    <span className="truncate">{suite.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleSuiteToggle(suite.id)}
+                      aria-label={fill(copy.deselectSuite, { name: suite.name })}
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-tag p-0.5 text-muted transition-colors hover:bg-surface-press hover:text-ink"
+                    >
+                      <Icon name="silang" size={12} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
             <p className="mt-1.5 text-xs text-slate-500">
               {fill(selectedSuiteIds.length === 1 ? copy.selectedOne : copy.selectedMany, {
@@ -558,7 +654,7 @@ export function CreateMeasurementForm() {
 
       {/* Langkah 5: Ringkasan & Perkiraan Biaya */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <header className="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <header className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {copy.costTitle}
