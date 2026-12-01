@@ -13,7 +13,7 @@ import {
   type BuilderChoices,
   type TitleProblem,
 } from "@/lib/reports/builder/builderRules";
-import { applyFilter, toggleSession } from "@/lib/reports/builder/builderSelection";
+import { applyFilter, keepListed, toggleSession } from "@/lib/reports/builder/builderSelection";
 import {
   chooseScope,
   scopeOptions as scopeOptionsOf,
@@ -116,6 +116,16 @@ export function useReportBuilder(
   const [rawChoices, setRawChoices] = useState<BuilderChoices>({ scoreScope: "test", productLabelMode: "real_name" });
   const [title, setTitle] = useState("");
   const [outcome, setOutcome] = useState<CreateOutcome | null>(null);
+
+  // Every loaded list (first load, retry, reload after a 404) drops the picks it no longer has; same render-time
+  // adjustment as verdictSeen below. Dropping one changes the selection, so the old Create answer goes too.
+  const [listSeen, setListSeen] = useState<EligibleSession[] | null>(null);
+  if (sessions.status === "ready" && sessions.data !== listSeen) {
+    setListSeen(sessions.data);
+    const listed = keepListed(allPicked, sessions.data);
+    if (listed.length < allPicked.length) setOutcome(null);
+    setAllPicked(listed);
+  }
 
   const choices = normalizeChoices(role, rawChoices);
   const { kept, dropped } = applyFilter(allPicked, filter);

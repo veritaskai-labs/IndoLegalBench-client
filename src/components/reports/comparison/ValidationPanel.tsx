@@ -1,40 +1,54 @@
 import type { ReportBuilder } from "@/hooks/useReportBuilder";
-import { generalToShow } from "@/lib/reports/builder/validationView";
+import { both, messages } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { checkLines } from "@/lib/reports/builder/checkLines";
 
 import { ValidationMessage } from "./ValidationMessage";
 
+const COPY = messages(
+  both({
+    checking: ["Memeriksa pilihan…", "Checking the choice…"],
+    retry: ["Periksa lagi", "Check again"],
+    complete: ["Lengkapi pilihan di atas untuk membuat laporan.", "Complete the choices above to create the report."],
+  }),
+);
+
 /**
- * Hasil pemeriksaan pilihan sesi (SCRUM-366): pelanggaran yang menahan tombol Buat laporan, peringatan yang
- * tidak menahan, dan keadaan pemeriksaannya sendiri. Hanya menampilkan; aturannya dari server lewat hook.
- * Pelanggaran dan peringatan satu sesi tidak tampil di sini, melainkan di baris sesinya (PickedList).
+ * Isi panel Pemeriksaan (SCRUM-366, tata letak Figma SCRUM-401): keadaan pemeriksaan, lalu semua pelanggaran yang
+ * menahan tombol Buat laporan dan peringatan yang tidak. Hanya menampilkan; aturannya dari server lewat hook.
  */
 export function ValidationPanel({ builder }: Readonly<{ builder: ReportBuilder }>) {
-  const { validation, view } = builder;
-  const general = generalToShow(view.general, builder.picked.length + builder.dropped.length);
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const { validation } = builder;
+  const lines = checkLines(builder, locale);
   return (
     <div className="space-y-2">
-      {validation.status === "checking" && <p className="text-sm text-slate-600">Memeriksa pilihan…</p>}
+      {validation.status === "checking" && (
+        <p className="flex items-center gap-2 text-[13px] text-muted">
+          <span aria-hidden="true" className="size-3 animate-spin rounded-full border-2 border-line border-t-ink" />
+          {copy.checking}
+        </p>
+      )}
       {/* Only the result is announced; the checking note above changes after every click. */}
       <div className="space-y-2" aria-live="polite">
         {validation.status === "error" && (
-          <div className="space-y-1 text-sm text-red-800">
+          <div className="space-y-1 text-[13px] text-danger-strong">
             <p>{validation.message}</p>
-            <button type="button" className="font-semibold underline" onClick={validation.reload}>
-              Periksa lagi
+            <button type="button" className="cursor-pointer font-semibold underline" onClick={validation.reload}>
+              {copy.retry}
             </button>
           </div>
         )}
-        {general.map((violation) => (
-          <ValidationMessage key={violation.code} level="error">
-            {violation.message}
-          </ValidationMessage>
-        ))}
-        {view.warnings.map((warning) => (
-          <ValidationMessage key={warning.code} level="warning">
-            {warning.message}
+        {lines.map((line) => (
+          <ValidationMessage key={`${line.level}:${line.text}`} level={line.level}>
+            {line.text}
           </ValidationMessage>
         ))}
       </div>
+      {lines.length === 0 && !builder.canSubmit && !builder.submitting && (
+        <p className="text-[13px] text-muted">{copy.complete}</p>
+      )}
     </div>
   );
 }

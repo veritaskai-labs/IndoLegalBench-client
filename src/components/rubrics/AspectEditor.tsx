@@ -7,7 +7,7 @@ import type { DraftAspect, DraftLevel } from "@/lib/rubrics/rubricDraft";
 import { aspectSectionId, graderPathLabel } from "@/lib/rubrics/rubricFormCheck";
 import { rubricHelp, rubricPlaceholder } from "@/lib/rubrics/rubricHelpText";
 import type { GraderPath } from "@/types/rubric";
-import { FormCard } from "./FormCard";
+import { FormCard } from "@/components/ui/FormCard";
 import { describedBy, FIELD_CLASS, FieldHint, FieldLabel, RubricField } from "./RubricField";
 import { both, fill, messages } from "@/lib/i18n/locale";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";

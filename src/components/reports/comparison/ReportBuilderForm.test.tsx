@@ -108,18 +108,14 @@ const createButton = () => screen.getByRole("button", { name: "Buat laporan" });
 /** Create stays off until the server has answered the latest selection. */
 const createReady = () => waitFor(() => expect(createButton()).toBeEnabled());
 
-/** The row of the "Sesi terpilih" list that holds this session (reasons from the server appear there). */
-function pickedRow(label: string) {
-  const list = screen.getByRole("list", { name: "Sesi terpilih" });
-  const item = within(list)
-    .getAllByRole("listitem")
-    .find((li) => li.textContent?.includes(label));
-  if (!item) throw new Error(`${label} is not in Sesi terpilih`);
-  return item;
-}
+const titleBox = () => screen.getByRole("textbox", { name: "Judul" });
+/** The Pemeriksaan panel (SCRUM-401): every check message, a session message naming the sessions it is about. */
+const checksPanel = () => screen.getByRole("region", { name: "Pemeriksaan" });
+/** Level of the check line with this exact text ("error" or "warning"). */
+const lineLevel = (text: string) => screen.getByText(text).closest("[data-level]")?.getAttribute("data-level");
 
 async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText("Judul laporan"), "  Perbandingan November  ");
+  await user.type(titleBox(), "  Perbandingan November  ");
   await user.click(box(/Sesi A1/));
   await user.click(box(/Sesi B1/));
   await createReady();
@@ -217,34 +213,35 @@ describe("ReportBuilderForm: the session picker (AC1, AC4, AC5)", () => {
     expect(screen.queryByRole("checkbox", { name: /Sesi A1/ })).not.toBeInTheDocument();
   });
 
-  // Edge (AC5): the server drops sessions outside the filter without a word. The page names them instead.
+  // Edge (AC5): the server drops sessions outside the filter without a word. The page names them instead, as a
+  // yellow line in Pemeriksaan (SCRUM-401): it informs, it does not block.
   it("names picked sessions the filter leaves out", async () => {
     const { user } = await renderReady();
     await user.click(box(/Sesi A1/));
     await user.click(box(/Sesi B1/));
     await user.click(screen.getByRole("radio", { name: "Manual" }));
-    expect(screen.getByText(/tidak ikut karena filter/)).toHaveTextContent("Produk A · Sesi A1");
+    const note = within(checksPanel()).getByText(/tidak ikut karena filter/);
+    expect(note).toHaveTextContent("Produk A · Sesi A1");
+    expect(note.closest("[data-level]")).toHaveAttribute("data-level", "warning");
   });
 
-  // Edge: a picked session can always be removed from the "Sesi terpilih" list, even when the filter hides it
-  // or a reload no longer lists it (404 missing). Otherwise the user is stuck with a session they can't see.
-  it("lets the user remove a picked session from the picked list", async () => {
+  // SCRUM-401 (Figma has no picked list): a pick is undone where it was made, with its checkbox.
+  it("lets the user untick a picked session", async () => {
     const { user } = await renderReady();
     await user.click(box(/Sesi A1/));
-    await user.click(within(pickedRow("Produk A · Sesi A1")).getByRole("button", { name: /Lepas/ }));
+    await user.click(box(/Sesi A1/));
     expect(box(/Sesi A1/)).not.toBeChecked();
-    expect(screen.queryByRole("list", { name: "Sesi terpilih" })).not.toBeInTheDocument();
   });
 
-  // Edge: the filter hides a picked session from the picker, so the picked list is the only place to let it go.
-  it("lets the user remove a session the filter hides", async () => {
+  // Edge: a session the filter hides is kept, not lost. Showing its kind again brings it back, still ticked.
+  it("brings back a session the filter hid once the filter shows it again", async () => {
     const { user } = await renderReady();
     await user.click(box(/Sesi A1/));
     await user.click(box(/Sesi B1/));
     await user.click(screen.getByRole("radio", { name: "Manual" }));
-    await user.click(within(pickedRow("Produk A · Sesi A1")).getByRole("button", { name: /Lepas/ }));
+    await user.click(screen.getByRole("radio", { name: "Semua" }));
     expect(screen.queryByText(/tidak ikut karena filter/)).not.toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "Sesi terpilih" })).getAllByRole("listitem")).toHaveLength(1);
+    expect(box(/Sesi A1/)).toBeChecked();
   });
 });
 
@@ -334,7 +331,7 @@ describe("ReportBuilderForm: title and Create", () => {
   it("keeps Create off until a title and two products are picked", async () => {
     const { user } = await renderReady();
     expect(createButton()).toBeDisabled();
-    await user.type(screen.getByLabelText("Judul laporan"), "Laporan");
+    await user.type(titleBox(), "Laporan");
     await user.click(box(/Sesi A1/));
     expect(createButton()).toBeDisabled();
     expect(await screen.findByText("Pilih sesi dari minimal dua produk untuk dibandingkan.")).toBeInTheDocument();
@@ -347,7 +344,7 @@ describe("ReportBuilderForm: title and Create", () => {
   it("asks for a title once the field was left blank", async () => {
     const { user } = await renderReady();
     expect(screen.queryByText("Isi judul laporan.")).not.toBeInTheDocument();
-    await user.type(screen.getByLabelText("Judul laporan"), "   ");
+    await user.type(titleBox(), "   ");
     await user.tab();
     expect(screen.getByText("Isi judul laporan.")).toBeInTheDocument();
   });
@@ -355,7 +352,7 @@ describe("ReportBuilderForm: title and Create", () => {
   // Edge: 201 characters is one over the server limit.
   it("says when the title is too long", async () => {
     const { user } = await renderReady();
-    const input = screen.getByLabelText("Judul laporan");
+    const input = titleBox();
     await user.click(input);
     await user.paste("a".repeat(201));
     expect(screen.getByText("Judul paling panjang 200 karakter.")).toBeInTheDocument();
@@ -419,7 +416,7 @@ describe("ReportBuilderForm: answers of POST /reports", () => {
     await submitWith(vi.fn().mockResolvedValue({ report: null, warning: "NO_SHARED_CASES" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("tidak punya kasus uji yang sama");
     expect(push).not.toHaveBeenCalled();
-    expect(screen.getByLabelText("Judul laporan")).toHaveValue("  Perbandingan November  ");
+    expect(titleBox()).toHaveValue("  Perbandingan November  ");
   });
 
   // Negative (AC4, AC13): every reason at once, each next to what it is about; comparison rules in the
@@ -439,9 +436,10 @@ describe("ReportBuilderForm: answers of POST /reports", () => {
     expect(alert).toHaveTextContent("Pilih sesi dari minimal dua produk untuk dibandingkan.");
     expect(alert).toHaveTextContent("Versi rubrik berbeda.");
     expect(alert).toHaveTextContent("Kumpulan kasus uji berbeda.");
-    expect(alert).toHaveTextContent("Alasannya ada di daftar Sesi terpilih.");
-    expect(within(pickedRow("Produk B · Sesi B1")).getByText(/belum dinilai/)).toBeInTheDocument();
-    expect(within(pickedRow("Produk A · Sesi A1")).queryByText(/belum dinilai/)).not.toBeInTheDocument();
+    expect(alert).toHaveTextContent("Alasannya ada di daftar Pemeriksaan.");
+    const notGraded = within(checksPanel()).getByText(/belum dinilai/);
+    expect(notGraded).toHaveTextContent(/: Produk B · Sesi B1\.$/);
+    expect(notGraded).not.toHaveTextContent("Sesi A1");
   });
 
   // Edge: a 409 with only comparison rules. Pointing to session reasons that are not there sends the user looking.
@@ -454,7 +452,7 @@ describe("ReportBuilderForm: answers of POST /reports", () => {
     await submitWith(vi.fn().mockRejectedValue(error));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("LLM judge berbeda.");
-    expect(alert).not.toHaveTextContent("Sesi terpilih");
+    expect(alert).not.toHaveTextContent("Pemeriksaan");
   });
 
   // Negative: a session was deleted or archived after the list loaded. Mark exactly that one and offer a reload.
@@ -468,10 +466,32 @@ describe("ReportBuilderForm: answers of POST /reports", () => {
     await user.click(createButton());
 
     expect(await screen.findByRole("alert")).toHaveTextContent("sudah tidak tersedia");
-    expect(within(pickedRow("Produk A · Sesi A1")).getByText("Sesi ini sudah tidak tersedia.")).toBeInTheDocument();
-    expect(within(pickedRow("Produk B · Sesi B1")).queryByText("Sesi ini sudah tidak tersedia.")).not.toBeInTheDocument();
+    expect(lineLevel("Sesi ini sudah tidak tersedia: Produk A · Sesi A1.")).toBe("error");
+    expect(screen.queryByText(/sudah tidak tersedia: .*Sesi B1/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Muat ulang daftar" }));
     await waitFor(() => expect(eligibleSessions).toHaveBeenCalledTimes(2));
+  });
+
+  // Corner (SCRUM-401 review): the picked list is gone, so a gone session is no longer in the table to untick. The
+  // reload must let go of it by itself, and the next Create sends only sessions that still exist.
+  it("lets go of a gone session on reload, so Create works again (404 → reload → Create)", async () => {
+    const error = reportError(404, "REPORT_SESSION_NOT_FOUND", { missing: ["a-1"] });
+    const eligibleSessions = vi.fn().mockResolvedValueOnce(rows).mockResolvedValue(rows.filter((row) => row !== a1));
+    const create = vi.fn().mockRejectedValueOnce(error).mockResolvedValue({ report: { id: "r-1" }, warning: null });
+    const { user } = await renderReady(gatewayWith({ eligibleSessions, create }));
+    await fillValidForm(user);
+    await user.click(createButton());
+    await user.click(await screen.findByRole("button", { name: "Muat ulang daftar" }));
+
+    await waitFor(() => expect(screen.queryByRole("checkbox", { name: /Sesi A1/ })).not.toBeInTheDocument());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText(/sudah tidak tersedia/)).not.toBeInTheDocument();
+    await user.click(box(/Sesi C1/));
+    await createReady();
+    await user.click(createButton());
+
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
+    expect(create.mock.calls[1][0].session_ids).toEqual(["b-1", "c-1"]);
   });
 
   // Negative (AC9, AC14, A01): the UI hides forbidden options, but the server is the guard. A forced 403 still
@@ -534,15 +554,14 @@ describe("ReportBuilderForm: live validation (SCRUM-366)", () => {
     expect(createButton()).toBeDisabled();
   });
 
-  // AC4: a session that cannot be used is explained on its own row.
-  it("shows a session violation on that session's row", async () => {
+  // AC4: a session that cannot be used is explained by name in Pemeriksaan (SCRUM-401), and only that session.
+  it("names the session a violation is about", async () => {
     const { user } = await renderReady(answering(reportValidation({ valid: false, violations: [cancelled] })));
 
     await pickTwo(user);
 
-    const row = pickedRow("Produk B · Sesi B1");
-    expect(await within(row).findByText(cancelled.message)).toBeInTheDocument();
-    expect(within(pickedRow("Produk A · Sesi A1")).queryByText(cancelled.message)).not.toBeInTheDocument();
+    expect(await within(checksPanel()).findByText("Sesi ini dibatalkan: Produk B · Sesi B1.")).toBeInTheDocument();
+    expect(screen.queryByText(/dibatalkan: .*Sesi A1/)).not.toBeInTheDocument();
   });
 
   // AC5: warnings inform, they do not stop Create.
@@ -582,7 +601,7 @@ describe("ReportBuilderForm: live validation (SCRUM-366)", () => {
   it("says it is checking and keeps Create off until the answer arrives", async () => {
     const waiting = gatewayWith({ validate: vi.fn(() => new Promise<ReportValidation>(() => {})) });
     const { user } = await renderReady(waiting);
-    await user.type(screen.getByLabelText("Judul laporan"), "Laporan");
+    await user.type(titleBox(), "Laporan");
 
     await pickTwo(user);
 
@@ -635,7 +654,7 @@ describe("ReportBuilderForm: live validation (SCRUM-366)", () => {
   // The old local message about judges is gone: the same fact now comes from the server as a violation.
   it("does not warn about judges by itself", async () => {
     const { user } = await renderReady();
-    await user.type(screen.getByLabelText("Judul laporan"), "Laporan");
+    await user.type(titleBox(), "Laporan");
 
     await user.click(box(/Sesi A1/));
     await user.click(box(/Sesi C1/));
@@ -832,7 +851,7 @@ describe("ReportBuilderForm: search, tabs and product filter (SCRUM-365)", () =>
   });
 
   // The subtask: picks are kept when the tab or a filter changes. A picked session hidden by the search is still
-  // in the report and in "Sesi terpilih", and is still ticked when it comes back.
+  // in the report (Create stays on) and is still ticked when it comes back.
   it("Positif: keeps the picks while the search, the products and the tab change", async () => {
     const { user } = await renderReady();
     await fillValidForm(user);
@@ -841,8 +860,6 @@ describe("ReportBuilderForm: search, tabs and product filter (SCRUM-365)", () =>
     await user.click(productBox("Produk C"));
     await user.click(screen.getByRole("tab", { name: /Tidak valid/ }));
 
-    expect(pickedRow("Produk A · Sesi A1")).toBeInTheDocument();
-    expect(pickedRow("Produk B · Sesi B1")).toBeInTheDocument();
     expect(createButton()).toBeEnabled();
 
     await user.click(screen.getByRole("tab", { name: /^Valid/ }));
@@ -889,8 +906,8 @@ describe("ReportBuilderForm: search, tabs and product filter (SCRUM-365)", () =>
   });
 });
 
-// Every check message says whether it stops the report (red, Error) or only informs (yellow,
-// Peringatan), and a warning about one session sits on that session's row instead of under the list.
+// Every check message says whether it stops the report (red, Error) or only informs (yellow, Peringatan). Since
+// SCRUM-401 (Figma) a message about sessions is one line in Pemeriksaan that names the sessions it is about.
 describe("ReportBuilderForm: message levels", () => {
   const suite = {
     kind: "requirement",
@@ -916,7 +933,7 @@ describe("ReportBuilderForm: message levels", () => {
   const levelOf = (text: string) => screen.getByText(text).closest("[data-level]");
 
   async function pickTwo(user: ReturnType<typeof userEvent.setup>) {
-    await user.type(screen.getByLabelText("Judul laporan"), "Laporan");
+    await user.type(titleBox(), "Laporan");
     await user.click(box(/Sesi A1/));
     await user.click(box(/Sesi B1/));
   }
@@ -946,68 +963,75 @@ describe("ReportBuilderForm: message levels", () => {
     }
   });
 
-  it("puts the trial marker on the trial session's row, not under the list", async () => {
+  const trialLine = "Sesi ini berjenis Uji Coba: Produk B · Sesi B1.";
+  const cancelledLine = "Sesi ini dibatalkan: Produk B · Sesi B1.";
+
+  it("names the trial session in a yellow line and leaves Create on", async () => {
     const { user } = await renderReady(answering(reportValidation({ warnings: [trial] })));
 
     await pickTwo(user);
 
-    const row = pickedRow("Produk B · Sesi B1");
-    const marker = (await within(row).findByText(trial.message)).closest("[data-level]");
-    expect(marker).toHaveAttribute("data-level", "warning");
-    expect(within(pickedRow("Produk A · Sesi A1")).queryByText(trial.message)).not.toBeInTheDocument();
-    expect(screen.getAllByText(trial.message)).toHaveLength(1);
+    expect(await within(checksPanel()).findByText(trialLine)).toBeInTheDocument();
+    expect(levelOf(trialLine)).toHaveAttribute("data-level", "warning");
+    expect(screen.getAllByText(/berjenis Uji Coba/)).toHaveLength(1);
     await createReady();
   });
 
-  it("puts the manual date range warning on that session's row", async () => {
+  // Figma SCRUM-401: one line for a message several sessions share, naming each of them.
+  it("names every session that shares a warning on one line", async () => {
+    const both = [trial, { ...trial, session_id: "a-1" }];
+    const { user } = await renderReady(answering(reportValidation({ warnings: both })));
+
+    await pickTwo(user);
+
+    expect(
+      await within(checksPanel()).findByText("Sesi ini berjenis Uji Coba: Produk A · Sesi A1; Produk B · Sesi B1."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/berjenis Uji Coba/)).toHaveLength(1);
+  });
+
+  it("names the session of the manual date range warning", async () => {
     const { user } = await renderReady(answering(reportValidation({ warnings: [range] })));
 
     await pickTwo(user);
 
-    const row = pickedRow("Produk B · Sesi B1");
-    expect((await within(row).findByText(range.message)).closest("[data-level]")).toHaveAttribute(
-      "data-level",
-      "warning",
-    );
+    const line = "Rentang tanggal jawaban sesi manual ini lebih dari 7 hari: Produk B · Sesi B1.";
+    expect(await within(checksPanel()).findByText(line)).toBeInTheDocument();
+    expect(levelOf(line)).toHaveAttribute("data-level", "warning");
   });
 
-  it("shows a session violation on its row as a red error", async () => {
+  it("shows a session violation as a red error naming the session", async () => {
     const { user } = await renderReady(answering(reportValidation({ valid: false, violations: [cancelled] })));
 
     await pickTwo(user);
 
-    const row = pickedRow("Produk B · Sesi B1");
-    expect((await within(row).findByText(cancelled.message)).closest("[data-level]")).toHaveAttribute(
-      "data-level",
-      "error",
-    );
+    expect(await within(checksPanel()).findByText(cancelledLine)).toBeInTheDocument();
+    expect(levelOf(cancelledLine)).toHaveAttribute("data-level", "error");
     expect(createButton()).toBeDisabled();
   });
 
-  it("lists the errors of a row before its warnings", async () => {
+  it("lists every error before the warnings", async () => {
     const { user } = await renderReady(
-      answering(reportValidation({ valid: false, violations: [cancelled], warnings: [trial] })),
+      answering(reportValidation({ valid: false, violations: [cancelled], warnings: [model, trial] })),
     );
 
     await pickTwo(user);
 
-    const row = pickedRow("Produk B · Sesi B1");
-    await within(row).findByText(trial.message);
-    const levels = [...row.querySelectorAll("[data-level]")].map((el) => el.getAttribute("data-level"));
-    expect(levels).toEqual(["error", "warning"]);
+    await within(checksPanel()).findByText(trialLine);
+    const levels = [...checksPanel().querySelectorAll("[data-level]")].map((el) => el.getAttribute("data-level"));
+    expect(levels).toEqual(["error", "warning", "warning"]);
   });
 
-  // Accessibility: a message that appears on a row is read out, like the messages under the list.
-  it("announces the messages of a session row", async () => {
+  // Accessibility: a message about one session is read out like every other check result.
+  it("announces the messages about a session", async () => {
     const { user } = await renderReady(
       answering(reportValidation({ valid: false, violations: [cancelled], warnings: [trial] })),
     );
 
     await pickTwo(user);
 
-    const row = pickedRow("Produk B · Sesi B1");
-    for (const message of [cancelled.message, trial.message]) {
-      expect((await within(row).findByText(message)).closest("[aria-live]")).toHaveAttribute("aria-live", "polite");
+    for (const line of [cancelledLine, trialLine]) {
+      expect((await screen.findByText(line)).closest("[aria-live]")).toHaveAttribute("aria-live", "polite");
     }
   });
 
@@ -1018,10 +1042,10 @@ describe("ReportBuilderForm: message levels", () => {
     const { user } = await renderReady(gatewayWith({ validate }));
 
     await pickTwo(user);
-    await within(pickedRow("Produk B · Sesi B1")).findByText(trial.message);
+    await screen.findByText(trialLine);
     await user.click(box(/Sesi C1/));
 
-    await waitFor(() => expect(screen.queryByText(trial.message)).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText(/berjenis Uji Coba/)).not.toBeInTheDocument());
   });
 });
 
@@ -1055,7 +1079,9 @@ describe("ReportBuilderForm: paged session list and trial note (SCRUM-346 A4)", 
     expect(within(panel()).getAllByRole("checkbox")).toHaveLength(2);
     expect(within(panel()).getByRole("checkbox", { name: /Sesi M7/ })).toBeInTheDocument();
     expect(within(panel()).queryByRole("checkbox", { name: /Sesi M1/ })).toBeNull();
-    expect(pickedRow("Sesi M1")).toBeInTheDocument();
+
+    await user.click(within(panel()).getByRole("button", { name: "Sebelumnya" }));
+    expect(box(/Sesi M1/)).toBeChecked();
   });
 
   // Edge: a new search shows its results from the first page, not an empty second page.
@@ -1179,5 +1205,104 @@ describe("ReportBuilderForm: session table (SCRUM-393)", () => {
     signInAs("admin");
     await renderReady();
     expect(createButton()).toHaveClass("bg-ink", "text-paper");
+  });
+});
+
+// SCRUM-401 (Figma PBI-25): the form looks like the other forms: numbered sections with a grey band, a Pemeriksaan
+// panel with the actions, card choices, and short motion that stops for people who asked for less motion. What the
+// form does is unchanged (every test above still holds).
+describe("ReportBuilderForm: Figma layout (SCRUM-401)", () => {
+  const sectionHeadings = () => screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+
+  it("Positif: shows the three numbered sections and the Pemeriksaan panel", async () => {
+    await renderReady();
+    expect(sectionHeadings()).toEqual([
+      "1. Judul laporan",
+      "2. Pilih sesi",
+      "3. Jenis nilai dan label produk",
+      "Pemeriksaan",
+    ]);
+    expect(within(checksPanel()).queryByRole("button", { name: "Buat laporan" })).toBeNull();
+    expect(createButton().closest("form")).toContainElement(checksPanel());
+  });
+
+  // Negative: a role that cannot choose the label does not get a section title that promises one.
+  it.each<Role>(["developer_ai", "viewer", "contributor"])("Negatif: titles the third section Jenis nilai for %s", async (role) => {
+    signInAs(role);
+    await renderReady();
+    expect(sectionHeadings()).toContain("3. Jenis nilai");
+    expect(sectionHeadings()).not.toContain("3. Jenis nilai dan label produk");
+  });
+
+  it("Positif: the title field has a required mark, a hint and an example", async () => {
+    await renderReady();
+    expect(titleBox()).toHaveAttribute("aria-required", "true");
+    expect(titleBox()).toHaveAccessibleDescription("Nama laporan di daftar dan di berkas PDF.");
+    expect(titleBox()).toHaveAttribute("placeholder", "Contoh: Perbandingan Veritask dan DeepSeek November");
+  });
+
+  it("Positif: Batal goes back to the list of comparison reports", async () => {
+    await renderReady();
+    expect(screen.getByRole("link", { name: "Batal" })).toHaveAttribute("href", "/reports/comparisons");
+  });
+
+  // The score type and label groups describe themselves; each radio is named by its option only.
+  it("Positif: each choice group explains itself and names its radios by the option alone", async () => {
+    await renderReady();
+    expect(screen.getByRole("group", { name: "Jenis nilai" })).toHaveAccessibleDescription(/Skor kasus mana/);
+    expect(screen.getByRole("group", { name: "Label produk" })).toHaveAccessibleDescription(
+      "Cara nama produk ditulis di laporan.",
+    );
+    expect(screen.getByRole("radio", { name: "Dev + Test" })).toBeInTheDocument();
+  });
+
+  it("Positif: the chosen card gets the dark border and the other cards do not", async () => {
+    const { user } = await renderReady();
+    const card = (name: string) => screen.getByRole("radio", { name }).closest("label") as HTMLElement;
+    expect(card("Nama asli")).toHaveClass("border-ink");
+
+    await user.click(screen.getByText("Kode (anonim)"));
+
+    expect(screen.getByRole("radio", { name: "Kode (anonim)" })).toBeChecked();
+    expect(card("Kode (anonim)")).toHaveClass("border-ink");
+    expect(card("Nama asli")).toHaveClass("border-line");
+  });
+
+  // Edge: a card that cannot be chosen looks off and does not react to the pointer.
+  it("Edge: a score type the server does not offer is a faded card", async () => {
+    const { user } = await renderReady(gatewayWith({ validate: vi.fn().mockResolvedValue(reportValidation({ available_scopes: ["test"] })) }));
+    await user.click(box(/Sesi A1/));
+    await user.click(box(/Sesi B1/));
+
+    await waitFor(() => expect(screen.getByRole("radio", { name: "Dev" })).toBeDisabled());
+    const card = screen.getByRole("radio", { name: "Dev" }).closest("label") as HTMLElement;
+    expect(card).toHaveClass("opacity-50", "cursor-not-allowed");
+    expect(card).not.toHaveClass("hover:bg-surface-hover");
+  });
+
+  it("Positif: the sections and the panel enter with motion that stops for reduced motion", async () => {
+    await renderReady();
+    const motion = ["animate-fade-up", "motion-reduce:animate-none"];
+    for (const name of ["1. Judul laporan", "2. Pilih sesi", "3. Jenis nilai dan label produk"]) {
+      expect(screen.getByRole("region", { name })).toHaveClass(...motion);
+    }
+    expect(checksPanel()).toHaveClass(...motion);
+  });
+
+  // jsdom has no layout, so this pins the class; the 375 px browser check is the real proof (AC5). Without it the
+  // fieldset takes the table's width and pushes the whole card off a phone screen instead of scrolling the table.
+  it("Edge: the session field may shrink below its table's width on a phone", async () => {
+    await renderReady();
+    expect(screen.getByRole("group", { name: "Sesi" })).toHaveClass("min-w-0");
+  });
+
+  it("Positif: Create shows a spinner while the report is being made", async () => {
+    const create = vi.fn(() => new Promise<ReportCreateResponse>(() => {}));
+    const { user } = await renderReady(gatewayWith({ create }));
+    await fillValidForm(user);
+    await user.click(createButton());
+
+    const sending = screen.getByRole("button", { name: "Membuat laporan…" });
+    expect(sending.querySelector(".animate-spin")).toHaveAttribute("aria-hidden", "true");
   });
 });

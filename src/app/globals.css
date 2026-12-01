@@ -91,6 +91,32 @@
   --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.2);
 }
 
+/* Short entrance motion (SCRUM-401). "backwards" holds the first frame during a delay and leaves nothing behind
+   afterwards, so a finished animation never traps a dropdown under the next card. Pair with motion-reduce:animate-none. */
+@theme {
+  --animate-fade-up: fade-up 220ms ease-out backwards;
+  --animate-fade-in: fade-in 180ms ease-out backwards;
+  --animate-pop-in: pop-in 150ms ease-out backwards;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+  }
+}
+
 /* AC5: no dark mode. Pages that still carry dark: classes never match, because nothing sets .dark. */
 @custom-variant dark (&:where(.dark, .dark *));
 

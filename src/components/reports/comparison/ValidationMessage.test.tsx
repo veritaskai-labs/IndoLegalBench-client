@@ -10,7 +10,7 @@ describe("ValidationMessage", () => {
     const message = screen.getByText("Sesi yang dipilih memakai suite yang berbeda.").closest("[data-level]");
     expect(message).toHaveAttribute("data-level", "error");
     expect(message).toHaveTextContent(/^Error: Sesi yang dipilih memakai suite yang berbeda\.$/);
-    expect(message).toHaveClass("text-red-800");
+    expect(message).toHaveClass("text-danger-strong");
   });
 
   it("labels a warning as Peringatan in yellow", () => {
@@ -19,12 +19,29 @@ describe("ValidationMessage", () => {
     const message = screen.getByText("Jumlah percobaan antar sesi berbeda.").closest("[data-level]");
     expect(message).toHaveAttribute("data-level", "warning");
     expect(message).toHaveTextContent(/^Peringatan: Jumlah percobaan antar sesi berbeda\.$/);
-    expect(message).toHaveClass("text-amber-900");
+    expect(message).toHaveClass("text-warning-ink");
   });
 
-  it("keeps the icon out of the accessible text", () => {
-    const { container } = render(<ValidationMessage level="error">Pesan.</ValidationMessage>);
+  // Figma draws ✕ and ! as text; here they come from CSS on a hidden span, so the read-out text stays clean.
+  it("keeps the ✕ and ! marks out of the accessible text", () => {
+    render(
+      <>
+        <ValidationMessage level="error">Salah.</ValidationMessage>
+        <ValidationMessage level="warning">Hati-hati.</ValidationMessage>
+      </>,
+    );
 
-    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    const mark = (text: string) => screen.getByText(text).previousElementSibling;
+    expect(mark("Salah.")).toHaveAttribute("aria-hidden", "true");
+    expect(mark("Salah.")).toHaveClass("before:content-['✕']");
+    expect(mark("Hati-hati.")).toHaveClass("before:content-['!']");
+    expect(mark("Hati-hati.")?.textContent).toBe("");
+  });
+
+  // SCRUM-401: the line fades in once, and not at all for people who asked for less motion.
+  it("fades in unless the user asked for less motion", () => {
+    render(<ValidationMessage level="warning">Pesan.</ValidationMessage>);
+
+    expect(screen.getByText("Pesan.").closest("[data-level]")).toHaveClass("animate-fade-up", "motion-reduce:animate-none");
   });
 });

@@ -33,3 +33,12 @@ export function applyFilter<T extends PickableSession>(
   for (const session of picked) (matchesFilter(session, filter) ? kept : dropped).push(session);
   return { kept, dropped };
 }
+
+/**
+ * Pilihan setelah daftar dimuat ulang: hanya sesi yang masih ada di daftar baru, dalam bentuk barunya. Sesi yang
+ * dihapus atau diarsipkan tidak tampil lagi di tabel, jadi tidak bisa dilepas, dan Buat laporan akan terus 404.
+ */
+export function keepListed<T extends PickableSession>(picked: readonly T[], list: readonly T[]): T[] {
+  const byId = new Map(list.map((s) => [s.session_id, s]));
+  return picked.flatMap((s) => byId.get(s.session_id) ?? []);
+}

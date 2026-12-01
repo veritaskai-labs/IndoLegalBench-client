@@ -22,7 +22,7 @@ import { rubricHelp, rubricPlaceholder } from "@/lib/rubrics/rubricHelpText";
 import { httpRubricsGateway, type RubricsGateway } from "@/lib/rubrics/rubricsApi";
 import type { RubricVersion } from "@/types/rubric";
 import { AspectEditor } from "./AspectEditor";
-import { FormCard } from "./FormCard";
+import { FormCard } from "@/components/ui/FormCard";
 import { LevelsEditor } from "./LevelsEditor";
 import { RubricField } from "./RubricField";
 import { both, fill, messages, type Locale } from "@/lib/i18n/locale";

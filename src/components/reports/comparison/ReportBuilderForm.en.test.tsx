@@ -65,16 +65,40 @@ describe("ReportBuilderForm in English", () => {
     expect(screen.getByText("Complete the choices above to create the report.")).toBeInTheDocument();
   });
 
-  it("shows the trial badge, the picked list and the title problem in English", async () => {
-    const user = userEvent.setup();
+  // SCRUM-401: the Figma sections, the Checks panel and Cancel follow the account language too.
+  it("names the sections, the checks panel and Cancel in English", async () => {
     render(<ReportBuilderForm gateway={gateway()} />);
+
+    await screen.findByRole("checkbox", { name: /Produk A · Sesi A1/ });
+
+    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      "1. Report title",
+      "2. Choose sessions",
+      "3. Score type and product label",
+      "Checks",
+    ]);
+    expect(screen.getByRole("textbox", { name: "Title" })).toHaveAccessibleDescription(
+      "The report name in the list and in the PDF file.",
+    );
+    expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/reports/comparisons");
+  });
+
+  it("shows the trial badge, the trial check and the title problem in English", async () => {
+    const user = userEvent.setup();
+    const trialCheck = gateway({
+      validate: vi.fn().mockResolvedValue(
+        reportValidation({ warnings: [{ code: "TRIAL_SESSION", message: "This session is a trial.", session_id: "b-1" }] }),
+      ),
+    });
+    render(<ReportBuilderForm gateway={trialCheck} />);
 
     await user.click(await screen.findByRole("checkbox", { name: /Produk B · Sesi B1/ }));
 
-    const picked = screen.getByRole("list", { name: "Selected sessions" });
-    expect(within(picked).getByRole("button", { name: /Remove/ })).toBeInTheDocument();
+    const checks = screen.getByRole("region", { name: "Checks" });
+    expect(await within(checks).findByText("This session is a trial: Produk B · Sesi B1.")).toBeInTheDocument();
+    expect(within(checks).getByText("Warning:")).toBeInTheDocument();
     expect(screen.getByText("Trial")).toBeInTheDocument();
-    await user.click(screen.getByRole("textbox", { name: "Report title" }));
+    await user.click(screen.getByRole("textbox", { name: "Title" }));
     await user.tab();
     expect(await screen.findByText("Enter a report title.")).toBeInTheDocument();
   });
@@ -101,7 +125,7 @@ describe("ReportBuilderForm in English", () => {
     render(<ReportBuilderForm gateway={failing} />);
     await user.click(await screen.findByRole("checkbox", { name: /Produk A · Sesi A1/ }));
     await user.click(screen.getByRole("checkbox", { name: /Produk B · Sesi B1/ }));
-    await user.type(screen.getByRole("textbox", { name: "Report title" }), "Judul");
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "Judul");
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Create report" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Create report" }));
@@ -117,7 +141,7 @@ describe("ReportBuilderForm in English", () => {
     render(<ReportBuilderForm gateway={none} />);
     await user.click(await screen.findByRole("checkbox", { name: /Produk A · Sesi A1/ }));
     await user.click(screen.getByRole("checkbox", { name: /Produk B · Sesi B1/ }));
-    await user.type(screen.getByRole("textbox", { name: "Report title" }), "Judul");
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "Judul");
     await waitFor(() => expect(screen.getByRole("button", { name: "Create report" })).toBeEnabled());
 
     await user.click(screen.getByRole("button", { name: "Create report" }));

@@ -1,25 +1,32 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { type InputHTMLAttributes, useEffect, useId, useMemo, useState } from "react";
 
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { buttonClasses } from "@/components/ui/Button";
 import { type Column, DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { FormCard } from "@/components/ui/FormCard";
+import { FormField } from "@/components/ui/FormField";
+import { Icon } from "@/components/ui/Icon";
+import { Input } from "@/components/ui/Input";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { PageTitle } from "@/components/ui/PageTitle";
 import { tabElementId, tabPanelId, Tabs } from "@/components/ui/Tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useReportBuilder, type ReportBuilder } from "@/hooks/useReportBuilder";
+import { CHROME } from "@/lib/i18n/chrome";
 import { both, fill, messages, text, type Locale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { REPORT_TITLE_MAX, type TitleProblem } from "@/lib/reports/builder/builderRules";
+import { sessionName } from "@/lib/reports/builder/checkLines";
 import type { CreateOutcome, ForbiddenCode } from "@/lib/reports/builder/createOutcome";
 import { reasonText } from "@/lib/reports/builder/reasonText";
 import { sessionColumns, type SessionColumn } from "@/lib/reports/builder/sessionColumns";
 import { productFilterLabel, type SessionTab } from "@/lib/reports/builder/sessionSearch";
-import type { ScopeOption } from "@/lib/reports/builder/validationView";
 import { labelModeText } from "@/lib/reports/labelPreview";
 import { scoreScopeLabel } from "@/lib/reports/reportRules";
 import { REPORTS_COPY } from "@/lib/reports/reportsCopy";
@@ -28,9 +35,7 @@ import type { Role } from "@/types";
 import type { EligibleSession, MeasurementFilter, ProductLabelMode } from "@/types/reports";
 
 import { ProductLabelPreview } from "./ProductLabelPreview";
-import { ValidationMessage } from "./ValidationMessage";
 import { ValidationPanel } from "./ValidationPanel";
-import { PageTitle } from "@/components/ui/PageTitle";
 
 const COPY = messages(
   both({
@@ -48,7 +53,6 @@ const COPY = messages(
       "Only Admins may use product codes as labels. Choose the real name.",
     ],
     failed: ["Laporan gagal dibuat. Coba lagi.", "The report could not be created. Try again."],
-    missingRow: ["Sesi ini sudah tidak tersedia.", "This session is no longer available."],
     tabValid: ["Valid", "Valid"],
     tabInvalid: ["Tidak valid", "Invalid"],
     emptyValid: ["Belum ada sesi valid untuk jenis pengukuran ini.", "No valid session for this measurement type yet."],
@@ -76,8 +80,6 @@ const COPY = messages(
     searchLabel: ["Cari sesi", "Search sessions"],
     searchPlaceholder: ["Cari nama sesi, id sesi, atau produk", "Search session name, session id, or product"],
     eligibility: ["Kelayakan sesi", "Session eligibility"],
-    picked: ["Sesi terpilih", "Selected sessions"],
-    release: ["Lepas", "Remove"],
     saved: ["Laporan tersimpan. Membuka laporan…", "Report saved. Opening the report…"],
     noShared: [
       "Sesi yang dipilih tidak punya kasus uji yang sama, jadi tidak ada yang bisa dibandingkan. Laporan tidak disimpan. Pilih sesi lain.",
@@ -85,29 +87,39 @@ const COPY = messages(
     ],
     notComparable: ["Laporan belum bisa dibuat.", "The report cannot be created yet."],
     someIneligible: [
-      "Sebagian sesi belum memenuhi syarat. Alasannya ada di daftar Sesi terpilih.",
-      "Some sessions do not meet the requirements yet. The reasons are in the Selected sessions list.",
+      "Sebagian sesi belum memenuhi syarat. Alasannya ada di daftar Pemeriksaan.",
+      "Some sessions do not meet the requirements yet. The reasons are in the Checks list.",
     ],
     missing: [
-      "Sebagian sesi sudah tidak tersedia (dihapus atau diarsipkan setelah daftar dimuat). Lepas sesi yang ditandai, lalu muat ulang daftar.",
-      "Some sessions are no longer available (deleted or archived after the list was loaded). Remove the marked sessions, then reload the list.",
+      "Sebagian sesi sudah tidak tersedia (dihapus atau diarsipkan setelah daftar dimuat). Muat ulang daftar untuk melepasnya dari pilihan.",
+      "Some sessions are no longer available (deleted or archived after the list was loaded). Reload the list to take them out of your choice.",
     ],
     reload: ["Muat ulang daftar", "Reload the list"],
     invalid: [
       "Isian belum lengkap. Periksa judul dan sesi yang dipilih.",
       "The form is incomplete. Check the title and the chosen sessions.",
     ],
-    titleLabel: ["Judul laporan", "Report title"],
-    measurementLegend: ["Jenis pengukuran", "Measurement type"],
-    dropped: [
-      "{n} sesi terpilih tidak ikut karena filter: {names}.",
-      "{n} chosen sessions are left out because of the filter: {names}.",
+    sectionTitle: ["1. Judul laporan", "1. Report title"],
+    sectionSessions: ["2. Pilih sesi", "2. Choose sessions"],
+    sectionScopeLabel: ["3. Jenis nilai dan label produk", "3. Score type and product label"],
+    sectionScope: ["3. Jenis nilai", "3. Score type"],
+    titleLabel: ["Judul", "Title"],
+    titleHint: ["Nama laporan di daftar dan di berkas PDF.", "The report name in the list and in the PDF file."],
+    titlePlaceholder: [
+      "Contoh: Perbandingan Veritask dan DeepSeek November",
+      "Example: Veritask and DeepSeek comparison, November",
     ],
+    measurementLegend: ["Jenis pengukuran", "Measurement type"],
     scopeLegend: ["Jenis nilai", "Score type"],
+    scopeHint: [
+      "Skor kasus mana yang dimasukkan ke laporan. Pilihan yang tidak cocok dengan sesi terpilih dinonaktifkan.",
+      "Which case scores go into the report. Choices that do not fit the chosen sessions are turned off.",
+    ],
     labelLegend: ["Label produk", "Product label"],
+    labelHint: ["Cara nama produk ditulis di laporan.", "How product names are written in the report."],
+    checks: ["Pemeriksaan", "Checks"],
     creating: ["Membuat laporan…", "Creating the report…"],
     create: ["Buat laporan", "Create report"],
-    complete: ["Lengkapi pilihan di atas untuk membuat laporan.", "Complete the choices above to create the report."],
     pageTitle: ["Buat laporan perbandingan", "Create comparison report"],
     pageIntro: [
       "Pilih satu sesi untuk setiap produk yang ingin dibandingkan. Laporan langsung tersimpan saat dibuat.",
@@ -131,13 +143,6 @@ const filterOptions = (locale: Locale): ReadonlyArray<readonly [MeasurementFilte
 
 const kindLabel = (kind: EligibleSession["session_type"], locale: Locale): string => COPY[locale][kind];
 
-const labelOptions = (locale: Locale): ReadonlyArray<RadioOption<ProductLabelMode>> =>
-  (["real_name", "code"] as const).map((mode) => ({
-    value: mode,
-    label: labelModeText(mode, locale).label,
-    reason: labelModeText(mode, locale).help,
-  }));
-
 const titleText = (problem: TitleProblem, locale: Locale): string =>
   problem === "TITLE_REQUIRED"
     ? COPY[locale].titleRequired
@@ -145,8 +150,6 @@ const titleText = (problem: TitleProblem, locale: Locale): string =>
 
 const forbiddenText = (code: ForbiddenCode, locale: Locale): string =>
   code === "REPORT_SCOPE_FORBIDDEN" ? COPY[locale].scopeForbidden : COPY[locale].labelForbidden;
-
-const sessionName = (s: EligibleSession) => `${s.product_name} · ${s.label}`;
 
 const SESSION_TABS = "report-builder-sessions";
 /** Sesi per halaman di daftar pilihan (SCRUM-346 A4): daftar panjang tidak lagi memanjangkan halaman. */
@@ -159,67 +162,103 @@ const tabLabel = (tab: SessionTab, locale: Locale): string =>
 const emptyTabText = (tab: SessionTab, locale: Locale): string =>
   tab === "valid" ? COPY[locale].emptyValid : COPY[locale].emptyInvalid;
 
-const CARD = "space-y-3 rounded-lg border border-slate-200 bg-white p-4";
-const LEGEND = "text-sm font-semibold text-slate-900";
-const NOTE = "text-sm text-amber-800";
+/** Gerak halus bersama: mati untuk pengguna yang meminta gerakan dikurangi. */
+const SMOOTH = "duration-200 ease-out motion-reduce:transition-none";
+/** Kartu dan panel muncul berurutan sekali saat form siap (SCRUM-401). */
+const ENTER = "animate-fade-up motion-reduce:animate-none";
 
-function Badge({ children, tone }: Readonly<{ children: string; tone: "slate" | "amber" }>) {
-  const colors = tone === "amber" ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700";
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${colors}`}>{children}</span>;
+function Pill({ children, tone }: Readonly<{ children: string; tone: "gray" | "amber" }>) {
+  const colors = tone === "amber" ? "bg-warning-wash text-warning-ink" : "bg-surface text-ink-soft";
+  return <span className={`rounded-full px-2 py-0.5 text-[11px] leading-5 font-semibold ${colors}`}>{children}</span>;
 }
 
-interface RadioOption<T extends string> {
+/** Radio bulat sesuai Figma: titik hitam muncul membesar saat dipilih. Input aslinya tetap, jadi papan ketik dan pembaca layar bekerja seperti biasa. */
+function RadioDot(props: Readonly<Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "className">>) {
+  return (
+    <span className="inline-grid size-[18px] shrink-0 place-items-center">
+      <input
+        type="radio"
+        className={`peer col-start-1 row-start-1 size-[18px] cursor-pointer appearance-none rounded-full border border-subtle bg-paper transition-colors checked:border-ink disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-hover ${SMOOTH}`}
+        {...props}
+      />
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none col-start-1 row-start-1 size-2.5 scale-0 rounded-full bg-ink transition-transform peer-checked:scale-100 ${SMOOTH}`}
+      />
+    </span>
+  );
+}
+
+interface ChoiceOption<T extends string> {
   value: T;
   label: string;
   disabled?: boolean;
-  /** Keterangan untuk opsi yang nonaktif; dibacakan sebagai deskripsi radio. */
+  /** Keterangan di bawah nama opsi, mis. alasan opsi nonaktif; dibacakan sebagai deskripsi radio. */
   reason?: string | null;
 }
 
-const plain = <T extends string>(options: ReadonlyArray<readonly [T, string]>): RadioOption<T>[] =>
-  options.map(([value, label]) => ({ value, label }));
-
-function RadioGroup<T extends string>({
+/**
+ * Pilihan berbentuk kartu (Jenis nilai, Label produk) seperti di Figma. Seluruh kartu bisa diklik; nama radio hanya
+ * nama opsinya, keterangannya menjadi deskripsi. Bingkai menghitam saat dipilih dan kartu sedikit mengecil saat ditekan.
+ */
+function ChoiceCards<T extends string>({
   legend,
+  hint,
   name,
   options,
   value,
   onChange,
+  grid = "",
 }: Readonly<{
   legend: string;
+  hint: string;
   name: string;
-  options: ReadonlyArray<RadioOption<T>>;
+  options: ReadonlyArray<ChoiceOption<T>>;
   value: T;
   onChange: (value: T) => void;
+  grid?: string;
 }>) {
+  const baseId = useId();
   return (
-    <fieldset className="space-y-2">
-      <legend className={LEGEND}>{legend}</legend>
-      <div className="flex flex-wrap gap-4">
+    <fieldset aria-describedby={`${baseId}-hint`}>
+      <legend className="text-sm font-medium text-ink">{legend}</legend>
+      <p id={`${baseId}-hint`} className="mt-0.5 text-xs leading-4 text-muted">
+        {hint}
+      </p>
+      <div className={`mt-2 grid gap-3 ${grid}`}>
         {options.map((option) => {
-          const reasonId = `${name}-${option.value}-reason`;
+          const id = `${baseId}-${option.value}`;
+          const checked = value === option.value;
+          const look = option.disabled
+            ? "cursor-not-allowed opacity-50"
+            : "cursor-pointer hover:bg-surface-hover active:scale-[0.99]";
           return (
-            <div key={option.value} className="space-y-0.5">
-              <label
-                className={`flex items-center gap-2 text-sm ${option.disabled ? "text-slate-400" : "text-slate-800"}`}
-              >
-                <input
-                  type="radio"
+            <label
+              key={option.value}
+              htmlFor={id}
+              className={`flex flex-col gap-1 rounded-control border p-3 transition-[background-color,border-color,scale] ${SMOOTH} ${checked ? "border-ink" : "border-line"} ${look}`}
+            >
+              <span className="flex items-center gap-2">
+                <RadioDot
+                  id={id}
                   name={name}
                   value={option.value}
-                  checked={value === option.value}
+                  checked={checked}
                   disabled={option.disabled}
-                  aria-describedby={option.reason ? reasonId : undefined}
+                  aria-labelledby={`${id}-label`}
+                  aria-describedby={option.reason ? `${id}-reason` : undefined}
                   onChange={() => onChange(option.value)}
                 />
-                {option.label}
-              </label>
+                <span id={`${id}-label`} className="text-sm font-medium text-ink">
+                  {option.label}
+                </span>
+              </span>
               {option.reason && (
-                <p id={reasonId} className="pl-6 text-xs text-slate-500">
+                <span id={`${id}-reason`} className="text-xs leading-4 text-muted">
                   {option.reason}
-                </p>
+                </span>
               )}
-            </div>
+            </label>
           );
         })}
       </div>
@@ -227,12 +266,32 @@ function RadioGroup<T extends string>({
   );
 }
 
-const scopeRadio = (option: ScopeOption, locale: Locale): RadioOption<ScopeOption["scope"]> => ({
-  value: option.scope,
-  label: scoreScopeLabel(option.scope, locale),
-  disabled: option.disabled,
-  reason: option.reason,
-});
+/** Jenis pengukuran sebaris dengan opsinya (Figma). Nama grup dari legend; teks yang terlihat disembunyikan dari pembaca layar agar tidak terbaca dua kali. */
+function MeasurementFilterRow({ builder }: Readonly<{ builder: ReportBuilder }>) {
+  const locale = useLocale();
+  const legend = COPY[locale].measurementLegend;
+  return (
+    <fieldset>
+      <legend className="sr-only">{legend}</legend>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <span aria-hidden="true" className="text-sm font-medium text-ink">
+          {legend}
+        </span>
+        {filterOptions(locale).map(([value, label]) => (
+          <label key={value} className="flex cursor-pointer items-center gap-1.5 text-sm text-ink">
+            <RadioDot
+              name="measurement-filter"
+              value={value}
+              checked={builder.filter === value}
+              onChange={() => builder.setFilter(value)}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 /** Ikon corong (filter), digambar sendiri; hiasan saja, nama tombol tetap dari teksnya. */
 function FilterIcon() {
@@ -253,7 +312,7 @@ function ChevronIcon() {
       fill="none"
       stroke="currentColor"
       strokeWidth={1.5}
-      className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180"
+      className={`h-4 w-4 shrink-0 transition-transform group-open:rotate-180 ${SMOOTH}`}
     >
       <path d="M5.5 8 10 12.5 14.5 8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -263,25 +322,25 @@ function ChevronIcon() {
 /**
  * Dropdown filter produk (SCRUM-365): bisa memilih lebih dari satu; tidak memilih apa pun berarti semua produk.
  * SCRUM-368 (UAT): diberi ikon filter dan tampilan aktif saat ada produk dipilih, diletakkan di kiri kotak cari,
- * dan panelnya terbuka dari tepi kiri tombol supaya tidak terpotong di layar HP.
+ * dan panelnya terbuka dari tepi kiri tombol supaya tidak terpotong di layar HP. Panelnya muncul pelan (SCRUM-401).
  */
 function ProductFilter({ builder }: Readonly<{ builder: ReportBuilder }>) {
   const locale = useLocale();
   const chosen = builder.productIds.length;
-  const look = chosen > 0 ? "border-accent text-accent-ink" : "border-slate-300 text-slate-800";
+  const look = chosen > 0 ? "border-accent text-accent-ink" : "border-line text-ink hover:bg-surface-hover";
   return (
     <details className="group relative shrink-0">
       <summary
-        className={`flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-md border bg-white px-3 py-2 text-sm [&::-webkit-details-marker]:hidden ${look}`}
+        className={`flex h-[34px] cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-control border bg-paper px-3.5 text-sm transition-colors [&::-webkit-details-marker]:hidden ${SMOOTH} ${look}`}
       >
         <FilterIcon />
         {productFilterLabel(chosen, locale)}
         <ChevronIcon />
       </summary>
-      <fieldset className="absolute left-0 z-10 mt-1 max-h-64 w-64 space-y-1 overflow-y-auto rounded-md border border-slate-200 bg-white p-3 shadow-md">
+      <fieldset className="absolute left-0 z-10 mt-1 max-h-64 w-64 origin-top-left space-y-1 overflow-y-auto rounded-control border border-line bg-paper p-3 shadow-menu group-open:animate-pop-in motion-reduce:group-open:animate-none">
         <legend className="sr-only">{COPY[locale].filterLegend}</legend>
         {builder.productOptions.map((product) => (
-          <label key={product.id} className="flex items-center gap-2 text-sm text-slate-800">
+          <label key={product.id} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
             <input
               type="checkbox"
               checked={builder.productIds.includes(product.id)}
@@ -303,14 +362,14 @@ function EmptyTab({ builder }: Readonly<{ builder: ReportBuilder }>) {
   const locale = useLocale();
   const copy = COPY[locale];
   const searching = builder.query.trim() !== "" || builder.productIds.length > 0;
-  if (!searching) return <p className="px-3 py-4 text-sm text-slate-600">{emptyTabText(builder.tab, locale)}</p>;
+  if (!searching) return <p className="px-3 py-4 text-sm text-muted">{emptyTabText(builder.tab, locale)}</p>;
   const other: SessionTab = builder.tab === "valid" ? "invalid" : "valid";
   const elsewhere = builder.tabCounts[other];
   return (
-    <div className="space-y-1 px-3 py-4 text-sm text-slate-600">
+    <div className="space-y-1 px-3 py-4 text-sm text-muted">
       <p>{copy.noMatch}</p>
       {elsewhere > 0 && <p>{fill(copy.elsewhere, { n: elsewhere, tab: tabLabel(other, locale) })}</p>}
-      <button type="button" className="font-medium text-accent-ink hover:underline" onClick={builder.clearSearch}>
+      <button type="button" className="cursor-pointer font-medium text-accent-ink hover:underline" onClick={builder.clearSearch}>
         {copy.clearSearch}
       </button>
     </div>
@@ -377,6 +436,7 @@ function tableColumns(columns: readonly SessionColumn[], context: TableContext):
         checked={pickedIds.has(session.session_id)}
         disabled={!session.eligible}
         onChange={() => builder.toggle(session)}
+        className="cursor-pointer disabled:cursor-not-allowed"
       />
     ),
   };
@@ -386,12 +446,12 @@ function tableColumns(columns: readonly SessionColumn[], context: TableContext):
     cell: (row) => (
       <div className="min-w-44 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-ink">{row.label}</span>
-          <Badge tone="slate">{kindLabel(row.session_type, locale)}</Badge>
-          {row.purpose === "trial" && !trialNoted && <Badge tone="amber">{copy.trial}</Badge>}
+          <span className="font-semibold text-ink">{row.label}</span>
+          <Pill tone="gray">{kindLabel(row.session_type, locale)}</Pill>
+          {row.purpose === "trial" && !trialNoted && <Pill tone="amber">{copy.trial}</Pill>}
         </div>
         {row.reasons.map((reason) => (
-          <p key={reason.code} className="text-sm text-red-700">
+          <p key={reason.code} className="text-[13px] text-danger-strong">
             {reason.message}
           </p>
         ))}
@@ -408,12 +468,14 @@ function tableColumns(columns: readonly SessionColumn[], context: TableContext):
   ];
 }
 
+const rowMotion = () => `transition-colors ${SMOOTH}`;
+
 /**
  * Tabel sesi satu tab, lima per halaman lewat DataTable bersama (SCRUM-393, sebelumnya daftar checkbox SCRUM-346 A4).
  * Semua sesi tetap bisa dicapai (AC1) dan pilihan tidak hilang saat pindah halaman karena tersimpan di builder; tabel
  * kembali ke halaman 1 saat daftarnya berganti. Bila semua sesi di daftar uji coba, tandanya disebut sekali di atas
  * tabel; daftar campuran tetap memberi badge di setiap baris uji coba (PRD PBI-15). Di ponsel tabel bergulir di dalam
- * kotaknya sendiri (AC5).
+ * kotaknya sendiri (AC5). Isi tab muncul pelan setiap tab, filter atau pencarian berganti (SCRUM-401).
  */
 function PagedSessions({
   builder,
@@ -428,10 +490,10 @@ function PagedSessions({
     [role, locale, builder, pickedIds, allTrial],
   );
   return (
-    <div className="space-y-2">
+    <div className="animate-fade-in space-y-3 motion-reduce:animate-none">
       {allTrial && (
-        <p role="note" className="flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          <Badge tone="amber">{copy.trial}</Badge>
+        <p role="note" className="flex flex-wrap items-center gap-2 rounded-control bg-warning-wash/50 px-3 py-2.5 text-[13px] text-warning-ink">
+          <Pill tone="amber">{copy.trial}</Pill>
           {copy.allTrial}
         </p>
       )}
@@ -440,6 +502,7 @@ function PagedSessions({
         columns={columns}
         rows={builder.visibleSessions}
         rowKey={(session) => session.session_id}
+        rowClassName={rowMotion}
         pageSize={SESSION_PAGE_SIZE}
       />
     </div>
@@ -449,26 +512,31 @@ function PagedSessions({
 /**
  * Field sesi (SCRUM-321, diperluas SCRUM-365): pencarian, filter produk, dan tab Valid / Tidak valid. Sesi tidak
  * valid tetap terlihat di tabnya, nonaktif, dengan alasan dari server (AC4). Pencarian, tab, dan filter produk
- * hanya mengubah yang tampil; sesi terpilih tetap ada di daftar Sesi terpilih di bawahnya.
+ * hanya mengubah yang tampil; sesi terpilih tetap ikut dan disebut di panel Pemeriksaan bila ada pesannya.
  */
 function SessionPicker({ builder, role }: Readonly<{ builder: ReportBuilder; role: Role | null }>) {
   const locale = useLocale();
   const copy = COPY[locale];
   const pickedIds = new Set([...builder.picked, ...builder.dropped].map((s) => s.session_id));
   return (
-    <fieldset className="space-y-2">
-      <legend className={LEGEND}>{copy.sessionLegend}</legend>
-      <div className="flex flex-wrap items-start gap-2">
+    // min-w-0: a fieldset is min-content wide by default, so the wide table would push the card off a phone screen.
+    <fieldset className="min-w-0 space-y-4">
+      <legend className="sr-only">{copy.sessionLegend}</legend>
+      <div className="flex flex-wrap items-start gap-2.5">
         <ProductFilter builder={builder} />
-        <input
-          type="search"
-          aria-label={copy.searchLabel}
-          placeholder={copy.searchPlaceholder}
-          maxLength={200}
-          className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-          value={builder.query}
-          onChange={(event) => builder.setQuery(event.target.value)}
-        />
+        {/* min-w-48: on a phone the search drops below the filter instead of shrinking to a few letters. */}
+        <div className="relative min-w-48 flex-1">
+          <Icon name="cari" size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            aria-label={copy.searchLabel}
+            placeholder={copy.searchPlaceholder}
+            maxLength={200}
+            className={`h-[34px] w-full rounded-control border border-line bg-paper pr-3 pl-8 text-[13px] text-ink transition-colors placeholder:text-muted focus:border-ink ${SMOOTH}`}
+            value={builder.query}
+            onChange={(event) => builder.setQuery(event.target.value)}
+          />
+        </div>
       </div>
       <Tabs
         label={copy.eligibility}
@@ -493,70 +561,20 @@ function SessionPicker({ builder, role }: Readonly<{ builder: ReportBuilder; rol
   );
 }
 
-/** Reasons the last Create gave for one picked session (409 ineligible, 404 missing). */
-function createProblems(outcome: CreateOutcome | null, sessionId: string, locale: Locale): string[] {
-  if (outcome?.kind === "not_comparable") return (outcome.ineligible[sessionId] ?? []).map((code) => reasonText(code, locale));
-  if (outcome?.kind === "sessions_missing" && outcome.sessionIds.includes(sessionId)) return [COPY[locale].missingRow];
-  return [];
-}
-
-/** What the live check said about this session now, then what the last Create said (no repeats). */
-function sessionProblems(builder: ReportBuilder, sessionId: string, locale: Locale): string[] {
-  const live = (builder.view.bySession.get(sessionId) ?? []).map((violation) => violation.message);
-  return [...new Set([...live, ...createProblems(builder.outcome, sessionId, locale)])];
-}
-
-/** Penanda yang tidak memblokir untuk sesi ini, misalnya sesi uji coba. */
-function sessionWarnings(builder: ReportBuilder, sessionId: string): string[] {
-  return [...new Set((builder.view.sessionWarnings.get(sessionId) ?? []).map((warning) => warning.message))];
-}
-
-function PickedList({ builder }: Readonly<{ builder: ReportBuilder }>) {
-  const locale = useLocale();
-  const copy = COPY[locale];
-  const rows = [...builder.picked, ...builder.dropped];
-  if (rows.length === 0) return null;
-  return (
-    <ul aria-label={copy.picked} className="space-y-1">
-      {rows.map((session) => (
-        <li key={session.session_id} className="space-y-1 rounded-md bg-slate-50 px-3 py-2 text-sm">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-900">{sessionName(session)}</span>
-            <button
-              type="button"
-              className="text-accent-ink hover:underline"
-              onClick={() => builder.toggle(session)}
-            >
-              {copy.release} <span className="sr-only">{sessionName(session)}</span>
-            </button>
-          </div>
-          {/* Selalu ada sejak baris muncul, supaya pesan yang datang kemudian ikut dibacakan. */}
-          <div aria-live="polite" className="space-y-1">
-            {sessionProblems(builder, session.session_id, locale).map((text) => (
-              <ValidationMessage key={text} level="error">
-                {text}
-              </ValidationMessage>
-            ))}
-            {sessionWarnings(builder, session.session_id).map((text) => (
-              <ValidationMessage key={text} level="warning">
-                {text}
-              </ValidationMessage>
-            ))}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function OutcomeMessage({ outcome, onReload }: Readonly<{ outcome: CreateOutcome; onReload: () => void }>) {
   const locale = useLocale();
   const copy = COPY[locale];
   if (outcome.kind === "saved") {
     // <output> has the status role built in (Sonar S6819), so no role attribute is needed.
-    return <output className="block text-sm text-green-800">{copy.saved}</output>;
+    return (
+      <output className="flex animate-fade-up items-center gap-1.5 text-[13px] text-success-ink motion-reduce:animate-none">
+        <Icon name="centang" size={14} />
+        {copy.saved}
+      </output>
+    );
   }
-  const box = "space-y-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800";
+  const box =
+    "animate-fade-up space-y-2 rounded-control border border-danger/30 bg-danger-wash p-3 text-[13px] text-danger-strong motion-reduce:animate-none";
   switch (outcome.kind) {
     case "no_shared_cases":
       return (
@@ -568,9 +586,7 @@ function OutcomeMessage({ outcome, onReload }: Readonly<{ outcome: CreateOutcome
       const lines = [
         ...outcome.selectionErrors.map((code) => reasonText(code, locale)),
         ...outcome.rejections.map((r) => r.message),
-        ...(Object.keys(outcome.ineligible).length > 0
-          ? [copy.someIneligible]
-          : []),
+        ...(Object.keys(outcome.ineligible).length > 0 ? [copy.someIneligible] : []),
       ];
       return (
         <div role="alert" className={box}>
@@ -587,7 +603,7 @@ function OutcomeMessage({ outcome, onReload }: Readonly<{ outcome: CreateOutcome
       return (
         <div role="alert" className={box}>
           <p>{copy.missing}</p>
-          <button type="button" className="font-semibold underline" onClick={onReload}>
+          <button type="button" className="cursor-pointer font-semibold underline" onClick={onReload}>
             {copy.reload}
           </button>
         </div>
@@ -613,6 +629,47 @@ function OutcomeMessage({ outcome, onReload }: Readonly<{ outcome: CreateOutcome
   }
 }
 
+/**
+ * Panel kanan Figma: Pemeriksaan, hasil Buat laporan, lalu tombol aksi. Di bawah xl pembungkusnya `contents`, jadi
+ * kartu Pemeriksaan dan bilah tombol menjadi anak grid form; bilah tombol tetap menempel di bawah layar ponsel
+ * sepanjang form (SCRUM-346 A4, AC5). Mulai xl panel menjadi satu kartu yang ikut menempel saat digulir.
+ */
+function CheckPanel({ builder }: Readonly<{ builder: ReportBuilder }>) {
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const headingId = useId();
+  const actionWidth = "flex-1 sm:flex-none";
+  return (
+    <div className="contents xl:sticky xl:top-20 xl:block xl:rounded-control xl:border xl:border-line xl:bg-paper xl:p-5">
+      <section
+        aria-labelledby={headingId}
+        className={`space-y-3 rounded-control border border-line bg-paper p-4 [animation-delay:180ms] sm:p-5 xl:rounded-none xl:border-0 xl:p-0 ${ENTER}`}
+      >
+        <h2 id={headingId} className="text-base font-semibold text-ink">
+          {copy.checks}
+        </h2>
+        <ValidationPanel builder={builder} />
+        {builder.outcome && <OutcomeMessage outcome={builder.outcome} onReload={builder.sessions.reload} />}
+      </section>
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-row-reverse gap-2 border-t border-line bg-paper px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 xl:flex-col xl:pt-4">
+        <button
+          type="submit"
+          disabled={!builder.canSubmit}
+          className={`${buttonClasses()} ${actionWidth} active:enabled:scale-[0.98]`}
+        >
+          {builder.submitting && (
+            <span aria-hidden="true" className="size-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current" />
+          )}
+          {builder.submitting ? copy.creating : copy.create}
+        </button>
+        <Link href="/reports/comparisons" className={`${buttonClasses({ variant: "ghost" })} ${actionWidth}`}>
+          {text(CHROME, locale).cancel}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function BuilderForm({ builder, role }: Readonly<{ builder: ReportBuilder; role: Role | null }>) {
   const locale = useLocale();
   const copy = COPY[locale];
@@ -620,97 +677,89 @@ function BuilderForm({ builder, role }: Readonly<{ builder: ReportBuilder; role:
   const titleMessage =
     builder.titleProblem === "TITLE_TOO_LONG" || (builder.titleProblem !== null && titleTouched)
       ? titleText(builder.titleProblem, locale)
-      : null;
+      : undefined;
+  const labelOptions = (["real_name", "code"] as const).map((mode): ChoiceOption<ProductLabelMode> => {
+    const words = labelModeText(mode, locale);
+    return { value: mode, label: words.label, reason: words.help };
+  });
 
   return (
     <form
-      className="space-y-4"
+      className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start"
       onSubmit={(event) => {
         event.preventDefault();
         void builder.submit();
       }}
     >
-      <div className={CARD}>
-        <label className="block space-y-1">
-          <span className={LEGEND}>{copy.titleLabel}</span>
-          <input
-            type="text"
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-            value={builder.title}
-            onChange={(event) => builder.setTitle(event.target.value)}
-            onBlur={() => setTitleTouched(true)}
-          />
-        </label>
-        {titleMessage && <p className="text-sm text-red-700">{titleMessage}</p>}
-      </div>
+      <div className="min-w-0 space-y-5">
+        <FormCard id="laporan-judul" title={copy.sectionTitle} className={ENTER}>
+          <FormField label={copy.titleLabel} hint={copy.titleHint} error={titleMessage} required>
+            {(control) => (
+              <Input
+                {...control}
+                type="text"
+                placeholder={copy.titlePlaceholder}
+                value={builder.title}
+                onChange={(event) => builder.setTitle(event.target.value)}
+                onBlur={() => setTitleTouched(true)}
+                className={`transition-colors focus:border-ink ${SMOOTH}`}
+              />
+            )}
+          </FormField>
+        </FormCard>
 
-      <div className={CARD}>
-        <RadioGroup
-          legend={copy.measurementLegend}
-          name="measurement-filter"
-          options={plain(filterOptions(locale))}
-          value={builder.filter}
-          onChange={builder.setFilter}
-        />
-        <SessionPicker builder={builder} role={role} />
-        <PickedList builder={builder} />
-        {builder.dropped.length > 0 && (
-          <p className={NOTE}>
-            {fill(copy.dropped, { n: builder.dropped.length, names: builder.dropped.map(sessionName).join(", ") })}
-          </p>
-        )}
-        <ValidationPanel builder={builder} />
-      </div>
+        <FormCard id="laporan-sesi" title={copy.sectionSessions} className={`[animation-delay:60ms] ${ENTER}`}>
+          <MeasurementFilterRow builder={builder} />
+          <SessionPicker builder={builder} role={role} />
+        </FormCard>
 
-      <div className={CARD}>
-        <RadioGroup
-          legend={copy.scopeLegend}
-          name="score-scope"
-          options={builder.scopeOptions.map((option) => scopeRadio(option, locale))}
-          value={builder.scoreScope}
-          onChange={builder.setScoreScope}
-        />
-        {builder.canChooseLabel && (
-          <RadioGroup
-            legend={copy.labelLegend}
-            name="product-label"
-            options={labelOptions(locale)}
-            value={builder.productLabelMode}
-            onChange={builder.setProductLabelMode}
-          />
-        )}
-        {builder.canChooseLabel && (
-          <ProductLabelPreview
-            mode={builder.productLabelMode}
-            productNames={builder.picked.map((session) => session.product_name)}
-          />
-        )}
-      </div>
-
-      {builder.outcome && <OutcomeMessage outcome={builder.outcome} onReload={builder.sessions.reload} />}
-
-      {/* SCRUM-346 A4 (AC5): on a phone the bar stays at the bottom of the screen, so Create and the reason it is
-          off are always in view; from the sm breakpoint it is a normal row at the end of the form. */}
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-paper px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-        <button
-          type="submit"
-          disabled={!builder.canSubmit}
-          className={buttonClasses()}
+        <FormCard
+          id="laporan-nilai"
+          title={builder.canChooseLabel ? copy.sectionScopeLabel : copy.sectionScope}
+          className={`[animation-delay:120ms] ${ENTER}`}
         >
-          {builder.submitting ? copy.creating : copy.create}
-        </button>
-        {!builder.canSubmit && !builder.submitting && (
-          <p className="text-sm text-slate-600">{copy.complete}</p>
-        )}
+          <ChoiceCards
+            legend={copy.scopeLegend}
+            hint={copy.scopeHint}
+            name="score-scope"
+            grid="sm:grid-cols-3"
+            options={builder.scopeOptions.map((option) => ({
+              value: option.scope,
+              label: scoreScopeLabel(option.scope, locale),
+              disabled: option.disabled,
+              reason: option.reason,
+            }))}
+            value={builder.scoreScope}
+            onChange={builder.setScoreScope}
+          />
+          {builder.canChooseLabel && (
+            <div className="pt-2">
+              <ChoiceCards
+                legend={copy.labelLegend}
+                hint={copy.labelHint}
+                name="product-label"
+                options={labelOptions}
+                value={builder.productLabelMode}
+                onChange={builder.setProductLabelMode}
+              />
+              <ProductLabelPreview
+                mode={builder.productLabelMode}
+                productNames={builder.picked.map((session) => session.product_name)}
+              />
+            </div>
+          )}
+        </FormCard>
       </div>
+
+      <CheckPanel builder={builder} />
     </form>
   );
 }
 
 /**
- * Halaman pembuat laporan perbandingan (SCRUM-321, PBI-15). Aturan dan state ada di useReportBuilder dan
- * lib/reports/builder; komponen ini hanya menampilkan. Opsi yang tidak boleh untuk peran ini disembunyikan,
- * tapi server tetap penjaganya (403 tetap ditampilkan dengan kalimat biasa).
+ * Halaman pembuat laporan perbandingan (SCRUM-321, PBI-15; tata letak Figma SCRUM-401). Aturan dan state ada di
+ * useReportBuilder dan lib/reports/builder; komponen ini hanya menampilkan. Opsi yang tidak boleh untuk peran ini
+ * disembunyikan, tapi server tetap penjaganya (403 tetap ditampilkan dengan kalimat biasa).
  */
 export function ReportBuilderForm({ gateway = httpReportsGateway }: Readonly<{ gateway?: ReportsGateway }>) {
   const locale = useLocale();
@@ -738,7 +787,7 @@ export function ReportBuilderForm({ gateway = httpReportsGateway }: Readonly<{ g
       />
       <div>
         <PageTitle>{copy.pageTitle}</PageTitle>
-        <p className="text-sm text-slate-600">{copy.pageIntro}</p>
+        <p className="mt-1 text-sm text-muted">{copy.pageIntro}</p>
       </div>
       {/* Peran belum diketahui berarti belum ada jenis nilai yang boleh ditawarkan (allowedScoreScopes). */}
       {role === null && <LoadingState label={copy.loadingAccount} />}
@@ -747,10 +796,7 @@ export function ReportBuilderForm({ gateway = httpReportsGateway }: Readonly<{ g
       {role !== null &&
         sessions.status === "ready" &&
         (sessions.data.length === 0 ? (
-          <EmptyState
-            title={copy.noSessionsTitle}
-            description={copy.noSessionsBody}
-          />
+          <EmptyState title={copy.noSessionsTitle} description={copy.noSessionsBody} />
         ) : (
           <BuilderForm builder={builder} role={role} />
         ))}
