@@ -1,66 +1,17 @@
 import type { ReportBuilder } from "@/hooks/useReportBuilder";
-import { both, fill, messages, type Locale } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { sessionLines, sessionName } from "@/lib/reports/builder/checkLines";
-import type { CreateOutcome } from "@/lib/reports/builder/createOutcome";
-import { reasonText } from "@/lib/reports/builder/reasonText";
-import { generalToShow } from "@/lib/reports/builder/validationView";
+import { checkLines } from "@/lib/reports/builder/checkLines";
 
-import { ValidationMessage, type MessageLevel } from "./ValidationMessage";
+import { ValidationMessage } from "./ValidationMessage";
 
 const COPY = messages(
   both({
     checking: ["Memeriksa pilihan…", "Checking the choice…"],
     retry: ["Periksa lagi", "Check again"],
-    missingRow: ["Sesi ini sudah tidak tersedia.", "This session is no longer available."],
-    dropped: [
-      "{n} sesi terpilih tidak ikut karena filter: {names}.",
-      "{n} chosen sessions are left out because of the filter: {names}.",
-    ],
     complete: ["Lengkapi pilihan di atas untuk membuat laporan.", "Complete the choices above to create the report."],
   }),
 );
-
-interface Line {
-  level: MessageLevel;
-  text: string;
-}
-
-/** Reasons the last Create gave for one picked session (409 ineligible, 404 missing). */
-function createProblems(outcome: CreateOutcome | null, sessionId: string, locale: Locale): string[] {
-  if (outcome?.kind === "not_comparable") return (outcome.ineligible[sessionId] ?? []).map((code) => reasonText(code, locale));
-  if (outcome?.kind === "sessions_missing" && outcome.sessionIds.includes(sessionId)) return [COPY[locale].missingRow];
-  return [];
-}
-
-/** What the live check says about this session now, then what the last Create said. */
-function sessionProblems(builder: ReportBuilder, sessionId: string, locale: Locale): string[] {
-  const live = (builder.view.bySession.get(sessionId) ?? []).map((violation) => violation.message);
-  return [...live, ...createProblems(builder.outcome, sessionId, locale)];
-}
-
-const sessionWarnings = (builder: ReportBuilder, sessionId: string): string[] =>
-  (builder.view.sessionWarnings.get(sessionId) ?? []).map((warning) => warning.message);
-
-/** Errors first, then warnings; a message several sessions share is one line naming them all (Figma SCRUM-401). */
-function checkLines(builder: ReportBuilder, locale: Locale): Line[] {
-  const rows = [...builder.picked, ...builder.dropped];
-  const errors = [
-    ...generalToShow(builder.view.general, rows.length).map((violation) => violation.message),
-    ...sessionLines(rows.map((session) => [sessionName(session), sessionProblems(builder, session.session_id, locale)])),
-  ];
-  const warnings = [
-    ...builder.view.warnings.map((warning) => warning.message),
-    ...sessionLines(rows.map((session) => [sessionName(session), sessionWarnings(builder, session.session_id)])),
-    ...(builder.dropped.length > 0
-      ? [fill(COPY[locale].dropped, { n: builder.dropped.length, names: builder.dropped.map(sessionName).join(", ") })]
-      : []),
-  ];
-  return [
-    ...[...new Set(errors)].map((text) => ({ level: "error" as const, text })),
-    ...[...new Set(warnings)].map((text) => ({ level: "warning" as const, text })),
-  ];
-}
 
 /**
  * Isi panel Pemeriksaan (SCRUM-366, tata letak Figma SCRUM-401): keadaan pemeriksaan, lalu semua pelanggaran yang
