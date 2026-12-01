@@ -233,22 +233,18 @@ describe("AuditPage (SCRUM-141)", () => {
   });
 
   it("asks again with the chosen date range", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-20T05:00:00Z"));
-    try {
-      list.mockResolvedValue(page([]));
-      render(<AuditPageComponent />);
-      await waitFor(() => expect(list).toHaveBeenCalledTimes(1));
+    list.mockResolvedValue(page([]));
+    render(<AuditPageComponent />);
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(1));
 
-      fireEvent.change(screen.getByLabelText("Dari tanggal"), {
-        target: { value: "2026-09-01" },
-      });
+    // Relatif terhadap hari ini: tanggal tetap suatu hari melewati retensi 90 hari dan ikut dipotong.
+    const chosen = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    fireEvent.change(screen.getByLabelText("Dari tanggal"), {
+      target: { value: chosen },
+    });
 
-      await waitFor(() =>
-        expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ from: "2026-09-01" })),
-      );
-    } finally {
-      vi.useRealTimers();
-    }
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ from: chosen })),
+    );
   });
 });

@@ -27,6 +27,18 @@ const COPY = messages(
       "Tidak ada kasus yang sama antar sesi, jadi garis tren tidak digambar.",
       "The sessions share no cases, so no trend line is drawn.",
     ],
+    RUBRIC_VERSION_BREAK: [
+      "Versi rubrik penilaian berbeda, jadi garis ke bulan yang berubah tidak digambar.",
+      "Different grading rubric version, so no line is drawn to the changed month.",
+    ],
+    JUDGE_MODEL_BREAK: [
+      "Model penilai berbeda, jadi garis ke bulan yang berubah tidak digambar.",
+      "Different judge model, so no line is drawn to the changed month.",
+    ],
+    SUITE_VERSION_BREAK: [
+      "Versi suite atau kasus berbeda, jadi garis ke bulan yang berubah tidak digambar.",
+      "Different suite or case version, so no line is drawn to the changed month.",
+    ],
     warningOther: ["Ada peringatan pada data tren ini.", "There is a warning on this trend data."],
   }),
 );
