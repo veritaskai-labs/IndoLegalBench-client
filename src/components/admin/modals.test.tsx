@@ -242,6 +242,26 @@ describe("CreateUserModal, modal keyboard behaviour", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("sudah terdaftar");
   });
 
+  it("locks Nama, Email and Peran while saving, so a 409 always names the email on screen", async () => {
+    let fail: (error: unknown) => void = () => undefined;
+    const onSubmit = vi.fn(() => new Promise<void>((_, reject) => { fail = reject; }));
+    render(<CreateUserModal isOpen onClose={vi.fn()} onSubmit={onSubmit} />);
+    await fillCreateForm();
+
+    for (const label of [/^Nama/, /^Email/, /^Peran/]) {
+      expect(screen.getByLabelText(label)).toBeDisabled();
+    }
+    await userEvent.type(screen.getByLabelText(/^Email/), "x");
+    expect(screen.getByLabelText(/^Email/)).toHaveValue("budi@veritask.ai");
+
+    await act(async () => fail(new ApiError(409, "conflict")));
+
+    const email = screen.getByLabelText(/^Email/);
+    expect(email).toBeEnabled();
+    expect(email).toHaveValue("budi@veritask.ai");
+    expect(email).toHaveAccessibleDescription("Email 'budi@veritask.ai' sudah terdaftar dalam sistem.");
+  });
+
   // Corner
   it("ignores Escape while the user is being saved, so the result is not lost", async () => {
     let finish: () => void = () => undefined;
