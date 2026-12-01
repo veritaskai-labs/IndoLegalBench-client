@@ -85,6 +85,15 @@ describe("warningLabel", () => {
     );
   });
 
+  // Positive
+  it.each([
+    ["RUBRIC_VERSION_BREAK", "Versi rubrik penilaian berbeda, jadi garis ke bulan yang berubah tidak digambar."],
+    ["JUDGE_MODEL_BREAK", "Model penilai berbeda, jadi garis ke bulan yang berubah tidak digambar."],
+    ["SUITE_VERSION_BREAK", "Versi suite atau kasus berbeda, jadi garis ke bulan yang berubah tidak digambar."],
+  ])("explains why %s leaves the line out in plain Indonesian (AC13)", (code, text) => {
+    expect(warningLabel(code)).toBe(text);
+  });
+
   // Edge case
   it("falls back to a generic warning for an unknown code", () => {
     expect(warningLabel("SOMETHING_NEW")).toBe("Ada peringatan pada data tren ini.");

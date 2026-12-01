@@ -9,6 +9,7 @@ export function trendPoint(overrides: Partial<TrendPointRead> = {}): TrendPointR
     breaks: [],
     markers: [],
     case_count: 40,
+    connected: true,
     ...overrides,
   };
 }
