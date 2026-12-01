@@ -472,6 +472,28 @@ describe("ReportBuilderForm: answers of POST /reports", () => {
     await waitFor(() => expect(eligibleSessions).toHaveBeenCalledTimes(2));
   });
 
+  // Corner (SCRUM-401 review): the picked list is gone, so a gone session is no longer in the table to untick. The
+  // reload must let go of it by itself, and the next Create sends only sessions that still exist.
+  it("lets go of a gone session on reload, so Create works again (404 → reload → Create)", async () => {
+    const error = reportError(404, "REPORT_SESSION_NOT_FOUND", { missing: ["a-1"] });
+    const eligibleSessions = vi.fn().mockResolvedValueOnce(rows).mockResolvedValue(rows.filter((row) => row !== a1));
+    const create = vi.fn().mockRejectedValueOnce(error).mockResolvedValue({ report: { id: "r-1" }, warning: null });
+    const { user } = await renderReady(gatewayWith({ eligibleSessions, create }));
+    await fillValidForm(user);
+    await user.click(createButton());
+    await user.click(await screen.findByRole("button", { name: "Muat ulang daftar" }));
+
+    await waitFor(() => expect(screen.queryByRole("checkbox", { name: /Sesi A1/ })).not.toBeInTheDocument());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText(/sudah tidak tersedia/)).not.toBeInTheDocument();
+    await user.click(box(/Sesi C1/));
+    await createReady();
+    await user.click(createButton());
+
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
+    expect(create.mock.calls[1][0].session_ids).toEqual(["b-1", "c-1"]);
+  });
+
   // Negative (AC9, AC14, A01): the UI hides forbidden options, but the server is the guard. A forced 403 still
   // reads as a plain message.
   it.each([

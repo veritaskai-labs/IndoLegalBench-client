@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PickableSession } from "./builderTypes";
-import { applyFilter, matchesFilter, toggleSession } from "./builderSelection";
+import { applyFilter, keepListed, matchesFilter, toggleSession } from "./builderSelection";
 
 function session(id: string, productId: string, overrides: Partial<PickableSession> = {}): PickableSession {
   return {
@@ -155,5 +155,22 @@ describe("applyFilter", () => {
     // Assert
     expect(ids(kept)).toEqual(["s-gemini-oct", "s-manual"]);
     expect(dropped).toEqual([]);
+  });
+});
+
+// SCRUM-401 review: the picked list is gone, so a pick the reloaded list no longer has must leave the selection.
+describe("keepListed", () => {
+  it("Positif: keeps the picks the new list still has, in pick order", () => {
+    expect(ids(keepListed([deepseek, geminiOct], [geminiOct, aiyu, deepseek]))).toEqual(["s-deepseek", "s-gemini-oct"]);
+  });
+
+  it("Negatif: drops a pick that is no longer listed (deleted or archived)", () => {
+    expect(ids(keepListed([geminiOct, deepseek], [deepseek, aiyu]))).toEqual(["s-deepseek"]);
+    expect(keepListed([geminiOct], [])).toEqual([]);
+  });
+
+  it("Edge: takes the session as the new list has it", () => {
+    const finished = session("s-deepseek", "p-deepseek", { judge_model_version: "judge-v2" });
+    expect(keepListed([deepseek], [finished])[0]).toBe(finished);
   });
 });

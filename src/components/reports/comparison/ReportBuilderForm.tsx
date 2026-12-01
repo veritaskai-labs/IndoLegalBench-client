@@ -91,8 +91,8 @@ const COPY = messages(
       "Some sessions do not meet the requirements yet. The reasons are in the Checks list.",
     ],
     missing: [
-      "Sebagian sesi sudah tidak tersedia (dihapus atau diarsipkan setelah daftar dimuat). Hapus centang sesi yang disebut di Pemeriksaan, lalu muat ulang daftar.",
-      "Some sessions are no longer available (deleted or archived after the list was loaded). Untick the sessions named under Checks, then reload the list.",
+      "Sebagian sesi sudah tidak tersedia (dihapus atau diarsipkan setelah daftar dimuat). Muat ulang daftar untuk melepasnya dari pilihan.",
+      "Some sessions are no longer available (deleted or archived after the list was loaded). Reload the list to take them out of your choice.",
     ],
     reload: ["Muat ulang daftar", "Reload the list"],
     invalid: [
