@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Button, FormField, Icon, Input } from "@/components/ui";
+import { openAsModal } from "@/components/ui/ConfirmDialog";
 import type { Role } from "@/types";
 import { CHROME } from "@/lib/i18n/chrome";
 import { both, fill, messages } from "@/lib/i18n/locale";
@@ -77,80 +78,85 @@ export function CreateUserModal({ isOpen, onClose, onSubmit }: Readonly<CreateUs
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-      <dialog
-        open
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="static m-0 max-h-[calc(100dvh-2rem)] w-full max-w-[520px] overflow-y-auto rounded-dialog bg-paper p-6 text-ink shadow-dialog"
-      >
-        <h2 id={titleId} className="font-serif text-[22px] font-medium leading-7 text-ink">
-          {copy.title}
-        </h2>
+    <dialog
+      ref={openAsModal}
+      onCancel={(event) => {
+        // Escape is handled here so the form resets through state; it is ignored while a save is running.
+        event.preventDefault();
+        if (!isSubmitting) handleClose();
+      }}
+      aria-labelledby={titleId}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[520px] overflow-y-auto rounded-dialog bg-paper p-6 text-ink shadow-dialog backdrop:bg-ink/40"
+    >
+      <h2 id={titleId} className="font-serif text-[22px] font-medium leading-7 text-ink">
+        {copy.title}
+      </h2>
 
-        {errorMessage && (
-          <div role="alert" className="mt-4 rounded-control bg-danger-wash px-3 py-2 text-xs text-danger">
-            {errorMessage}
-          </div>
-        )}
+      {errorMessage && (
+        <div role="alert" className="mt-4 rounded-control bg-danger-wash px-3 py-2 text-xs text-danger">
+          {errorMessage}
+        </div>
+      )}
 
-        <form onSubmit={(e) => e.preventDefault()} className="mt-4 space-y-4">
-          <FormField label={copy.name} required>
-            {(control) => (
-              <Input
+      <form onSubmit={(e) => e.preventDefault()} className="mt-4 space-y-4">
+        <FormField label={copy.name} required>
+          {(control) => (
+            <Input
+              {...control}
+              type="text"
+              placeholder={copy.namePlaceholder}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          )}
+        </FormField>
+
+        <FormField label={copy.email} error={emailError ?? undefined} required>
+          {(control) => (
+            <Input
+              {...control}
+              type="email"
+              placeholder={copy.email}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setEmailError(null);
+              }}
+            />
+          )}
+        </FormField>
+
+        <FormField label={copy.role} required>
+          {(control) => (
+            <span className="relative block">
+              <select
                 {...control}
-                type="text"
-                placeholder={copy.namePlaceholder}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={role}
+                onChange={(e) => setRole(e.target.value as Role)}
+                className="h-9 w-full cursor-pointer appearance-none rounded-control border border-line bg-paper pr-9 pl-3 text-sm text-ink"
+              >
+                <option value="" disabled>{copy.choose}</option>
+                {roleOptions(locale).map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+              <Icon
+                name="bawah"
+                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink"
               />
-            )}
-          </FormField>
+            </span>
+          )}
+        </FormField>
 
-          <FormField label={copy.email} error={emailError ?? undefined} required>
-            {(control) => (
-              <Input
-                {...control}
-                type="email"
-                placeholder={copy.email}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            )}
-          </FormField>
-
-          <FormField label={copy.role} required>
-            {(control) => (
-              <span className="relative block">
-                <select
-                  {...control}
-                  value={role}
-                  onChange={(e) => setRole(e.target.value as Role)}
-                  className="h-9 w-full cursor-pointer appearance-none rounded-control border border-line bg-paper pr-9 pl-3 text-sm text-ink"
-                >
-                  <option value="" disabled>{copy.choose}</option>
-                  {roleOptions(locale).map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
-                  ))}
-                </select>
-                <Icon
-                  name="bawah"
-                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink"
-                />
-              </span>
-            )}
-          </FormField>
-
-          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-            <Button variant="ghost" onClick={handleClose} disabled={isSubmitting}>
-              {chrome.cancel}
-            </Button>
-            <Button onClick={handleSave} disabled={isSubmitting}>
-              {isSubmitting ? copy.saving : copy.add}
-            </Button>
-          </div>
-        </form>
-      </dialog>
-    </div>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={handleClose} disabled={isSubmitting}>
+            {chrome.cancel}
+          </Button>
+          <Button onClick={handleSave} disabled={isSubmitting}>
+            {isSubmitting ? copy.saving : copy.add}
+          </Button>
+        </div>
+      </form>
+    </dialog>
   );
 }
