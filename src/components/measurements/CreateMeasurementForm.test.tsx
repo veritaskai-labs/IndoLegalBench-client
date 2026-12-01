@@ -6,6 +6,7 @@ import { ApiError } from "@/lib/apiClient";
 import type { Suite } from "@/types/suite";
 import type { SummaryResponse } from "@/types/measurement";
 import { ToastProvider } from "@/components/ui/Toast";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 
 const { useAuthMock, useSuitesMock, pushMock } = vi.hoisted(() => ({
   useAuthMock: vi.fn(),
@@ -838,5 +839,238 @@ describe("CreateMeasurementForm", () => {
     // Value below 1 is clamped to 1
     fireEvent.change(repeatInput, { target: { value: "0" } });
     expect(repeatInput).toHaveValue(1);
+  });
+
+  describe("active suite search bar", () => {
+    it("filters suites case-insensitively and restores the full list when cleared", async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      const searchInput = screen.getByRole("searchbox", { name: "Cari suite aktif" });
+      expect(searchInput).toHaveAttribute("placeholder", "Cari nama suite…");
+      const list = screen.getByTestId("suites-list");
+      expect(searchInput.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+      await user.type(searchInput, "pIdAnA");
+      expect(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" })).toBeInTheDocument();
+      expect(screen.queryByRole("checkbox", { name: "Suite Ketenagakerjaan" })).not.toBeInTheDocument();
+
+      await user.clear(searchInput);
+      expect(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" })).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Suite Ketenagakerjaan" })).toBeInTheDocument();
+    });
+
+    it("shows uniform empty state with next-step guidance and reset action when no suites match", async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      const searchInput = screen.getByRole("searchbox", { name: "Cari suite aktif" });
+      await user.type(searchInput, "TidakAdaSuiteIni");
+
+      expect(screen.queryByTestId("suites-list")).not.toBeInTheDocument();
+      const emptyBox = screen.getByTestId("suites-search-empty");
+      expect(within(emptyBox).getByText("Tidak ada suite yang cocok")).toBeInTheDocument();
+      expect(
+        within(emptyBox).getByText("Ubah atau hapus kata kunci pencarian untuk melihat suite aktif lainnya."),
+      ).toBeInTheDocument();
+
+      await user.click(within(emptyBox).getByRole("button", { name: "Reset pencarian" }));
+      expect(searchInput).toHaveValue("");
+      expect(searchInput).toHaveFocus();
+      expect(screen.getByTestId("suites-list")).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" })).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Suite Ketenagakerjaan" })).toBeInTheDocument();
+    });
+
+    it("hides the search bar during loading, error, and when there are no active suites", () => {
+      useSuitesMock.mockReturnValueOnce({ status: "loading", suites: [], reload: vi.fn() });
+      const { unmount: unmountLoading } = renderForm();
+      expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+      unmountLoading();
+
+      useSuitesMock.mockReturnValueOnce({ status: "error", suites: [], reload: vi.fn() });
+      const { unmount: unmountError } = renderForm();
+      expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+      unmountError();
+
+      useSuitesMock.mockReturnValueOnce({ status: "ready", suites: [], reload: vi.fn() });
+      renderForm();
+      expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    });
+
+    it("preserves selected suites and reviewed cost summary when filtering or emptying matches", async () => {
+      const user = userEvent.setup();
+      mockGetMeasurementSummary.mockResolvedValue(MOCK_SUMMARY);
+      renderForm();
+
+      await user.click(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" }));
+      await user.selectOptions(await screen.findByRole("combobox", { name: /Pilih Produk AI/i }), "prod-gemini");
+      await user.click(screen.getByRole("button", { name: "Tinjau Ringkasan Biaya" }));
+      await waitFor(() => expect(screen.getByTestId("summary-card")).toBeInTheDocument());
+
+      const searchInput = screen.getByRole("searchbox", { name: "Cari suite aktif" });
+
+      // Filter out the selected suite completely
+      await user.type(searchInput, "zzz-nonexistent");
+      expect(screen.getByTestId("suites-search-empty")).toBeInTheDocument();
+      expect(screen.getByText("1 suite dipilih.")).toBeInTheDocument();
+      expect(screen.getByTestId("summary-card")).toBeInTheDocument();
+
+      // Filter to the other suite and select it as well
+      await user.clear(searchInput);
+      await user.type(searchInput, "ketenagakerjaan");
+      await user.click(screen.getByRole("checkbox", { name: "Suite Ketenagakerjaan" }));
+      expect(screen.getByText("2 suite dipilih.")).toBeInTheDocument();
+
+      // Clear search and verify both suites remain checked
+      await user.clear(searchInput);
+      expect(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: "Suite Ketenagakerjaan" })).toBeChecked();
+
+      await user.click(screen.getByRole("button", { name: "Tinjau Ringkasan Biaya" }));
+      expect(mockGetMeasurementSummary).toHaveBeenLastCalledWith({
+        suite_ids: ["suite-1", "suite-2"],
+        case_filter: "both",
+        repeat_count: 3,
+        product_id: "prod-gemini",
+      });
+    });
+
+    it("distinguishes suites with similar names", async () => {
+      const user = userEvent.setup();
+      useSuitesMock.mockReturnValue({
+        status: "ready",
+        suites: [
+          { ...MOCK_SUITES[0], id: "s-1", name: "Suite Hukum Pidana" },
+          { ...MOCK_SUITES[0], id: "s-2", name: "Suite Hukum Pidana Khusus" },
+          { ...MOCK_SUITES[1], id: "s-3", name: "Suite Hukum Perdata" },
+        ],
+        reload: vi.fn(),
+      });
+      renderForm();
+
+      const searchInput = screen.getByRole("searchbox", { name: "Cari suite aktif" });
+      await user.type(searchInput, "Pidana");
+      expect(screen.getByRole("checkbox", { name: "Suite Hukum Pidana" })).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Suite Hukum Pidana Khusus" })).toBeInTheDocument();
+      expect(screen.queryByRole("checkbox", { name: "Suite Hukum Perdata" })).not.toBeInTheDocument();
+
+      await user.type(searchInput, " Khusus");
+      expect(screen.queryByRole("checkbox", { name: "Suite Hukum Pidana" })).not.toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Suite Hukum Pidana Khusus" })).toBeInTheDocument();
+    });
+
+    it("handles a very large list of active suites without losing selection", async () => {
+      const user = userEvent.setup();
+      const manySuites: Suite[] = Array.from({ length: 120 }, (_, i) => ({
+        ...MOCK_SUITES[0],
+        id: `suite-${i + 1}`,
+        name: `Suite Uji Hukum ${String(i + 1).padStart(3, "0")}`,
+      }));
+      useSuitesMock.mockReturnValue({ status: "ready", suites: manySuites, reload: vi.fn() });
+      renderForm();
+
+      expect(screen.getAllByRole("checkbox")).toHaveLength(120);
+
+      await user.click(screen.getByRole("checkbox", { name: "Suite Uji Hukum 001" }));
+      const searchInput = screen.getByRole("searchbox", { name: "Cari suite aktif" });
+      await user.type(searchInput, "119");
+
+      const visibleCheckboxes = screen.getAllByRole("checkbox");
+      expect(visibleCheckboxes).toHaveLength(1);
+      expect(visibleCheckboxes[0]).toHaveAccessibleName("Suite Uji Hukum 119");
+
+      await user.click(visibleCheckboxes[0]);
+      await user.clear(searchInput);
+
+      expect(screen.getAllByRole("checkbox")).toHaveLength(120);
+      expect(screen.getByRole("checkbox", { name: "Suite Uji Hukum 001" })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: "Suite Uji Hukum 119" })).toBeChecked();
+      expect(screen.getByText("2 suite dipilih.")).toBeInTheDocument();
+    });
+
+    it("renders search label, placeholder, and empty state in English when locale is en", async () => {
+      const user = userEvent.setup();
+      render(
+        <LocaleProvider locale="en">
+          <ToastProvider>
+            <CreateMeasurementForm />
+          </ToastProvider>
+        </LocaleProvider>,
+      );
+
+      const searchInput = screen.getByRole("searchbox", { name: "Search active suites" });
+      expect(searchInput).toHaveAttribute("placeholder", "Search suite name…");
+
+      await user.type(searchInput, "nonexistent");
+      expect(screen.getByText("No matching suites")).toBeInTheDocument();
+      expect(
+        screen.getByText("Change or clear the search keyword to see other active suites."),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Reset search" })).toBeInTheDocument();
+    });
+
+    it("renders chips for selected suites under the checkbox list and deselects via the x button", async () => {
+      const user = userEvent.setup();
+      mockGetMeasurementSummary.mockResolvedValue(MOCK_SUMMARY);
+      renderForm();
+
+      expect(screen.queryByTestId("selected-suites-chips")).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" }));
+      await user.click(screen.getByRole("checkbox", { name: "Suite Ketenagakerjaan" }));
+
+      const chips = screen.getByTestId("selected-suites-chips");
+      expect(chips).toHaveAccessibleName("Suite terpilih");
+      expect(within(chips).getByText("Suite Hukum Acara Pidana")).toBeInTheDocument();
+      expect(within(chips).getByText("Suite Ketenagakerjaan")).toBeInTheDocument();
+
+      // Position check: chips appear after the suites checkbox list
+      const list = screen.getByTestId("suites-list");
+      expect(list.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+      // Review cost summary, then deselect one suite via chip X while filtered out
+      await user.selectOptions(await screen.findByRole("combobox", { name: /Pilih Produk AI/i }), "prod-gemini");
+      await user.click(screen.getByRole("button", { name: "Tinjau Ringkasan Biaya" }));
+      await waitFor(() => expect(screen.getByTestId("summary-card")).toBeInTheDocument());
+
+      await user.type(screen.getByRole("searchbox", { name: "Cari suite aktif" }), "zzz-none");
+      expect(screen.getByTestId("suites-search-empty")).toBeInTheDocument();
+      expect(within(chips).getByText("Suite Hukum Acara Pidana")).toBeInTheDocument();
+
+      await user.click(within(chips).getByRole("button", { name: "Hapus pilihan Suite Hukum Acara Pidana" }));
+
+      expect(within(chips).queryByText("Suite Hukum Acara Pidana")).not.toBeInTheDocument();
+      expect(within(chips).getByText("Suite Ketenagakerjaan")).toBeInTheDocument();
+      expect(screen.getByText("1 suite dipilih.")).toBeInTheDocument();
+      expect(screen.queryByTestId("summary-card")).not.toBeInTheDocument();
+
+      // Clear search and verify checkbox state matches chip removal
+      await user.clear(screen.getByRole("searchbox", { name: "Cari suite aktif" }));
+      expect(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" })).not.toBeChecked();
+      expect(screen.getByRole("checkbox", { name: "Suite Ketenagakerjaan" })).toBeChecked();
+
+      // Remove remaining chip and verify chip container disappears
+      await user.click(within(chips).getByRole("button", { name: "Hapus pilihan Suite Ketenagakerjaan" }));
+      expect(screen.queryByTestId("selected-suites-chips")).not.toBeInTheDocument();
+      expect(screen.getByText("0 suite dipilih.")).toBeInTheDocument();
+    });
+
+    it("renders selected suite chip labels in English when locale is en", async () => {
+      const user = userEvent.setup();
+      render(
+        <LocaleProvider locale="en">
+          <ToastProvider>
+            <CreateMeasurementForm />
+          </ToastProvider>
+        </LocaleProvider>,
+      );
+
+      await user.click(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" }));
+      const chips = screen.getByRole("list", { name: "Selected suites" });
+      expect(
+        within(chips).getByRole("button", { name: "Deselect Suite Hukum Acara Pidana" }),
+      ).toBeInTheDocument();
+    });
   });
 });
