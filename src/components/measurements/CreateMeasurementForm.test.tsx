@@ -1072,5 +1072,32 @@ describe("CreateMeasurementForm", () => {
         within(chips).getByRole("button", { name: "Deselect Suite Hukum Acara Pidana" }),
       ).toBeInTheDocument();
     });
+
+    it("falls back to a generic label instead of raw ID when a selected suite disappears from active suites", async () => {
+      const user = userEvent.setup();
+      const { rerender } = renderForm();
+
+      await user.click(screen.getByRole("checkbox", { name: "Suite Hukum Acara Pidana" }));
+      expect(screen.getByText("1 suite dipilih.")).toBeInTheDocument();
+
+      useSuitesMock.mockReturnValue({
+        status: "ready",
+        suites: [MOCK_SUITES[1]],
+        reload: vi.fn(),
+      });
+      rerender(
+        <ToastProvider>
+          <CreateMeasurementForm />
+        </ToastProvider>,
+      );
+
+      const chips = screen.getByTestId("selected-suites-chips");
+      expect(within(chips).getByText("Suite tidak tersedia")).toBeInTheDocument();
+      expect(within(chips).queryByText("suite-1")).not.toBeInTheDocument();
+
+      await user.click(within(chips).getByRole("button", { name: "Hapus pilihan Suite tidak tersedia" }));
+      expect(screen.queryByTestId("selected-suites-chips")).not.toBeInTheDocument();
+      expect(screen.getByText("0 suite dipilih.")).toBeInTheDocument();
+    });
   });
 });
