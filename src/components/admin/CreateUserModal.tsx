@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Button, FormField, Icon, Input } from "@/components/ui";
+import { openAsModal } from "@/components/ui/ConfirmDialog";
 import type { Role } from "@/types";
 import { CHROME } from "@/lib/i18n/chrome";
 import { both, fill, messages } from "@/lib/i18n/locale";
@@ -37,7 +39,9 @@ export function CreateUserModal({ isOpen, onClose, onSubmit }: Readonly<CreateUs
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role | "">("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const titleId = useId();
 
   if (!isOpen) return null;
 
@@ -46,6 +50,7 @@ export function CreateUserModal({ isOpen, onClose, onSubmit }: Readonly<CreateUs
     setEmail("");
     setRole("");
     setErrorMessage(null);
+    setEmailError(null);
     onClose();
   };
 
@@ -58,11 +63,12 @@ export function CreateUserModal({ isOpen, onClose, onSubmit }: Readonly<CreateUs
     try {
       setIsSubmitting(true);
       setErrorMessage(null);
+      setEmailError(null);
       await onSubmit({ name: name.trim(), email: email.trim(), role: role as Role });
       handleClose();
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 409) {
-        setErrorMessage(fill(copy.duplicate, { email: email.trim() }));
+        setEmailError(fill(copy.duplicate, { email: email.trim() }));
       } else {
         setErrorMessage(adminErrorMessage(err, adminText("createFailed")));
       }
@@ -72,90 +78,88 @@ export function CreateUserModal({ isOpen, onClose, onSubmit }: Readonly<CreateUs
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-2xl border border-slate-100">
-        <h2 className="text-xl font-bold text-center text-slate-900 mb-6">
-          {copy.title}
-        </h2>
+    <dialog
+      ref={openAsModal}
+      onCancel={(event) => {
+        // Escape is handled here so the form resets through state; it is ignored while a save is running.
+        event.preventDefault();
+        if (!isSubmitting) handleClose();
+      }}
+      aria-labelledby={titleId}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[520px] overflow-y-auto rounded-dialog bg-paper p-6 text-ink shadow-dialog backdrop:bg-ink/40"
+    >
+      <h2 id={titleId} className="font-serif text-[22px] font-medium leading-7 text-ink">
+        {copy.title}
+      </h2>
 
-        {errorMessage && (
-          <div
-            role="alert"
-            className="mb-4 rounded-lg bg-red-50 p-3 text-xs text-red-700 border border-red-200"
-          >
-            {errorMessage}
-          </div>
-        )}
+      {errorMessage && (
+        <div role="alert" className="mt-4 rounded-control bg-danger-wash px-3 py-2 text-xs text-danger">
+          {errorMessage}
+        </div>
+      )}
 
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
-          <div>
-            <label htmlFor="name-input" className="block text-xs font-semibold text-slate-700 mb-1.5">
-              {copy.name}
-            </label>
-            <input
-              id="name-input"
-              type="text"
-              placeholder={copy.namePlaceholder}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
-              required
-            />
-          </div>
+      <form onSubmit={(e) => e.preventDefault()} className="mt-4 space-y-4">
+        {/* Locked while saving, so a server answer always refers to the values on screen. */}
+        <fieldset disabled={isSubmitting} className="m-0 min-w-0 space-y-4 border-0 p-0">
+          <FormField label={copy.name} required>
+            {(control) => (
+              <Input
+                {...control}
+                type="text"
+                placeholder={copy.namePlaceholder}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
+          </FormField>
 
-          <div>
-            <label htmlFor="email-input" className="block text-xs font-semibold text-slate-700 mb-1.5">
-              {copy.email}
-            </label>
-            <input
-              id="email-input"
-              type="email"
-              placeholder={copy.email}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
-              required
-            />
-          </div>
+          <FormField label={copy.email} error={emailError ?? undefined} required>
+            {(control) => (
+              <Input
+                {...control}
+                type="email"
+                placeholder={copy.email}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(null);
+                }}
+              />
+            )}
+          </FormField>
 
-          <div>
-            <label htmlFor="role-select" className="block text-xs font-semibold text-slate-700 mb-1.5">
-              {copy.role}
-            </label>
-            <select
-              id="role-select"
-              value={role}
-              onChange={(e) => setRole(e.target.value as Role)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 bg-white focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
-              required
-            >
-              <option value="" disabled>{copy.choose}</option>
-              {roleOptions(locale).map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </div>
+          <FormField label={copy.role} required>
+            {(control) => (
+              <span className="relative block">
+                <select
+                  {...control}
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as Role)}
+                  className="h-9 w-full cursor-pointer appearance-none rounded-control border border-line bg-paper pr-9 pl-3 text-sm text-ink"
+                >
+                  <option value="" disabled>{copy.choose}</option>
+                  {roleOptions(locale).map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+                <Icon
+                  name="bawah"
+                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink"
+                />
+              </span>
+            )}
+          </FormField>
+        </fieldset>
 
-          <div className="mt-8 flex justify-between gap-3 pt-3">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={isSubmitting}
-              className="w-1/2 rounded-lg border border-slate-300 bg-white py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50"
-            >
-              {chrome.cancel}
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={isSubmitting}
-              className="w-1/2 rounded-lg bg-indigo-600 py-2.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
-            >
-              {isSubmitting ? copy.saving : copy.add}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={handleClose} disabled={isSubmitting}>
+            {chrome.cancel}
+          </Button>
+          <Button onClick={handleSave} disabled={isSubmitting}>
+            {isSubmitting ? copy.saving : copy.add}
+          </Button>
+        </div>
+      </form>
+    </dialog>
   );
 }
