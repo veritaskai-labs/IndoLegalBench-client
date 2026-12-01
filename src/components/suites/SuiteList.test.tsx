@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
+import { buttonClasses } from "@/components/ui";
 import type { Suite } from "@/types/suite";
 import { SuiteList } from "./SuiteList";
 
@@ -115,7 +116,7 @@ describe("SuiteList", () => {
     );
   });
 
-  it("shows every action as an icon only, with the Aksi header visible", () => {
+  it("shows Buat Kasus with its text and every other action as an icon only, with the Aksi header visible", () => {
     // Arrange + Act
     render(
       <SuiteList
@@ -132,7 +133,7 @@ describe("SuiteList", () => {
     // Assert
     const actions = within(screen.getAllByRole("cell").at(-1) as HTMLElement);
     const items = actions.getAllByRole("link").concat(actions.getAllByRole("button"));
-    expect(items.map((item) => item.textContent)).toEqual(Array(items.length).fill(""));
+    expect(items.map((item) => item.textContent)).toEqual(["Buat Kasus", "", "", "", ""]);
     expect(items).toHaveLength(5);
     expect(screen.getByRole("columnheader", { name: "Aksi" })).toBeVisible();
   });
@@ -313,19 +314,19 @@ describe("SuiteList", () => {
     }
 
     // Positive
-    it("links an active suite with cases to Tambah kasus", () => {
+    it("links an active suite with cases to Buat Kasus", () => {
       renderRow(makeSuite({ case_count: 3 }), true);
 
       expect(
-        screen.getByRole("link", { name: "Tambah kasus di Perburuhan" }),
+        screen.getByRole("link", { name: "Buat Kasus di Perburuhan" }),
       ).toHaveAttribute("href", "/suites/11111111-1111-1111-1111-111111111111/cases/new");
     });
 
-    it("links an active suite with zero cases to Buat kasus", () => {
+    it("links an active suite with zero cases to the same Buat Kasus", () => {
       renderRow(makeSuite({ case_count: 0, is_empty: true }), true);
 
       expect(
-        screen.getByRole("link", { name: "Buat kasus di Perburuhan" }),
+        screen.getByRole("link", { name: "Buat Kasus di Perburuhan" }),
       ).toHaveAttribute("href", "/suites/11111111-1111-1111-1111-111111111111/cases/new");
     });
 
@@ -334,7 +335,7 @@ describe("SuiteList", () => {
       renderRow(makeSuite(), false);
 
       expect(
-        screen.queryByRole("link", { name: /Tambah kasus|Buat kasus/ }),
+        screen.queryByRole("link", { name: /Buat Kasus/ }),
       ).not.toBeInTheDocument();
     });
 
@@ -350,7 +351,7 @@ describe("SuiteList", () => {
         />,
       );
 
-      expect(screen.queryByRole("link", { name: /Tambah kasus|Buat kasus/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /Buat Kasus/ })).not.toBeInTheDocument();
     });
 
     // Corner
@@ -358,7 +359,7 @@ describe("SuiteList", () => {
       renderRow(makeSuite({ status: "archived" }), true);
 
       expect(
-        screen.queryByRole("link", { name: /Tambah kasus|Buat kasus/ }),
+        screen.queryByRole("link", { name: /Buat Kasus/ }),
       ).not.toBeInTheDocument();
     });
 
@@ -366,7 +367,7 @@ describe("SuiteList", () => {
       renderRow(makeSuite({ id: "a/b?c", case_count: 0 }), true);
 
       expect(
-        screen.getByRole("link", { name: "Buat kasus di Perburuhan" }),
+        screen.getByRole("link", { name: "Buat Kasus di Perburuhan" }),
       ).toHaveAttribute("href", "/suites/a%2Fb%3Fc/cases/new");
     });
   });
@@ -408,7 +409,6 @@ describe("SuiteList", () => {
     );
     const expected = [
       ["link", "Buka Perburuhan", "Buka suite"],
-      ["link", "Tambah kasus di Perburuhan", "Tambah kasus"],
       ["button", "Ubah Perburuhan", "Ubah judul atau deskripsi suite"],
       ["button", "Arsipkan Perburuhan", "Arsipkan suite"],
       ["button", "Hapus Perburuhan", "Hapus suite"],
@@ -449,6 +449,181 @@ describe("SuiteList", () => {
     // Assert
     expect(pushMock).not.toHaveBeenCalled();
     expect(onEdit).toHaveBeenCalledWith(suite);
+  });
+
+  describe("Buat Kasus button in the Aksi column", () => {
+    function renderSuites(suites: Suite[]) {
+      render(
+        <SuiteList
+          status="ready"
+          suites={suites}
+          canCreateCase
+          onRetry={vi.fn()}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+          onArchive={vi.fn()}
+        />,
+      );
+    }
+
+    function suiteNumber(n: number): Suite {
+      const id = String(n).padStart(2, "0");
+      return makeSuite({
+        id: `suite-${id}`,
+        name: `Suite ${id}`,
+        updated_at: `2026-09-${id}T00:00:00Z`,
+      });
+    }
+
+    // Positive
+    it("shows a plus icon followed by the text Buat Kasus", () => {
+      renderSuites([makeSuite()]);
+
+      const link = screen.getByRole("link", { name: "Buat Kasus di Perburuhan" });
+      expect(link).toHaveTextContent(/^Buat Kasus$/);
+      expect(link.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+      expect(link.lastElementChild).toHaveTextContent("Buat Kasus");
+    });
+
+    it("looks like the small outline button of the review tables", () => {
+      renderSuites([makeSuite()]);
+
+      expect(screen.getByRole("link", { name: "Buat Kasus di Perburuhan" }).className).toContain(
+        buttonClasses({ variant: "ghost", size: "sm" }),
+      );
+    });
+
+    it("opens the create case flow of the suite in its own row", () => {
+      renderSuites([makeSuite({ id: "suite-a", name: "Perburuhan" }), makeSuite({ id: "suite-b", name: "Pertanahan" })]);
+
+      expect(screen.getByRole("link", { name: "Buat Kasus di Perburuhan" })).toHaveAttribute("href", "/suites/suite-a/cases/new");
+      expect(screen.getByRole("link", { name: "Buat Kasus di Pertanahan" })).toHaveAttribute("href", "/suites/suite-b/cases/new");
+    });
+
+    it("puts Buat Kasus first, then the eye icon, and the delete icon last", () => {
+      renderSuites([makeSuite()]);
+
+      const cell = screen.getAllByRole("cell").at(-1) as HTMLElement;
+      const names = Array.from(cell.querySelectorAll("a, button")).map((item) => item.getAttribute("aria-label"));
+      expect(names).toEqual([
+        "Buat Kasus di Perburuhan",
+        "Buka Perburuhan",
+        "Ubah Perburuhan",
+        "Arsipkan Perburuhan",
+        "Hapus Perburuhan",
+      ]);
+    });
+
+    it("shows the eye and delete tooltips above their icons", () => {
+      renderSuites([makeSuite()]);
+
+      for (const [name, tooltip] of [["Buka Perburuhan", "Buka suite"], ["Hapus Perburuhan", "Hapus suite"]] as const) {
+        const icon = screen.getByRole(name.startsWith("Buka") ? "link" : "button", { name });
+        fireEvent.focus(icon);
+        const tip = screen.getByRole("tooltip");
+        expect(tip).toHaveTextContent(tooltip);
+        expect(tip.className).toContain("-translate-y-full");
+        fireEvent.blur(icon);
+      }
+    });
+
+    it("no longer shows the small plus icon in the table", () => {
+      renderSuites([makeSuite()]);
+
+      expect(screen.queryByRole("link", { name: /Tambah kasus/ })).not.toBeInTheDocument();
+      const cell = screen.getAllByRole("cell").at(-1) as HTMLElement;
+      expect(within(cell).getAllByRole("link", { name: /Buat Kasus/ })).toHaveLength(1);
+    });
+
+    // Negative
+    it("still offers Buat Kasus for a suite without cases", () => {
+      renderSuites([makeSuite({ case_count: 0, is_empty: true })]);
+
+      expect(screen.getByRole("link", { name: "Buat Kasus di Perburuhan" })).toHaveAttribute(
+        "href",
+        "/suites/11111111-1111-1111-1111-111111111111/cases/new",
+      );
+    });
+
+    it("does not delete when the delete icon is pressed, it only asks the page to confirm", () => {
+      const onDelete = vi.fn();
+      const suite = makeSuite();
+      render(
+        <SuiteList status="ready" suites={[suite]} canCreateCase onRetry={vi.fn()} onEdit={vi.fn()} onDelete={onDelete} onArchive={vi.fn()} />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Hapus Perburuhan" }));
+
+      expect(onDelete).toHaveBeenCalledExactlyOnceWith(suite);
+      expect(pushMock).not.toHaveBeenCalled();
+    });
+
+    // Corner
+    it("keeps the Buat Kasus text on one line so a narrow screen scrolls the table instead of breaking the button", () => {
+      renderSuites([makeSuite({ name: "Suite dengan nama yang sangat panjang sekali" })]);
+
+      const link = screen.getByRole("link", { name: /^Buat Kasus di Suite dengan nama/ });
+      expect(link.className).toContain("whitespace-nowrap");
+      expect(link.className).toContain("shrink-0");
+      expect(link.closest("table")?.parentElement?.className).toContain("overflow-x-auto");
+    });
+
+    it("links each row on the second page to its own suite", async () => {
+      const user = userEvent.setup();
+      renderSuites(Array.from({ length: 25 }, (_, index) => suiteNumber(index + 1)));
+
+      expect(screen.getByRole("link", { name: "Buat Kasus di Suite 25" })).toHaveAttribute("href", "/suites/suite-25/cases/new");
+      expect(screen.queryByRole("link", { name: "Buat Kasus di Suite 01" })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Berikutnya" }));
+
+      expect(screen.getByRole("link", { name: "Buat Kasus di Suite 01" })).toHaveAttribute("href", "/suites/suite-01/cases/new");
+      expect(screen.queryByRole("link", { name: "Buat Kasus di Suite 25" })).not.toBeInTheDocument();
+      expect(screen.getAllByRole("link", { name: /^Buat Kasus di/ })).toHaveLength(5);
+    });
+
+    it("names the button in English", () => {
+      render(
+        <LocaleProvider locale="en">
+          <SuiteList status="ready" suites={[makeSuite()]} canCreateCase onRetry={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} onArchive={vi.fn()} />
+        </LocaleProvider>,
+      );
+
+      const link = screen.getByRole("link", { name: "Create case in Perburuhan" });
+      expect(link).toHaveTextContent(/^Create case$/);
+    });
+  });
+
+  it("sorts by the created date when that header is pressed", async () => {
+    const user = userEvent.setup();
+    render(
+      <SuiteList
+        status="ready"
+        suites={[
+          makeSuite({ id: "new", name: "Baru", created_at: "2026-09-10T00:00:00Z", updated_at: "2026-09-01T00:00:00Z" }),
+          makeSuite({ id: "old", name: "Lama", created_at: "2026-09-01T00:00:00Z", updated_at: "2026-09-10T00:00:00Z" }),
+        ]}
+        onRetry={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onArchive={vi.fn()}
+      />,
+    );
+    const firstName = () => within(screen.getAllByRole("row")[1]).getByText(/Baru|Lama/).textContent;
+
+    await user.click(screen.getByRole("button", { name: "Tanggal dibuat" }));
+    expect(firstName()).toBe("Lama");
+    await user.click(screen.getByRole("button", { name: "Tanggal dibuat" }));
+    expect(firstName()).toBe("Baru");
+  });
+
+  it("shows no reset button on a filtered empty list when the page gives no way to reset", () => {
+    render(
+      <SuiteList status="ready" suites={[]} isFiltered onRetry={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} onArchive={vi.fn()} />,
+    );
+
+    expect(screen.getByText("Tidak ada suite yang cocok")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset pencarian" })).not.toBeInTheDocument();
   });
 
   it("names the name column in English and keeps the suite name", () => {

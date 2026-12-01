@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import {
   Badge,
+  buttonClasses,
   type Column,
   DataTable,
   EmptyState,
   ErrorState,
+  Icon,
   IconButton,
   LoadingSkeleton,
 } from "@/components/ui";
@@ -26,9 +29,8 @@ const COPY = messages(both({
   created: ["Tanggal dibuat", "Created"],
   updated: ["Terakhir diubah", "Last changed"],
   actions: ["Aksi", "Actions"],
-  createCase: ["Buat kasus", "Create case"],
-  addCase: ["Tambah kasus", "Add case"],
-  caseInSuite: ["{action} di {name}", "{action} in {name}"],
+  createCase: ["Buat Kasus", "Create case"],
+  createCaseIn: ["Buat Kasus di {name}", "Create case in {name}"],
   openLabel: ["Buka {name}", "Open {name}"],
   openTip: ["Buka suite", "Open suite"],
   editLabel: ["Ubah {name}", "Edit {name}"],
@@ -85,6 +87,63 @@ function renderStatusBadge(status: string, copy: SuiteCopy) {
   return <Badge tone="gray">{status}</Badge>;
 }
 
+type RowHandlers = Readonly<{
+  onEdit: (suite: Suite) => void;
+  onArchive: (suite: Suite) => void;
+  onDelete: (suite: Suite) => void;
+}>;
+
+/** Text button that opens the create case flow of one suite. */
+function CreateCaseLink({ suite, href, copy }: Readonly<{ suite: Suite; href: string; copy: SuiteCopy }>) {
+  return (
+    // The visible text starts the accessible name, and the suite name keeps rows apart for screen readers.
+    <Link
+      href={href}
+      aria-label={fill(copy.createCaseIn, { name: suite.name })}
+      className={`${buttonClasses({ variant: "ghost", size: "sm" })} mr-1.5 shrink-0`}
+    >
+      <Icon name="tambah" size={14} />
+      <span>{copy.createCase}</span>
+    </Link>
+  );
+}
+
+/** The Aksi cell of one row: Buat Kasus, open, then the managing icons with delete last. */
+function SuiteActions({
+  suite,
+  copy,
+  canCreateCase,
+  canManage,
+  onEdit,
+  onArchive,
+  onDelete,
+}: Readonly<{ suite: Suite; copy: SuiteCopy; canCreateCase: boolean; canManage: boolean }> & RowHandlers) {
+  const suiteHref = `/suites/${encodeURIComponent(suite.id)}`;
+  const isActive = suite.status === "active";
+  const isArchived = suite.status === "archived";
+
+  return (
+    <div className="flex items-center justify-end gap-0.5">
+      {canManage && canCreateCase && isActive && <CreateCaseLink suite={suite} href={`${suiteHref}/cases/new`} copy={copy} />}
+      <IconButton icon="tinjauan" href={suiteHref} label={fill(copy.openLabel, { name: suite.name })} tooltip={copy.openTip} />
+      {canManage && (
+        <>
+          <IconButton icon="manual" label={fill(copy.editLabel, { name: suite.name })} tooltip={copy.editTip} onClick={() => onEdit(suite)} />
+          <IconButton
+            icon={isArchived ? "aktifkan" : "arsipkan"}
+            label={fill(isArchived ? copy.activateLabel : copy.archiveLabel, { name: suite.name })}
+            tooltip={isArchived ? copy.activateTip : copy.archiveTip}
+            onClick={() => onArchive(suite)}
+          />
+          {isActive && (
+            <IconButton icon="hapus" label={fill(copy.removeLabel, { name: suite.name })} tooltip={copy.removeTip} tone="danger" onClick={() => onDelete(suite)} />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 function buildSuiteColumns({
   copy,
   canCreateCase,
@@ -96,10 +155,7 @@ function buildSuiteColumns({
   copy: SuiteCopy;
   canCreateCase: boolean;
   canManage: boolean;
-  onEdit: (suite: Suite) => void;
-  onArchive: (suite: Suite) => void;
-  onDelete: (suite: Suite) => void;
-}>): Column<Suite>[] {
+}> & RowHandlers): Column<Suite>[] {
   const base: Column<Suite>[] = [
     {
       key: "name",
@@ -159,38 +215,17 @@ function buildSuiteColumns({
   base.push({
     key: "actions",
     header: copy.actions,
-    cell: (suite) => {
-      const caseActionText = suite.case_count === 0 ? copy.createCase : copy.addCase;
-      const suiteHref = `/suites/${encodeURIComponent(suite.id)}`;
-
-      return (
-        <div className="flex items-center justify-end gap-0.5">
-          <IconButton icon="tinjauan" href={suiteHref} label={fill(copy.openLabel, { name: suite.name })} tooltip={copy.openTip} />
-          {canManage && canCreateCase && suite.status === "active" && (
-            <IconButton
-              icon="tambah"
-              href={`${suiteHref}/cases/new`}
-              label={fill(copy.caseInSuite, { action: caseActionText, name: suite.name })}
-              tooltip={caseActionText}
-            />
-          )}
-          {canManage && (
-            <>
-              <IconButton icon="manual" label={fill(copy.editLabel, { name: suite.name })} tooltip={copy.editTip} onClick={() => onEdit(suite)} />
-              <IconButton
-                icon={suite.status === "archived" ? "aktifkan" : "arsipkan"}
-                label={fill(suite.status === "archived" ? copy.activateLabel : copy.archiveLabel, { name: suite.name })}
-                tooltip={suite.status === "archived" ? copy.activateTip : copy.archiveTip}
-                onClick={() => onArchive(suite)}
-              />
-              {suite.status === "active" && (
-                <IconButton icon="hapus" label={fill(copy.removeLabel, { name: suite.name })} tooltip={copy.removeTip} tone="danger" onClick={() => onDelete(suite)} />
-              )}
-            </>
-          )}
-        </div>
-      );
-    },
+    cell: (suite) => (
+      <SuiteActions
+        suite={suite}
+        copy={copy}
+        canCreateCase={canCreateCase}
+        canManage={canManage}
+        onEdit={onEdit}
+        onArchive={onArchive}
+        onDelete={onDelete}
+      />
+    ),
   });
 
   return base;
