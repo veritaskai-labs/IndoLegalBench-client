@@ -361,7 +361,7 @@ describe("SuitesPage", () => {
       render(<SuitesPage />);
 
       expect(
-        screen.getByRole("link", { name: "Buat kasus di Perburuhan" }),
+        screen.getByRole("link", { name: "Buat Kasus di Perburuhan" }),
       ).toBeInTheDocument();
     });
 
@@ -372,7 +372,7 @@ describe("SuitesPage", () => {
       render(<SuitesPage />);
 
       expect(
-        screen.queryByRole("link", { name: "Buat kasus di Perburuhan" }),
+        screen.queryByRole("link", { name: "Buat Kasus di Perburuhan" }),
       ).not.toBeInTheDocument();
     });
 
@@ -391,6 +391,23 @@ describe("SuitesPage", () => {
       expect(screen.queryByRole("button", { name: "Hapus Perburuhan" })).not.toBeInTheDocument();
     });
 
+    it("keeps the suite and its Buat Kasus button when deleting is cancelled", async () => {
+      const user = userEvent.setup();
+      const reload = vi.fn();
+      useSuitesMock.mockReturnValue({ status: "ready", suites: [activeSuite], reload });
+      render(<SuitesPage />);
+
+      await user.click(screen.getByRole("button", { name: "Hapus Perburuhan" }));
+      await user.click(screen.getByRole("button", { name: "Batal" }));
+
+      expect(apiFetchMock).not.toHaveBeenCalled();
+      expect(reload).not.toHaveBeenCalled();
+      expect(screen.getByRole("link", { name: "Buat Kasus di Perburuhan" })).toHaveAttribute(
+        "href",
+        `/suites/${activeSuite.id}/cases/new`,
+      );
+    });
+
     it("hides the link while the session is still loading", () => {
       useAuthMock.mockReturnValue({ status: "loading" });
       showOneSuite();
@@ -398,7 +415,7 @@ describe("SuitesPage", () => {
       render(<SuitesPage />);
 
       expect(
-        screen.queryByRole("link", { name: "Buat kasus di Perburuhan" }),
+        screen.queryByRole("link", { name: "Buat Kasus di Perburuhan" }),
       ).not.toBeInTheDocument();
     });
 
