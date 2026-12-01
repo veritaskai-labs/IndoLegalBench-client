@@ -18,6 +18,7 @@ const COPY = messages(both({
   ],
   resetSearch: ["Reset pencarian", "Reset search"],
   selectedSuitesLabel: ["Suite terpilih", "Selected suites"],
+  unavailableSuite: ["Suite tidak tersedia", "Unavailable suite"],
   deselectSuite: ["Hapus pilihan {name}", "Deselect {name}"],
   selectedOne: ["{count} suite dipilih.", "{count} suite selected."],
   selectedMany: ["{count} suite dipilih.", "{count} suites selected."],
@@ -53,9 +54,9 @@ export function ActiveSuiteSelector({
     const byId = new Map(suites.map((suite) => [suite.id, suite]));
     return selectedSuiteIds.map((id) => ({
       id,
-      name: byId.get(id)?.name ?? id,
+      name: byId.get(id)?.name ?? copy.unavailableSuite,
     }));
-  }, [suites, selectedSuiteIds]);
+  }, [suites, selectedSuiteIds, copy.unavailableSuite]);
 
   function handleResetSearch() {
     setSuiteQuery("");
@@ -152,7 +153,7 @@ export function ActiveSuiteSelector({
         </ul>
       )}
 
-      <p className="mt-1.5 text-xs text-slate-500">
+      <p className="mt-1.5 text-xs text-muted">
         {fill(selectedSuiteIds.length === 1 ? copy.selectedOne : copy.selectedMany, {
           count: formatCount(selectedSuiteIds.length, locale),
         })}
