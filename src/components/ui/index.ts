@@ -25,6 +25,7 @@ export * from "./Breadcrumb";
 export * from "./Tabs";
 export * from "./DataTable";
 export * from "./Pager";
+export * from "./FormCard";
 export * from "./ProgressBar";
 export * from "./BarChart";
 export * from "./PageTitle";
