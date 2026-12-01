@@ -237,12 +237,14 @@ describe("AuditPage (SCRUM-141)", () => {
     render(<AuditPageComponent />);
     await waitFor(() => expect(list).toHaveBeenCalledTimes(1));
 
+    // Relatif terhadap hari ini: tanggal tetap suatu hari melewati retensi 90 hari dan ikut dipotong.
+    const chosen = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     fireEvent.change(screen.getByLabelText("Dari tanggal"), {
-      target: { value: "2026-09-01" },
+      target: { value: chosen },
     });
 
     await waitFor(() =>
-      expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ from: "2026-09-01" })),
+      expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ from: chosen })),
     );
   });
 });

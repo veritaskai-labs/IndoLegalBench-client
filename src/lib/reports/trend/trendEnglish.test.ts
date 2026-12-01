@@ -33,6 +33,12 @@ describe("trend labels in English", () => {
     expect(warningLabel("OTHER")).toBe("There is a warning on this trend data.");
   });
 
+  it("explains why a dev trend line is left out", () => {
+    expect(warningLabel("RUBRIC_VERSION_BREAK")).toBe("Different grading rubric version, so no line is drawn to the changed month.");
+    expect(warningLabel("JUDGE_MODEL_BREAK")).toBe("Different judge model, so no line is drawn to the changed month.");
+    expect(warningLabel("SUITE_VERSION_BREAK")).toBe("Different suite or case version, so no line is drawn to the changed month.");
+  });
+
   it("collects the notes of a point and the distinct warnings in English", () => {
     const point = trendPoint({ breaks: ["JUDGE_MODEL"], markers: ["TRIAL_SESSION"] });
 

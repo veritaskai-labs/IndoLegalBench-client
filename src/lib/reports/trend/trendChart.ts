@@ -71,7 +71,8 @@ export function buildPlot(points: readonly TrendPointRead[], size: PlotSize): Tr
   for (let index = 1; index < plotted.length; index++) {
     const from = plotted[index - 1];
     const to = plotted[index];
-    if (from.y !== null && to.y !== null) segments.push({ from, to, dashed: to.point.breaks.length > 0 });
+    // Server memutuskan garis digambar atau tidak (connected); breaks hanya menentukan putus-putus.
+    if (from.y !== null && to.y !== null && to.point.connected) segments.push({ from, to, dashed: to.point.breaks.length > 0 });
   }
 
   const labels = axisTicks(scale);
