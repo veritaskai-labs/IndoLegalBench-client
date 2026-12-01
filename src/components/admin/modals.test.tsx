@@ -1,6 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
 import type { User } from "@/types/user-management";
 import { CreateUserModal } from "./CreateUserModal";
@@ -149,14 +149,113 @@ describe("CreateUserModal, restyled design (SCRUM-398)", () => {
     expect(screen.getByLabelText(/^Nama/)).toHaveValue("");
   });
 
-  it("fits a phone screen: full width up to 520 px and buttons stacked under 640 px", () => {
+  it("fits a phone screen: a 1 rem margin up to 520 px wide and buttons stacked under 640 px", () => {
     render(<CreateUserModal isOpen onClose={vi.fn()} onSubmit={vi.fn()} />);
 
-    expect(screen.getByRole("dialog", { name: "Tambah Pengguna Baru" })).toHaveClass("w-full", "max-w-[520px]");
+    expect(screen.getByRole("dialog", { name: "Tambah Pengguna Baru" })).toHaveClass(
+      "w-[calc(100%-2rem)]",
+      "max-w-[520px]",
+      "max-h-[calc(100dvh-2rem)]",
+      "overflow-y-auto",
+    );
     expect(screen.getByRole("button", { name: "Tambah pengguna" }).parentElement).toHaveClass(
       "flex-col-reverse",
       "sm:flex-row",
     );
+  });
+});
+
+describe("CreateUserModal, modal keyboard behaviour", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function cancel(dialog: HTMLElement) {
+    const event = new Event("cancel", { cancelable: true });
+    act(() => {
+      dialog.dispatchEvent(event);
+    });
+    return event;
+  }
+
+  // Positive
+  it("opens with showModal, so focus stays in the dialog and the page behind cannot be reached", () => {
+    const showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    });
+    Object.defineProperty(HTMLDialogElement.prototype, "showModal", { value: showModal, configurable: true, writable: true });
+    try {
+      render(<CreateUserModal isOpen onClose={vi.fn()} onSubmit={vi.fn()} />);
+
+      const dialog = screen.getByRole("dialog", { name: "Tambah Pengguna Baru" });
+      expect(showModal).toHaveBeenCalledTimes(1);
+      expect(showModal.mock.contexts[0]).toBe(dialog);
+    } finally {
+      delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
+    }
+  });
+
+  it("dims the page with the native backdrop instead of a separate overlay element", () => {
+    render(<CreateUserModal isOpen onClose={vi.fn()} onSubmit={vi.fn()} />);
+
+    const dialog = screen.getByRole("dialog", { name: "Tambah Pengguna Baru" });
+    expect(dialog).toHaveClass("backdrop:bg-ink/40", "m-auto");
+    expect(dialog.parentElement).not.toHaveClass("fixed");
+  });
+
+  it("closes and clears the form on Escape", async () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<CreateUserModal isOpen onClose={onClose} onSubmit={vi.fn()} />);
+    await userEvent.type(screen.getByLabelText(/^Nama/), "Budi Author");
+
+    const event = cancel(screen.getByRole("dialog", { name: "Tambah Pengguna Baru" }));
+    rerender(<CreateUserModal isOpen onClose={onClose} onSubmit={vi.fn()} />);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText(/^Nama/)).toHaveValue("");
+  });
+
+  // Negative
+  it("clears the duplicate email message as soon as the email is changed", async () => {
+    const onSubmit = vi.fn().mockRejectedValue(new ApiError(409, "conflict"));
+    render(<CreateUserModal isOpen onClose={vi.fn()} onSubmit={onSubmit} />);
+    await fillCreateForm();
+    await screen.findByRole("alert");
+
+    await userEvent.type(screen.getByLabelText(/^Email/), "x");
+
+    const email = screen.getByLabelText(/^Email/);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(email).not.toHaveAttribute("aria-invalid", "true");
+    expect(email).not.toHaveAccessibleDescription(/sudah terdaftar/);
+  });
+
+  it("keeps the duplicate email message when only the name is changed", async () => {
+    const onSubmit = vi.fn().mockRejectedValue(new ApiError(409, "conflict"));
+    render(<CreateUserModal isOpen onClose={vi.fn()} onSubmit={onSubmit} />);
+    await fillCreateForm();
+    await screen.findByRole("alert");
+
+    await userEvent.type(screen.getByLabelText(/^Nama/), "x");
+
+    expect(screen.getByRole("alert")).toHaveTextContent("sudah terdaftar");
+  });
+
+  // Corner
+  it("ignores Escape while the user is being saved, so the result is not lost", async () => {
+    let finish: () => void = () => undefined;
+    const onSubmit = vi.fn(() => new Promise<void>((resolve) => { finish = resolve; }));
+    const onClose = vi.fn();
+    render(<CreateUserModal isOpen onClose={onClose} onSubmit={onSubmit} />);
+    await fillCreateForm();
+
+    const event = cancel(screen.getByRole("dialog", { name: "Tambah Pengguna Baru" }));
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => finish());
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 
