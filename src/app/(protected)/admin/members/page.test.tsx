@@ -352,9 +352,9 @@ describe("AdminMembersPage, existing paths", () => {
     apiFetchMock.mockResolvedValueOnce(AUTHOR).mockResolvedValueOnce([ADMIN, AUTHOR]);
 
     await userEvent.click(screen.getByRole("button", { name: "Tambah pengguna" }));
-    await userEvent.type(screen.getByLabelText("Nama"), "Budi Author");
-    await userEvent.type(screen.getByLabelText("Email"), "budi@veritask.ai");
-    await userEvent.selectOptions(screen.getByLabelText("Peran"), "contributor");
+    await userEvent.type(screen.getByLabelText(/^Nama/), "Budi Author");
+    await userEvent.type(screen.getByLabelText(/^Email/), "budi@veritask.ai");
+    await userEvent.selectOptions(screen.getByLabelText(/^Peran/), "contributor");
     const dialogButtons = screen.getAllByRole("button", { name: "Tambah pengguna" });
     await userEvent.click(dialogButtons[dialogButtons.length - 1]);
 

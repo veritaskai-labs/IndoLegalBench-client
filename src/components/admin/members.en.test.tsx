@@ -30,8 +30,8 @@ describe("create user modal in English", () => {
 
     // Assert
     expect(screen.getByRole("heading", { name: "Add New User" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Name")).toHaveAttribute("placeholder", "Full name");
-    const options = within(screen.getByLabelText("Role")).getAllByRole("option").map((option) => option.textContent);
+    expect(screen.getByLabelText(/^Name/)).toHaveAttribute("placeholder", "Full name");
+    const options = within(screen.getByLabelText(/^Role/)).getAllByRole("option").map((option) => option.textContent);
     expect(options).toEqual(["Select a role", "Admin", "Contributor", "Viewer", "Developer AI"]);
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
   });
@@ -51,9 +51,9 @@ describe("create user modal in English", () => {
     // Arrange
     const onSubmit = vi.fn().mockRejectedValue(new ApiError(409, "EMAIL_TAKEN"));
     render(<CreateUserModal isOpen onClose={vi.fn()} onSubmit={onSubmit} />);
-    await userEvent.type(screen.getByLabelText("Name"), "Budi Author");
-    await userEvent.type(screen.getByLabelText("Email"), "budi@veritask.ai");
-    await userEvent.selectOptions(screen.getByLabelText("Role"), "contributor");
+    await userEvent.type(screen.getByLabelText(/^Name/), "Budi Author");
+    await userEvent.type(screen.getByLabelText(/^Email/), "budi@veritask.ai");
+    await userEvent.selectOptions(screen.getByLabelText(/^Role/), "contributor");
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "Add user" }));
