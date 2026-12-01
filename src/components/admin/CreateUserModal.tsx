@@ -99,54 +99,57 @@ export function CreateUserModal({ isOpen, onClose, onSubmit }: Readonly<CreateUs
       )}
 
       <form onSubmit={(e) => e.preventDefault()} className="mt-4 space-y-4">
-        <FormField label={copy.name} required>
-          {(control) => (
-            <Input
-              {...control}
-              type="text"
-              placeholder={copy.namePlaceholder}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          )}
-        </FormField>
-
-        <FormField label={copy.email} error={emailError ?? undefined} required>
-          {(control) => (
-            <Input
-              {...control}
-              type="email"
-              placeholder={copy.email}
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setEmailError(null);
-              }}
-            />
-          )}
-        </FormField>
-
-        <FormField label={copy.role} required>
-          {(control) => (
-            <span className="relative block">
-              <select
+        {/* Locked while saving, so a server answer always refers to the values on screen. */}
+        <fieldset disabled={isSubmitting} className="m-0 min-w-0 space-y-4 border-0 p-0">
+          <FormField label={copy.name} required>
+            {(control) => (
+              <Input
                 {...control}
-                value={role}
-                onChange={(e) => setRole(e.target.value as Role)}
-                className="h-9 w-full cursor-pointer appearance-none rounded-control border border-line bg-paper pr-9 pl-3 text-sm text-ink"
-              >
-                <option value="" disabled>{copy.choose}</option>
-                {roleOptions(locale).map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-              <Icon
-                name="bawah"
-                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink"
+                type="text"
+                placeholder={copy.namePlaceholder}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
               />
-            </span>
-          )}
-        </FormField>
+            )}
+          </FormField>
+
+          <FormField label={copy.email} error={emailError ?? undefined} required>
+            {(control) => (
+              <Input
+                {...control}
+                type="email"
+                placeholder={copy.email}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(null);
+                }}
+              />
+            )}
+          </FormField>
+
+          <FormField label={copy.role} required>
+            {(control) => (
+              <span className="relative block">
+                <select
+                  {...control}
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as Role)}
+                  className="h-9 w-full cursor-pointer appearance-none rounded-control border border-line bg-paper pr-9 pl-3 text-sm text-ink"
+                >
+                  <option value="" disabled>{copy.choose}</option>
+                  {roleOptions(locale).map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+                <Icon
+                  name="bawah"
+                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink"
+                />
+              </span>
+            )}
+          </FormField>
+        </fieldset>
 
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={handleClose} disabled={isSubmitting}>
