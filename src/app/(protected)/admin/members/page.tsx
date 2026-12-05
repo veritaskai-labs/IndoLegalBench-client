@@ -56,10 +56,14 @@ function rolesSummary(roles: Role[], copy: (typeof COPY)[Locale], locale: Locale
   return roleOptions(locale).find((option) => option.value === roles[0])?.label ?? copy.oneRole;
 }
 
+const STATUS_QUERY: Record<StatusFilter, string> = {
+  all: "",
+  active: "?is_active=true",
+  inactive: "?is_active=false",
+};
+
 function fetchUsers(status: StatusFilter): Promise<User[]> {
-  const queryParam =
-    status === "active" ? "?is_active=true" : status === "inactive" ? "?is_active=false" : "";
-  return apiFetch<User[]>(`/admin/users${queryParam}`);
+  return apiFetch<User[]>(`/admin/users${STATUS_QUERY[status]}`);
 }
 
 export default function AdminMembersPage() {
