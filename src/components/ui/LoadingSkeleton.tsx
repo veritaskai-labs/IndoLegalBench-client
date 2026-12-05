@@ -9,6 +9,12 @@ const COPY = messages(both({
   lines: ["Memuat konten…", "Loading content…"],
 }));
 
+const LEADING_COLUMN_WIDTHS = ["40%", "75%"];
+
+function skeletonKeys(prefix: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => `${prefix}-${i}`);
+}
+
 export interface LoadingSkeletonProps {
   variant?: "table" | "cards" | "lines";
   cardType?: "case" | "metric" | "provider" | "generic";
@@ -30,19 +36,17 @@ export function LoadingSkeleton({
   if (variant === "table") {
     return (
       <>
-        {Array.from({ length: rows }).map((_, rowIndex) => (
+        {skeletonKeys("row", rows).map((rowKey) => (
           <tr
-            key={rowIndex}
+            key={rowKey}
             aria-busy="true"
             className={`animate-pulse ${className}`}
           >
-            {Array.from({ length: columns }).map((_, colIndex) => (
-              <td key={colIndex} className="py-4 px-6">
+            {skeletonKeys("col", columns).map((colKey, colIndex) => (
+              <td key={colKey} className="py-4 px-6">
                 <div
                   className="h-3.5 bg-slate-200 rounded"
-                  style={{
-                    width: colIndex === 0 ? "40%" : colIndex === 1 ? "75%" : "60%",
-                  }}
+                  style={{ width: LEADING_COLUMN_WIDTHS[colIndex] ?? "60%" }}
                 />
                 {colIndex === 0 && (
                   <span role="status" className="sr-only">
@@ -66,9 +70,9 @@ export function LoadingSkeleton({
         className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ${className}`}
       >
         <span className="sr-only">{copy.cards}</span>
-        {Array.from({ length: rows }).map((_, idx) => (
+        {skeletonKeys("card", rows).map((cardKey) => (
           <div
-            key={idx}
+            key={cardKey}
             data-testid="card-skeleton"
             className="animate-pulse bg-white border border-slate-200 rounded p-4 flex flex-col justify-between min-h-[148px]"
           >
@@ -140,8 +144,8 @@ export function LoadingSkeleton({
       className={`space-y-3 ${className}`}
     >
       <span className="sr-only">{copy.lines}</span>
-      {Array.from({ length: rows }).map((_, idx) => (
-        <div key={idx} className="animate-pulse flex items-center gap-4">
+      {skeletonKeys("line", rows).map((lineKey) => (
+        <div key={lineKey} className="animate-pulse flex items-center gap-4">
           <div className="h-4 bg-slate-200 rounded w-full" />
         </div>
       ))}
