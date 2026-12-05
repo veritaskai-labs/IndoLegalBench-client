@@ -23,7 +23,7 @@ const calculatedPercent = (() => {
     }
 
     // Check for fraction patterns (ex: "1/4 kasus", "3 / 10", "12/20 lolos")
-    const fractionMatch = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(value);
+    const fractionMatch = value.match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/);
     if (fractionMatch) {
       const numerator = parseFloat(fractionMatch[1].replace(",", "."));
       const denominator = parseFloat(fractionMatch[2].replace(",", "."));
