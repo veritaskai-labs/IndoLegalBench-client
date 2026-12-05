@@ -19,6 +19,6 @@ export async function getCasesForSuite(
   if (params?.split_tag) query.append("split_tag", params.split_tag);
 
   const queryString = query.toString();
-  const endpoint = `/suites/${suiteId}/cases${queryString ? `?${queryString}` : ""}`;
-  return apiFetch<CaseSummary[]>(endpoint);
+  const search = queryString ? `?${queryString}` : "";
+  return apiFetch<CaseSummary[]>(`/suites/${suiteId}/cases${search}`);
 }

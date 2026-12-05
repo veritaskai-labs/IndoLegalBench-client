@@ -56,10 +56,16 @@ function rolesSummary(roles: Role[], copy: (typeof COPY)[Locale], locale: Locale
   return roleOptions(locale).find((option) => option.value === roles[0])?.label ?? copy.oneRole;
 }
 
+const SKELETON_ROW_KEYS = Array.from({ length: 5 }, (_, i) => `skeleton-${i}`);
+
+const STATUS_QUERY: Record<StatusFilter, string> = {
+  all: "",
+  active: "?is_active=true",
+  inactive: "?is_active=false",
+};
+
 function fetchUsers(status: StatusFilter): Promise<User[]> {
-  const queryParam =
-    status === "active" ? "?is_active=true" : status === "inactive" ? "?is_active=false" : "";
-  return apiFetch<User[]>(`/admin/users${queryParam}`);
+  return apiFetch<User[]>(`/admin/users${STATUS_QUERY[status]}`);
 }
 
 export default function AdminMembersPage() {
@@ -287,8 +293,8 @@ export default function AdminMembersPage() {
           </thead>
           <tbody className="divide-y divide-line-soft">
             {isLoading && (
-              Array.from({ length: 5 }).map((_, idx) => (
-                <tr key={idx} className="animate-pulse">
+              SKELETON_ROW_KEYS.map((rowKey) => (
+                <tr key={rowKey} className="animate-pulse">
                   <td className="py-4 pr-2 pl-4"><div className="h-3.5 w-20 rounded bg-surface" /></td>
                   <td className="py-4 pr-4 pl-2"><div className="h-3.5 w-32 rounded bg-surface" /></td>
                   <td className="px-4 py-4"><div className="h-3.5 w-44 rounded bg-surface" /></td>

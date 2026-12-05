@@ -2,10 +2,8 @@ import { getLanguage } from "@/i18n/languageStore";
 import { both, messages, text, type Locale } from "@/lib/i18n/locale";
 
 /**
- * Teks bantuan editor kasus (SCRUM-109, AC6).
- *
- * TODO(SA-1): draf dari aturan SCRUM-103. Ganti dengan teks final dari SA
- * begitu ada; komponen cukup membaca konstanta ini.
+ * Teks bantuan editor kasus (SCRUM-109, AC6), dari aturan SCRUM-103 dan lembar
+ * UAT. Komponen cukup membaca konstanta ini.
  */
 const CASE_HELP_TEXT = messages(both({
   identity: ["Identitas membuat kasus mudah dicari dan dirujuk di laporan.", "The identity makes a case easy to find and cite in a report."],
