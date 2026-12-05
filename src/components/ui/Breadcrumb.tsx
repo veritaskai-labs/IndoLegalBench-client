@@ -15,6 +15,41 @@ type Props = {
   items: BreadcrumbItem[];
 };
 
+type LabelProps = {
+  item: BreadcrumbItem;
+  text: string;
+  isLast: boolean;
+};
+
+function BreadcrumbLabel({ item, text, isLast }: Readonly<LabelProps>) {
+  if (isLast) {
+    return (
+      <span aria-current="page" className="text-slate-700">
+        {text}
+      </span>
+    );
+  }
+  if (item.href) {
+    return (
+      <Link href={item.href} className="hover:text-slate-800 transition-colors">
+        {text}
+      </Link>
+    );
+  }
+  if (item.onClick) {
+    return (
+      <button
+        type="button"
+        onClick={item.onClick}
+        className="hover:text-slate-800 transition-colors cursor-pointer"
+      >
+        {text}
+      </button>
+    );
+  }
+  return <span>{text}</span>;
+}
+
 /**
  * Jejak navigasi antar halaman, misal: Suite › Hukum Ketenagakerjaan › KTK-001.
  *
@@ -38,25 +73,7 @@ export function Breadcrumb({ items }: Readonly<Props>) {
                 </span>
               )}
               <span className="max-w-xs truncate">
-                {isLast ? (
-                  <span aria-current="page" className="text-slate-700">
-                    {text}
-                  </span>
-                ) : item.href ? (
-                  <Link href={item.href} className="hover:text-slate-800 transition-colors">
-                    {text}
-                  </Link>
-                ) : item.onClick ? (
-                  <button
-                    type="button"
-                    onClick={item.onClick}
-                    className="hover:text-slate-800 transition-colors cursor-pointer"
-                  >
-                    {text}
-                  </button>
-                ) : (
-                  <span>{text}</span>
-                )}
+                <BreadcrumbLabel item={item} text={text} isLast={isLast} />
               </span>
             </li>
           );
