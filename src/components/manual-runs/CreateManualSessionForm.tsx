@@ -3,8 +3,9 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ProductSelect } from "@/components/providers/ProductSelect";
-import { ActiveSuiteSelector } from "@/components/measurements/ActiveSuiteSelector";
-import { useSuites } from "@/hooks/useSuites";
+import { ActiveSuiteSelector, SuiteBulkActions } from "@/components/measurements/ActiveSuiteSelector";
+import { ChoiceButtons } from "@/components/measurements/ChoiceButtons";
+import { useSuiteSelection } from "@/hooks/useSuiteSelection";
 import { useToast } from "@/components/ui/Toast";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
@@ -81,7 +82,8 @@ export function CreateManualSessionForm() {
   const locale = useLocale();
   const router = useRouter();
   const { showToast } = useToast();
-  const activeSuites = useSuites("active");
+  const suiteSelection = useSuiteSelection();
+  const { activeSuites, selectedSuiteIds } = suiteSelection;
 
   // Step 1: Label & Tujuan Sesi
   const labelId = useId();
@@ -89,7 +91,6 @@ export function CreateManualSessionForm() {
   const [purpose, setPurpose] = useState<MeasurementPurpose | "">("");
 
   // Step 2: Suite & Filter Kasus
-  const [selectedSuiteIds, setSelectedSuiteIds] = useState<string[]>([]);
   const [caseFilter, setCaseFilter] = useState<CaseFilter>("both");
 
   // Step 3: Produk AI Manual
@@ -117,21 +118,6 @@ export function CreateManualSessionForm() {
   const submitBlockedReason = blockedReason(missing, copy);
   const isFormValid = submitBlockedReason === null;
   const submitReasonId = useId();
-
-  function handleSuiteToggle(suiteId: string) {
-    setSelectedSuiteIds((prev) =>
-      prev.includes(suiteId) ? prev.filter((id) => id !== suiteId) : [...prev, suiteId],
-    );
-  }
-
-  function handleSelectAllSuites() {
-    if (activeSuites.status !== "ready") return;
-    setSelectedSuiteIds(activeSuites.suites.map((s) => s.id));
-  }
-
-  function handleClearSuites() {
-    setSelectedSuiteIds([]);
-  }
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -203,26 +189,13 @@ export function CreateManualSessionForm() {
             <span className="block text-sm font-medium text-slate-700">
               {copy.purpose} <span className="text-red-500">*</span>
             </span>
-            <div className="mt-1 flex flex-wrap gap-3">
-              {PURPOSES.map((p) => {
-                const isSelected = purpose === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPurpose(p)}
-                    aria-pressed={isSelected}
-                    className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
-                      isSelected
-                        ? "border-accent bg-accent-wash text-accent-ink font-semibold shadow-xs"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {measurementPurposeLabel(p, locale)}
-                  </button>
-                );
-              })}
-            </div>
+            <ChoiceButtons
+              className="mt-1"
+              options={PURPOSES}
+              value={purpose}
+              onChange={setPurpose}
+              labelOf={(p) => measurementPurposeLabel(p, locale)}
+            />
             {!purpose && (
               <p className="mt-1.5 text-xs text-slate-500">
                 {copy.purposeHelp}
@@ -241,25 +214,7 @@ export function CreateManualSessionForm() {
             </h2>
             <p className="text-xs text-slate-500">{copy.suiteHelp}</p>
           </div>
-          {activeSuites.status === "ready" && activeSuites.suites.length > 0 && (
-            <div className="flex gap-2 text-xs">
-              <button
-                type="button"
-                onClick={handleSelectAllSuites}
-                className="text-accent-ink hover:text-ink font-medium"
-              >
-                {copy.selectAll}
-              </button>
-              <span className="text-slate-300">|</span>
-              <button
-                type="button"
-                onClick={handleClearSuites}
-                className="text-slate-600 hover:text-slate-800 font-medium"
-              >
-                {copy.clear}
-              </button>
-            </div>
-          )}
+          <SuiteBulkActions selection={suiteSelection} labels={copy} />
         </header>
 
         <div className="space-y-4">
@@ -279,7 +234,7 @@ export function CreateManualSessionForm() {
             <ActiveSuiteSelector
               suites={activeSuites.status === "ready" ? activeSuites.suites : []}
               selectedSuiteIds={selectedSuiteIds}
-              onToggle={handleSuiteToggle}
+              onToggle={suiteSelection.toggle}
             />
           </div>
 
@@ -287,26 +242,7 @@ export function CreateManualSessionForm() {
             <span className="block text-sm font-medium text-slate-700">
               {copy.filter} <span className="text-red-500">*</span>
             </span>
-            <div className="mt-2 flex flex-wrap gap-3">
-              {CASE_FILTERS.map((f) => {
-                const isSelected = caseFilter === f;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setCaseFilter(f)}
-                    aria-pressed={isSelected}
-                    className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
-                      isSelected
-                        ? "border-accent bg-accent-wash text-accent-ink font-semibold shadow-xs"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {caseFilterLabel(f, locale)}
-                  </button>
-                );
-              })}
-            </div>
+            <ChoiceButtons options={CASE_FILTERS} value={caseFilter} onChange={setCaseFilter} labelOf={(f) => caseFilterLabel(f, locale)} />
             <p className="mt-1 text-xs text-slate-500">
               {copy.filterHelp}
             </p>
