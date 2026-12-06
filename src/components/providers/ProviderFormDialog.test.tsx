@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -171,6 +171,21 @@ describe("ProviderFormDialog save warning (AC2, AC4)", () => {
       screen.queryByRole("heading", { name: "Simpan sebagai produk Manual?" }),
     ).not.toBeInTheDocument();
     expect(screen.getByLabelText("Nama penyedia")).toBeInTheDocument();
+  });
+
+  it("closes only the warning, not the form, on Escape in the warning", async () => {
+    const onClose = vi.fn();
+    render(<ProviderFormDialog onClose={onClose} onSaved={vi.fn()} />);
+
+    await fillManual();
+    await userEvent.click(screen.getByRole("button", { name: "Simpan" }));
+    const warning = screen
+      .getByRole("heading", { name: "Simpan sebagai produk Manual?" })
+      .closest("dialog") as HTMLElement;
+    fireEvent(warning, new Event("cancel", { cancelable: true }));
+
+    expect(screen.queryByRole("heading", { name: "Simpan sebagai produk Manual?" })).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("registers a manual product with its own fields", async () => {
