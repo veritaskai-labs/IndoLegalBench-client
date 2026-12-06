@@ -67,13 +67,12 @@ export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div
-        role="status"
+      <output
         aria-label="Notifikasi"
         className="pointer-events-none fixed bottom-6 right-6 z-50"
       >
         {toast !== null && (
-          <div className="pointer-events-auto flex items-center gap-3 rounded-md bg-slate-900 px-4 py-3 text-sm text-white shadow-lg">
+          <span className="pointer-events-auto flex items-center gap-3 rounded-md bg-slate-900 px-4 py-3 text-sm text-white shadow-lg">
             <span>{toast.message}</span>
             {toast.action && (
               toast.action.href ? (
@@ -105,9 +104,9 @@ export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
             >
               ×
             </button>
-          </div>
+          </span>
         )}
-      </div>
+      </output>
     </ToastContext.Provider>
   );
 }
