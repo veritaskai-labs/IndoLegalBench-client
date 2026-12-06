@@ -7062,10 +7062,7 @@ export interface operations {
     };
     login_auth_login_get: {
         parameters: {
-            query?: {
-                sub?: string | null;
-                email?: string | null;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -7079,15 +7076,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
