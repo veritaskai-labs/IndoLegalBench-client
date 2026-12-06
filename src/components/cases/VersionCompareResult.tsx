@@ -74,9 +74,9 @@ export function VersionCompareResult({ result }: Readonly<{ result: VersionCompa
   const locale = useLocale();
   return (
     <div className="space-y-3">
-      <p role="status" className="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+      <output className="block rounded border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
         {changeSummary(result.changed, locale)}
-      </p>
+      </output>
 
       <section
         aria-label={copy.scroll}
