@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { type SyntheticEvent, useState } from "react";
+import { openAsModal } from "@/components/ui/ConfirmDialog";
+import { useReturnFocus } from "@/components/ui/useReturnFocus";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useText } from "@/lib/i18n/LocaleProvider";
 import { both, fill, messages } from "@/lib/i18n/locale";
@@ -32,6 +34,7 @@ export function ToggleActiveDialog({ product, onClose, onDone }: Readonly<Props>
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const title = activating ? copy.activateTitle : copy.deactivateTitle;
+  useReturnFocus();
 
   async function handleConfirm() {
     setError(null);
@@ -46,8 +49,16 @@ export function ToggleActiveDialog({ product, onClose, onDone }: Readonly<Props>
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+    <dialog
+      ref={openAsModal}
+      onCancel={(event: SyntheticEvent<HTMLDialogElement>) => {
+        // Escape closes through the page's state, not the browser.
+        event.preventDefault();
+        onClose();
+      }}
+      aria-label={title}
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg bg-white p-6 text-ink shadow-lg backdrop:bg-slate-900/40"
+    >
         <h2 className="text-base font-semibold text-slate-900">{title}</h2>
         <p className="mt-3 text-sm text-slate-600">
           {fill(activating ? copy.activateBody : copy.deactivateBody, { name: product.name })}
@@ -70,7 +81,6 @@ export function ToggleActiveDialog({ product, onClose, onDone }: Readonly<Props>
             {activating ? copy.activate : copy.deactivate}
           </button>
         </div>
-      </div>
-    </div>
+    </dialog>
   );
 }

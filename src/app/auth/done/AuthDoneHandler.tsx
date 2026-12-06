@@ -134,18 +134,14 @@ export function AuthDoneHandler({ initialErrorCode }: Readonly<AuthDoneHandlerPr
   if (state.status === "loading") {
     return (
       <main className={PAGE_CLASS}>
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex flex-col items-center gap-4"
-        >
+        <div className="flex flex-col items-center gap-4">
           <div
             aria-hidden="true"
             className="size-8 animate-spin rounded-full border-4 border-zinc-300 border-t-indigo-900 dark:border-zinc-700 dark:border-t-indigo-400"
           />
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <output aria-live="polite" className="text-sm text-zinc-600 dark:text-zinc-400">
             {copy.processing}
-          </p>
+          </output>
         </div>
       </main>
     );

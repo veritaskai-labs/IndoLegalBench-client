@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode, type SyntheticEvent } from "react";
+import { openAsModal } from "@/components/ui/ConfirmDialog";
+import { useReturnFocus } from "@/components/ui/useReturnFocus";
 import { RequiredMark, SecretInput } from "@/components/ui/SecretInput";
 import { ApiError } from "@/lib/apiClient";
 import { CHROME } from "@/lib/i18n/chrome";
@@ -407,15 +409,20 @@ export function ProviderFormDialog({
     (problem) => copy[problem.fallback],
   );
   const title = editing ? copy.editTitle : copy.createTitle;
+  useReturnFocus();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="max-h-full w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
-      >
+    <dialog
+      ref={openAsModal}
+      onCancel={(event: SyntheticEvent<HTMLDialogElement>) => {
+        // The nested save-type warning handles its own Escape; React would bubble it here.
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        onClose();
+      }}
+      aria-label={title}
+      className="m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-lg bg-white p-6 text-ink shadow-lg backdrop:bg-slate-900/40"
+    >
         <h2 className="text-base font-semibold text-slate-900">{title}</h2>
 
         {formError && (
@@ -621,7 +628,6 @@ export function ProviderFormDialog({
             {saving ? copy.saving : copy.save}
           </button>
         </div>
-      </div>
 
       {confirming && (
         <SaveTypeWarningDialog
@@ -631,7 +637,7 @@ export function ProviderFormDialog({
           onCancel={() => setConfirming(false)}
         />
       )}
-    </div>
+    </dialog>
   );
 }
 

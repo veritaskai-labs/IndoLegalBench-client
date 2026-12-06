@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -1053,5 +1053,61 @@ describe("ProvidersPage in English", () => {
     expect(screen.getByText("Failed: Timed out. The provider did not respond within 15 seconds.")).toBeInTheDocument();
     expect(screen.getByText("See details")).toBeInTheDocument();
     expect(screen.getByText("provider returned HTTP 401")).toBeInTheDocument();
+  });
+});
+
+describe("ProvidersPage dialogs close and give focus back (SCRUM-406 AC2)", () => {
+  function pressEscape(dialog: HTMLElement) {
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+  }
+
+  it("closes the edit dialog on Escape and focuses Ubah again", async () => {
+    const user = userEvent.setup();
+    list.mockResolvedValue([listItem()]);
+    renderPage();
+    await row("DeepSeek");
+
+    const trigger = screen.getByRole("button", { name: "Ubah DeepSeek" });
+    await user.click(trigger);
+    const dialog = screen.getByRole("dialog", { name: "Ubah produk AI" });
+    await user.click(within(dialog).getByLabelText("Kredensial"));
+    pressEscape(dialog);
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("focuses Ubah again after Batal in the edit dialog", async () => {
+    const user = userEvent.setup();
+    list.mockResolvedValue([listItem()]);
+    renderPage();
+    await row("DeepSeek");
+
+    const trigger = screen.getByRole("button", { name: "Ubah DeepSeek" });
+    await user.click(trigger);
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Batal" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("closes the deactivate dialog on Escape and focuses Nonaktifkan again", async () => {
+    const user = userEvent.setup();
+    list.mockResolvedValue([listItem()]);
+    renderPage();
+    await row("DeepSeek");
+
+    const trigger = screen.getByRole("button", { name: "Nonaktifkan DeepSeek" });
+    await user.click(trigger);
+    const dialog = screen.getByRole("dialog", { name: "Nonaktifkan produk AI" });
+    await user.click(within(dialog).getByRole("button", { name: "Batal" }));
+    expect(trigger).toHaveFocus();
+
+    await user.click(trigger);
+    pressEscape(screen.getByRole("dialog", { name: "Nonaktifkan produk AI" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger).toHaveFocus();
+    expect(toggle).not.toHaveBeenCalled();
   });
 });

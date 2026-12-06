@@ -49,9 +49,7 @@ export function LoadingSkeleton({
                   style={{ width: LEADING_COLUMN_WIDTHS[colIndex] ?? "60%" }}
                 />
                 {colIndex === 0 && (
-                  <span role="status" className="sr-only">
-                    {copy.table}
-                  </span>
+                  <output className="sr-only">{copy.table}</output>
                 )}
               </td>
             ))}
@@ -65,11 +63,10 @@ export function LoadingSkeleton({
   if (variant === "cards") {
     return (
       <div
-        role="status"
         aria-busy="true"
         className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ${className}`}
       >
-        <span className="sr-only">{copy.cards}</span>
+        <output className="sr-only">{copy.cards}</output>
         {skeletonKeys("card", rows).map((cardKey) => (
           <div
             key={cardKey}
@@ -139,11 +136,10 @@ export function LoadingSkeleton({
   // Text Skeleton
   return (
     <div
-      role="status"
       aria-busy="true"
       className={`space-y-3 ${className}`}
     >
-      <span className="sr-only">{copy.lines}</span>
+      <output className="sr-only">{copy.lines}</output>
       {skeletonKeys("line", rows).map((lineKey) => (
         <div key={lineKey} className="animate-pulse flex items-center gap-4">
           <div className="h-4 bg-slate-200 rounded w-full" />
