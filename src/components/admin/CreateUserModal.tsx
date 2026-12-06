@@ -64,7 +64,7 @@ export function CreateUserModal({ isOpen, onClose, onSubmit }: Readonly<CreateUs
       setIsSubmitting(true);
       setErrorMessage(null);
       setEmailError(null);
-      await onSubmit({ name: name.trim(), email: email.trim(), role: role as Role });
+      await onSubmit({ name: name.trim(), email: email.trim(), role });
       handleClose();
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 409) {

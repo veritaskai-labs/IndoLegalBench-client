@@ -224,8 +224,10 @@ export function flattenErrors(errors: unknown, prefix = ""): FieldIssue[] {
   if (typeof node.message === "string" && typeof node.type === "string") {
     return node.type === "server" ? [] : [{ path: prefix as CaseFieldPath, message: node.message }];
   }
-  return Object.entries(node).flatMap(([key, inner]) =>
+  return Object.entries(node).flatMap(([key, inner]) => {
     // `ref` menunjuk elemen DOM, bukan error.
-    key === "ref" ? [] : flattenErrors(inner, prefix === "" ? key : `${prefix}.${key}`),
-  );
+    if (key === "ref") return [];
+    const path = prefix === "" ? key : `${prefix}.${key}`;
+    return flattenErrors(inner, path);
+  });
 }

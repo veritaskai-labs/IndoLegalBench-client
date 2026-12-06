@@ -39,6 +39,21 @@ describe("Reusable States UI Components", () => {
       expect(statusAnnouncements[0]).toHaveTextContent("Memuat data tabel…");
     });
 
+    it("widens the first two table placeholder bars to 40% and 75%, the rest to 60%", () => {
+      render(
+        <table>
+          <tbody>
+            <LoadingSkeleton variant="table" rows={1} columns={4} />
+          </tbody>
+        </table>,
+      );
+
+      const widths = screen
+        .getAllByRole("cell")
+        .map((cell) => (cell.firstElementChild as HTMLElement).style.width);
+      expect(widths).toEqual(["40%", "75%", "60%", "60%"]);
+    });
+
     it("announces the table in English when the language mock is English", () => {
       setLanguage("en");
       render(
