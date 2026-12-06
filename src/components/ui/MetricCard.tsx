@@ -1,3 +1,5 @@
+import { parseFraction } from "@/lib/ui/fraction";
+
 export interface MetricCardProps {
   label: string;
   value: string;
@@ -22,15 +24,10 @@ const calculatedPercent = (() => {
       return Math.min(Math.max(progressPercent, 0), 100);
     }
 
-    // Check for fraction patterns (ex: "1/4 kasus", "3 / 10", "12/20 lolos")
-    const fractionMatch = value.match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/);
-    if (fractionMatch) {
-      const numerator = parseFloat(fractionMatch[1].replace(",", "."));
-      const denominator = parseFloat(fractionMatch[2].replace(",", "."));
-      if (!isNaN(numerator) && !isNaN(denominator) && denominator > 0) {
-        const ratioPercent = (numerator / denominator) * 100;
-        return Math.min(Math.max(ratioPercent, 0), 100);
-      }
+    const fraction = parseFraction(value);
+    if (fraction && fraction[1] > 0) {
+      const ratioPercent = (fraction[0] / fraction[1]) * 100;
+      return Math.min(Math.max(ratioPercent, 0), 100);
     }
 
     // Check for percentage patterns (ex: "78,4%", "62%")
