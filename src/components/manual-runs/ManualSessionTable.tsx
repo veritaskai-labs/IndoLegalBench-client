@@ -1,0 +1,99 @@
+"use client";
+
+import { SessionStatusBadge } from "@/components/runs/SessionStatusBadge";
+import { IconButton, LoadingSkeleton, ProgressBar } from "@/components/ui";
+import { formatWib } from "@/lib/datetime/formatWib";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { both, fill, messages } from "@/lib/i18n/locale";
+import { caseCountText, unknownName } from "@/lib/runs/sessionRules";
+import type { SessionListItem } from "@/types/measurement";
+
+const COPY = messages(both({
+  label: ["Label", "Label"],
+  created: ["Dibuat", "Created"],
+  creator: ["Pembuat", "Created by"],
+  product: ["Produk", "Product"],
+  cases: ["Kasus", "Cases"],
+  repetitions: ["Pengulangan", "Repetitions"],
+  status: ["Status", "Status"],
+  progress: ["Progres", "Progress"],
+  actions: ["Aksi", "Actions"],
+  filled: ["{completed} dari {total} jawaban terisi", "{completed} of {total} answers filled in"],
+  percent: ["Persen jawaban terisi", "Percent of answers filled in"],
+  view: ["Lihat detail", "View details"],
+  viewLabel: ["Lihat detail {label}", "View details {label}"],
+  fill: ["Isi jawaban", "Fill in answers"],
+  fillLabel: ["Isi jawaban {label}", "Fill in answers {label}"],
+}));
+
+const COLUMNS = 9;
+
+export function ManualSessionTable({
+  sessions,
+  loading,
+}: Readonly<{
+  sessions: readonly SessionListItem[];
+  loading: boolean;
+}>) {
+  const copy = useText(COPY);
+  return (
+    <div className="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+          <tr>
+            <th scope="col" className="px-4 py-3">{copy.label}</th>
+            <th scope="col" className="px-4 py-3">{copy.created}</th>
+            <th scope="col" className="px-4 py-3">{copy.creator}</th>
+            <th scope="col" className="px-4 py-3">{copy.product}</th>
+            <th scope="col" className="px-4 py-3">{copy.cases}</th>
+            <th scope="col" className="px-4 py-3">{copy.repetitions}</th>
+            <th scope="col" className="px-4 py-3">{copy.status}</th>
+            <th scope="col" className="px-4 py-3">{copy.progress}</th>
+            <th scope="col" className="px-4 py-3">{copy.actions}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {loading && <LoadingSkeleton variant="table" rows={3} columns={COLUMNS} />}
+          {sessions.map((item) => (
+            <ManualSessionRow key={item.id} session={item} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ManualSessionRow({ session }: Readonly<{ session: SessionListItem }>) {
+  const copy = useText(COPY);
+  const locale = useLocale();
+  const { completed, total } = session.progress;
+  const progressText = fill(copy.filled, { completed, total });
+  const progressPercent = total > 0 ? (completed / total) * 100 : 0;
+  const finalized = session.status === "finalized";
+
+  return (
+    <tr className="align-top hover:bg-slate-50/50">
+      <td className="px-4 py-3 font-medium text-slate-900">{session.label}</td>
+      <td className="px-4 py-3 whitespace-nowrap text-slate-600">{formatWib(session.created_at)}</td>
+      <td className="px-4 py-3 text-slate-600">{unknownName(session.created_by_name, locale)}</td>
+      <td className="px-4 py-3 text-slate-600">{unknownName(session.product_name, locale)}</td>
+      <td className="px-4 py-3 text-slate-600">{caseCountText(session.case_count)}</td>
+      <td className="px-4 py-3 text-slate-600">{session.repetitions}</td>
+      <td className="px-4 py-3">
+        <SessionStatusBadge status={session.status} />
+      </td>
+      <td className="px-4 py-3 whitespace-nowrap text-slate-600 font-medium">
+        {progressText}
+        <ProgressBar percent={progressPercent} label={copy.percent} className="mt-1.5" />
+      </td>
+      <td className="px-4 py-3 whitespace-nowrap">
+        <IconButton
+          icon={finalized ? "tinjauan" : "manual"}
+          href={`/manual-runs/${encodeURIComponent(session.id)}`}
+          label={fill(finalized ? copy.viewLabel : copy.fillLabel, { label: session.label })}
+          tooltip={finalized ? copy.view : copy.fill}
+        />
+      </td>
+    </tr>
+  );
+}

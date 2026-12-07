@@ -1,0 +1,46 @@
+"use client";
+
+import { both, messages, text, type Locale } from "@/lib/i18n/locale";
+import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
+import { roundOutcomeLabel } from "@/lib/reviews/reviewLabels";
+import type { RoundDecision, RoundStatus, VerdictView } from "@/types/review";
+import { DiscussionLauncher } from "./DiscussionLauncher";
+import { VerdictSummary } from "./VerdictSummary";
+
+const COPY = messages(both({
+  region: ["Penilaian terkirim", "Submitted verdict"],
+  title: ["Penilaian Anda", "Your verdict"],
+  openDiscussion: ["Buka diskusi komentar", "Open comment discussion"],
+  waiting: ["Menunggu peninjau lain menilai.", "Waiting for the other reviewer."],
+  finished: ["Putaran tinjauan selesai.", "The review round is complete."],
+}));
+
+/** Hasil round yang sudah selesai, atau penantian bila peninjau lain belum menilai. */
+function roundLine(roundStatus: RoundStatus, roundDecision: RoundDecision | null, locale: Locale): string {
+  const copy = text(COPY, locale);
+  if (roundStatus !== "decided") return copy.waiting;
+  return roundDecision === null ? copy.finished : roundOutcomeLabel(roundDecision, locale);
+}
+
+/** Penilaian yang sudah dikirim reviewer. Hanya baca: setelah terkirim tidak bisa diubah dari sini. */
+export function OwnVerdictNotice({ verdict, roundStatus, roundDecision, assignmentId }: Readonly<{
+  verdict: VerdictView;
+  assignmentId?: string;
+  roundStatus: RoundStatus;
+  roundDecision: RoundDecision | null;
+}>) {
+  const copy = useText(COPY);
+  const locale = useLocale();
+  return (
+    <section aria-label={copy.region} className="space-y-3 rounded-lg border border-line bg-paper p-5">
+      <h2 className="text-base font-semibold text-ink">{copy.title}</h2>
+
+      <VerdictSummary verdict={verdict} />
+      {assignmentId && verdict.comment && <DiscussionLauncher assignmentId={assignmentId} label={copy.openDiscussion} />}
+
+      <output className="block rounded bg-surface px-3 py-2 text-xs text-ink-soft">
+        {roundLine(roundStatus, roundDecision, locale)}
+      </output>
+    </section>
+  );
+}

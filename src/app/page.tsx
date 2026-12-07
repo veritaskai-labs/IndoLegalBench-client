@@ -1,51 +1,45 @@
+"use client";
+
+import Link from "next/link";
+
+import { buttonClasses, HeroBackdrop } from "@/components/ui";
+import { both, messages } from "@/lib/i18n/locale";
+import { useText } from "@/lib/i18n/LocaleProvider";
+
+// The product name and the course line are not translated; only the sentences are.
+const COPY = messages(both({
+  intro: [
+    "Platform internal Veritask untuk menulis, mereview, memversikan, dan menjalankan test case hukum Indonesia terhadap beberapa produk AI sekaligus.",
+    "An internal Veritask platform to write, review, version, and run Indonesian legal test cases against several AI products at once.",
+  ],
+  signIn: ["Masuk", "Sign in"],
+  footer: ["Fakultas Ilmu Komputer, Universitas Indonesia", "Faculty of Computer Science, Universitas Indonesia"],
+}));
+
+// Landing page after the Figma frame "Beranda" (SCRUM-394, PBI-25 AC17). The button leads to the login page.
 export default function Home() {
+  const copy = useText(COPY);
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-6 font-sans dark:bg-black">
-      <main className="w-full max-w-2xl">
-        <p className="text-sm font-medium tracking-wide text-blue-600 dark:text-blue-400">
-          PROPENSI X PPL 2026 &middot; KELOMPOK 4
-        </p>
-
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-black dark:text-zinc-50 sm:text-5xl">
-          IndoLegalBench
-        </h1>
-
-        <p className="mt-4 text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-          Platform internal Veritask untuk menulis, mereview, memversikan, dan
-          menjalankan test case hukum Indonesia terhadap beberapa produk AI
-          sekaligus.
-        </p>
-
-        <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 sm:grid-cols-3 dark:border-zinc-800 dark:bg-zinc-800">
-          {[
-            {
-              title: "Authoring",
-              desc: "Editor terstruktur dengan validasi skema saat mengetik",
-            },
-            {
-              title: "Review",
-              desc: "Dua reviewer blind dan pengukuran tingkat kesepakatan",
-            },
-            {
-              title: "Measurement",
-              desc: "Runner multi-provider dengan penilaian dua lapis",
-            },
-          ].map((item) => (
-            <div key={item.title} className="bg-white p-5 dark:bg-black">
-              <h2 className="text-sm font-semibold text-black dark:text-zinc-50">
-                {item.title}
-              </h2>
-              <p className="mt-1.5 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-                {item.desc}
-              </p>
-            </div>
-          ))}
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-hero">
+      <HeroBackdrop direction="right" />
+      <div className="relative flex w-full max-w-[860px] flex-1 flex-col justify-between gap-12 px-6 pt-16 pb-10 sm:px-20 sm:pt-[72px]">
+        <div className="my-auto">
+          <p className="text-[13px] font-semibold tracking-[0.08em] text-hero-accent">
+            PROPENSI X PPL 2026 &middot; KELOMPOK 4
+          </p>
+          <h1 className="mt-4 font-serif text-5xl font-medium leading-[1.05] tracking-[-0.02em] text-white sm:text-7xl lg:text-[80px]">
+            IndoLegalBench
+          </h1>
+          <p className="mt-6 max-w-[560px] text-lg leading-8 text-hero-text sm:text-xl">{copy.intro}</p>
+          <Link
+            href="/login"
+            className={`${buttonClasses({ variant: "primary", size: "lg" })} mt-10 ring-1 ring-white/30`}
+          >
+            {copy.signIn}
+          </Link>
         </div>
-
-        <p className="mt-10 text-sm text-zinc-500 dark:text-zinc-500">
-          Fakultas Ilmu Komputer, Universitas Indonesia &middot; Klien: Veritask
-        </p>
-      </main>
-    </div>
+        <p className="text-sm text-hero-muted">{copy.footer}</p>
+      </div>
+    </main>
   );
 }

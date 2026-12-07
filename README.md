@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IndoLegalBench — Client
 
-## Getting Started
+Frontend for IndoLegalBench, Veritask's internal platform for writing,
+reviewing, versioning and running Indonesian legal test cases against several
+AI products at once.
 
-First, run the development server:
+Built with Next.js (App Router), TypeScript and Tailwind CSS.
+
+## Related repositories
+
+| Repo | Contents |
+|---|---|
+| `IndoLegalBench-client` | This repo. Next.js frontend |
+| `IndoLegalBench-server` | FastAPI backend. Owns the OpenAPI contract |
+
+## Getting started
+
+Requires Node.js 20 or newer.
 
 ```bash
+git clone https://github.com/veritaskai-labs/IndoLegalBench-client.git
+cd IndoLegalBench-client
+npm install
+cp .env.example .env.local   # fill in the values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs at http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build. CI runs this on every PR |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint. CI runs this on every PR |
 
-## Learn More
+## Docker
 
-To learn more about Next.js, take a look at the following resources:
+The [`Dockerfile`](Dockerfile) builds the production image used for deployment.
+`NEXT_PUBLIC_API_BASE_URL` is baked in at build time, so it is a required build
+argument, not a runtime env var:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+docker build --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.indolegalbench.veritask.ai -t indolegalbench-client .
+docker run -p 3000:3000 indolegalbench-client
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The container listens on port 3000, runs as the unprivileged `node` user, and
+`/login` answers 200 without a session, so it works as a health check path.
 
-## Deploy on Vercel
+## Contributing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit. The rules
+that catch people out most often:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Branch from `staging`, never from `main`
+- Name branches `<type>/<pbi>-<description>`, e.g. `feat/pbi3-case-editor`
+- Open PRs against `staging`, one PR per sub task
+- Every PR needs one approval and a green CI run
+- Never commit `.env.local`, credentials or API keys
+
+## CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, test and
+build on every push and pull request touching `main` or `staging`, then builds
+the Docker image and checks that it serves `/login`.
