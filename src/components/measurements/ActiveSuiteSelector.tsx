@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
 import { both, fill, formatCount, messages } from "@/lib/i18n/locale";
+import type { SuiteSelection } from "@/hooks/useSuiteSelection";
 import type { Suite } from "@/types/suite";
 
 const COPY = messages(both({
@@ -157,6 +158,25 @@ export function ActiveSuiteSelector({
           count: formatCount(selectedSuiteIds.length, locale),
         })}
       </p>
+    </div>
+  );
+}
+
+export function SuiteBulkActions({
+  selection,
+  labels,
+}: Readonly<{ selection: SuiteSelection; labels: { selectAll: string; clear: string } }>) {
+  const { activeSuites } = selection;
+  if (activeSuites.status !== "ready" || activeSuites.suites.length === 0) return null;
+  return (
+    <div className="flex gap-2 text-xs">
+      <button type="button" onClick={selection.selectAll} className="text-accent-ink hover:text-ink font-medium">
+        {labels.selectAll}
+      </button>
+      <span className="text-slate-300">|</span>
+      <button type="button" onClick={selection.clear} className="text-slate-600 hover:text-slate-800 font-medium">
+        {labels.clear}
+      </button>
     </div>
   );
 }

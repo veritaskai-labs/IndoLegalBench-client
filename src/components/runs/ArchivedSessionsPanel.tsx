@@ -1,24 +1,18 @@
 "use client";
 
-import { useState } from "react";
-
-import { SessionTable } from "@/components/runs/SessionTable";
+import { SessionListPanel } from "@/components/runs/SessionListPanel";
 import { UnarchiveSessionDialog } from "@/components/runs/UnarchiveSessionDialog";
-import { EmptyState, ErrorState, IconButton } from "@/components/ui";
-import { useToast } from "@/components/ui/Toast";
-import { useSessions } from "@/hooks/useSessions";
 import { useText } from "@/lib/i18n/LocaleProvider";
-import { both, fill, messages } from "@/lib/i18n/locale";
+import { both, messages } from "@/lib/i18n/locale";
 import { canUnarchive } from "@/lib/runs/sessionRules";
 import type { Me } from "@/types";
-import type { SessionListItem } from "@/types/measurement";
 
 const COPY = messages(both({
   emptyTitle: ["Belum ada sesi terarsip", "No archived sessions yet"],
   emptyDescription: ["Sesi yang diarsipkan dari tab Sesi muncul di sini dan bisa dikembalikan.", "Sessions archived from the Sessions tab appear here and can be restored."],
-  restore: ["Kembalikan", "Restore"],
-  restoreLabel: ["Kembalikan {label}", "Restore {label}"],
-  restored: ["Sesi “{label}” dikembalikan", "Session “{label}” restored"],
+  action: ["Kembalikan", "Restore"],
+  actionLabel: ["Kembalikan {label}", "Restore {label}"],
+  done: ["Sesi “{label}” dikembalikan", "Session “{label}” restored"],
 }));
 
 /**
@@ -27,55 +21,14 @@ const COPY = messages(both({
  * dan daftar utama dimuat ulang sendiri saat tab Sesi dibuka lagi, tanpa memuat ulang halaman.
  */
 export function ArchivedSessionsPanel({ me }: Readonly<{ me: Pick<Me, "id" | "role"> | null }>) {
-  const copy = useText(COPY);
-  const sessions = useSessions(true);
-  const { showToast } = useToast();
-  // Sesi yang baru dikembalikan disembunyikan tanpa memuat ulang daftar arsip.
-  const [restored, setRestored] = useState<ReadonlySet<string>>(new Set());
-  const [target, setTarget] = useState<SessionListItem | null>(null);
-
-  const rows = sessions.status === "ready" ? sessions.data.filter((item) => !restored.has(item.id)) : [];
-  const isEmpty = sessions.status === "ready" && rows.length === 0;
-
   return (
-    <div className="space-y-6">
-      {sessions.status === "error" && <ErrorState variant="card" message={sessions.message} onRetry={sessions.reload} />}
-
-      {isEmpty && (
-        <div className="rounded-lg border border-slate-200 bg-white">
-          <EmptyState
-            title={copy.emptyTitle}
-            description={copy.emptyDescription}
-          />
-        </div>
-      )}
-
-      {(sessions.status === "loading" || rows.length > 0) && (
-        <SessionTable
-          sessions={rows}
-          loading={sessions.status === "loading"}
-          renderAction={(item) =>
-            me && canUnarchive(item, me) ? (
-              <IconButton icon="aktifkan" label={fill(copy.restoreLabel, { label: item.label })} tooltip={copy.restore} onClick={() => setTarget(item)} />
-            ) : null
-          }
-        />
-      )}
-
-      {target && (
-        <UnarchiveSessionDialog
-          session={target}
-          onUnarchived={() => {
-            setRestored((ids) => new Set(ids).add(target.id));
-            showToast(fill(copy.restored, { label: target.label }));
-            setTarget(null);
-          }}
-          onClose={(afterError) => {
-            setTarget(null);
-            if (afterError) sessions.reload();
-          }}
-        />
-      )}
-    </div>
+    <SessionListPanel
+      me={me}
+      archived
+      copy={useText(COPY)}
+      icon="aktifkan"
+      canAct={canUnarchive}
+      renderDialog={(session, onDone, onClose) => <UnarchiveSessionDialog session={session} onUnarchived={onDone} onClose={onClose} />}
+    />
   );
 }

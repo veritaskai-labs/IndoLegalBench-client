@@ -3,10 +3,11 @@
 import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProductSelect } from "@/components/providers/ProductSelect";
-import { ActiveSuiteSelector } from "./ActiveSuiteSelector";
+import { ActiveSuiteSelector, SuiteBulkActions } from "./ActiveSuiteSelector";
+import { ChoiceButtons } from "@/components/measurements/ChoiceButtons";
 import { MeasurementSummaryCard } from "./MeasurementSummaryCard";
 import { missingRequirementsText } from "@/lib/ui/disabledReason";
-import { useSuites } from "@/hooks/useSuites";
+import { useSuiteSelection } from "@/hooks/useSuiteSelection";
 import { useToast } from "@/components/ui/Toast";
 import { CHROME } from "@/lib/i18n/chrome";
 import { useLocale, useText } from "@/lib/i18n/LocaleProvider";
@@ -24,6 +25,9 @@ import type {
   StartMeasurementRequest,
   SummaryResponse,
 } from "@/types/measurement";
+
+const CASE_FILTERS: readonly CaseFilter[] = ["both", "dev", "test"];
+const PURPOSES: readonly MeasurementPurpose[] = ["official", "trial"];
 
 const COPY = messages(both({
   sessionTitle: ["1. Informasi Sesi", "1. Session details"],
@@ -91,7 +95,8 @@ export function CreateMeasurementForm() {
   const chrome = useText(CHROME);
   const locale = useLocale();
 
-  const activeSuites = useSuites("active");
+  const suiteSelection = useSuiteSelection(invalidateSummary);
+  const { activeSuites, selectedSuiteIds } = suiteSelection;
 
   // Step 1: Informasi Sesi
   const labelId = useId();
@@ -99,7 +104,6 @@ export function CreateMeasurementForm() {
   const [purpose, setPurpose] = useState<MeasurementPurpose | "">("");
 
   // Step 2: Suite & Filter Kasus
-  const [selectedSuiteIds, setSelectedSuiteIds] = useState<string[]>([]);
   const [caseFilter, setCaseFilter] = useState<CaseFilter>("both");
 
   // Step 3: Produk AI Otomatis
@@ -135,25 +139,6 @@ export function CreateMeasurementForm() {
       setBudgetExceeded(null);
       setSummaryFailure(null);
     }
-  }
-
-  function handleSuiteToggle(suiteId: string) {
-    invalidateSummary();
-    setSelectedSuiteIds((prev) =>
-      prev.includes(suiteId) ? prev.filter((id) => id !== suiteId) : [...prev, suiteId],
-    );
-  }
-
-  function handleSelectAllSuites() {
-    /* v8 ignore next */
-    if (activeSuites.status !== "ready") return;
-    invalidateSummary();
-    setSelectedSuiteIds(activeSuites.suites.map((s) => s.id));
-  }
-
-  function handleClearSuites() {
-    invalidateSummary();
-    setSelectedSuiteIds([]);
   }
 
   async function handleFetchSummary() {
@@ -295,26 +280,12 @@ export function CreateMeasurementForm() {
             <span className="block text-sm font-medium text-slate-700">
               {copy.purpose} <span className="text-red-500">*</span>
             </span>
-            <div className="mt-2 flex flex-wrap gap-3">
-              {(["official", "trial"] as const).map((p) => {
-                const isSelected = purpose === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPurpose(p)}
-                    aria-pressed={isSelected}
-                    className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
-                      isSelected
-                        ? "border-accent bg-accent-wash text-accent-ink font-semibold shadow-xs"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {measurementPurposeLabel(p, locale)}
-                  </button>
-                );
-              })}
-            </div>
+            <ChoiceButtons
+              options={PURPOSES}
+              value={purpose}
+              onChange={setPurpose}
+              labelOf={(p) => measurementPurposeLabel(p, locale)}
+            />
             {!purpose && (
               <p className="mt-1.5 text-xs text-slate-500">
                 {copy.purposeHelp}
@@ -335,25 +306,7 @@ export function CreateMeasurementForm() {
               {copy.suiteHelp}
             </p>
           </div>
-          {activeSuites.status === "ready" && activeSuites.suites.length > 0 && (
-            <div className="flex gap-2 text-xs">
-              <button
-                type="button"
-                onClick={handleSelectAllSuites}
-                className="text-accent-ink hover:text-ink font-medium"
-              >
-                {copy.selectAll}
-              </button>
-              <span className="text-slate-300">|</span>
-              <button
-                type="button"
-                onClick={handleClearSuites}
-                className="text-slate-600 hover:text-slate-800 font-medium"
-              >
-                {copy.clear}
-              </button>
-            </div>
-          )}
+          <SuiteBulkActions selection={suiteSelection} labels={copy} />
         </header>
 
         <div className="space-y-4">
@@ -403,7 +356,7 @@ export function CreateMeasurementForm() {
             <ActiveSuiteSelector
               suites={activeSuites.status === "ready" ? activeSuites.suites : []}
               selectedSuiteIds={selectedSuiteIds}
-              onToggle={handleSuiteToggle}
+              onToggle={suiteSelection.toggle}
             />
           </div>
 
@@ -411,29 +364,15 @@ export function CreateMeasurementForm() {
             <span className="block text-sm font-medium text-slate-700">
               {copy.filter} <span className="text-red-500">*</span>
             </span>
-            <div className="mt-2 flex flex-wrap gap-3">
-              {(["both", "dev", "test"] as const).map((cf) => {
-                const isSelected = caseFilter === cf;
-                return (
-                  <button
-                    key={cf}
-                    type="button"
-                    onClick={() => {
-                      invalidateSummary();
-                      setCaseFilter(cf);
-                    }}
-                    aria-pressed={isSelected}
-                    className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
-                      isSelected
-                        ? "border-accent bg-accent-wash text-accent-ink font-semibold shadow-xs"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {caseFilterLabel(cf, locale)}
-                  </button>
-                );
-              })}
-            </div>
+            <ChoiceButtons
+              options={CASE_FILTERS}
+              value={caseFilter}
+              onChange={(cf) => {
+                invalidateSummary();
+                setCaseFilter(cf);
+              }}
+              labelOf={(cf) => caseFilterLabel(cf, locale)}
+            />
             <p className="mt-1 text-xs text-slate-500">
               {copy.filterHelp}
             </p>
